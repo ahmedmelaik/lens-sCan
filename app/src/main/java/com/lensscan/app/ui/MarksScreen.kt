@@ -173,7 +173,7 @@ private fun Pad(onMade: (File) -> Unit, onClose: () -> Unit) {
                         val d = awaitFirstDown()
                         d.consume()
                         line = listOf(d.position)
-                        drag(d.id) { c -> c.consume(); line = line + c.historical.map { it.position } + c.position }
+                        drag(d.id) { c -> c.consume(); line = line + c.position }
                         lines += line
                         line = emptyList()
                     }
