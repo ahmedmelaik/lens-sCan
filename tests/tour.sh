@@ -19,7 +19,8 @@ adb shell am start -W -n $P/.MainActivity
 sleep 6
 adb exec-out screencap -p > tour/release.png
 adb shell pidof $P > tour/release-pid.txt
-sleep 90
+# Not longer than it needs, but the page has to be read by then.
+sleep 40
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell run-as $P sh -c "'cat files/pages/*.words.json'" > tour/release-words.txt
 # Moving to a new key keeps the app and its documents.
@@ -30,6 +31,8 @@ adb install -r moved.apk >> tour/newkey.txt 2>&1
 adb shell am start -W -n $P/.MainActivity
 sleep 6
 adb exec-out screencap -p > tour/newkey.png
+adb shell pidof $P > tour/newkey-pid.txt
+adb logcat -d -b crash > tour/crash.txt
 # From now on the old key must be refused.
 adb install -r app/build/outputs/apk/release/app-release.apk > tour/oldkey.txt 2>&1
-grep -q "^OK (" tour/result.txt && [ -s tour/release-pid.txt ] && [ "$(grep -o "الشركة" tour/release-words.txt | wc -l)" -ge 2 ] && grep -q "^Success" tour/newkey.txt && ! grep -q "^Success" tour/oldkey.txt
+grep -q "^OK (" tour/result.txt && [ -s tour/release-pid.txt ] && [ -s tour/newkey-pid.txt ] && [ "$(grep -o "الشركة" tour/release-words.txt | wc -l)" -ge 2 ] && grep -q "^Success" tour/newkey.txt && ! grep -q "^Success" tour/oldkey.txt

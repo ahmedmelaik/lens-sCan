@@ -39,6 +39,12 @@ object Texts {
     /** Pages the user asked for by hand; they go first, also when reading by itself is off. */
     private var asked = listOf<String>()
 
+    /** Holds the page being read. Still there at the next start, it tells that the app stopped in the middle. */
+    private val open get() = File(home, "open.txt")
+
+    /** Pages that were open when the app stopped, once for each time. */
+    private val stopped get() = File(home, "stopped.txt")
+
     private var all by mutableStateOf<Map<String, PageText>>(emptyMap())
 
     fun load(context: Context) {
@@ -49,6 +55,7 @@ object Texts {
         scope.launch {
             all = withContext(Dispatchers.IO) {
                 runCatching { unpack(app) }
+                runCatching { if (open.exists()) { stopped.appendText(open.readText() + "\n"); open.delete() } }
                 pages.mapNotNull { p -> runCatching { p.id to parse(Store.words(p.id).readText()) }.getOrNull() }.toMap()
             } + all
             working = false
@@ -79,11 +86,11 @@ object Texts {
         scope.launch {
             try {
                 while (true) {
-                    val open = Store.docs.flatMap { d -> d.pages.filter { it.ready && of(it) == null }.map { d to it } }
-                    val (d, p) = open.firstOrNull { it.second.id in asked } ?: open.firstOrNull().takeIf { Settings.read } ?: break
+                    val left = Store.docs.flatMap { d -> d.pages.filter { it.ready && of(it) == null }.map { d to it } }
+                    val (d, p) = left.firstOrNull { it.second.id in asked } ?: left.firstOrNull().takeIf { Settings.read } ?: break
                     asked = asked - p.id
                     // A page that cannot be read counts as one without words, or it would be tried again and again.
-                    val got = PageText(p.place, withContext(Dispatchers.Default) { runCatching { read(p, d.card) }.getOrDefault(emptyList()) })
+                    val got = PageText(p.place, withContext(Dispatchers.Default) { runCatching { guarded(p, d.card) }.getOrDefault(emptyList()) })
                     withContext(Dispatchers.IO) { runCatching { Store.words(p.id).writeText(write(got)) } }
                     all = all + (p.id to got)
                 }
@@ -91,6 +98,14 @@ object Texts {
                 working = false
             }
         }
+    }
+
+    /** The reader is native code and could take the whole app down; the same page must not do that at every start. */
+    private fun guarded(p: Page, card: Boolean): List<Word> {
+        val key = "${p.id} ${p.place}"
+        if (stopped.exists() && stopped.readLines().count { it == key } >= 2) return emptyList()
+        open.writeText(key)
+        try { return read(p, card) } finally { open.delete() }
     }
 
     private fun read(p: Page, card: Boolean): List<Word> {

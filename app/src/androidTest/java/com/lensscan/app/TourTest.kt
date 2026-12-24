@@ -158,7 +158,7 @@ class TourTest {
         tap("تم")
         shot("13-new-document")
         phone.pressBack()
-        scroll(0.4f, 0.8f)
+        repeat(3) { scroll(0.4f, 0.8f) }
 
         tap("الإعدادات")
         shot("14-settings")
