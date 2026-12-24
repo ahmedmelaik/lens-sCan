@@ -1,0 +1,189 @@
+package com.lensscan.app.ui
+
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.lensscan.app.data.Jobs
+import com.lensscan.app.data.PhotoSource
+import com.lensscan.app.data.Settings
+import com.lensscan.app.data.Store
+import com.lensscan.app.ui.components.Tone
+import com.lensscan.app.ui.components.soft
+import com.lensscan.app.ui.theme.Backdrop
+import com.lensscan.app.ui.theme.Bam
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** Where the user is. Addresses are plain text ("doc:id", "page:id:page"), so Android can keep them when it closes the app. */
+class Nav(start: List<String>) {
+    var stack by mutableStateOf(start)
+        private set
+
+    fun open(to: String) { if (stack.last() != to) stack = stack + to }
+
+    fun swap(to: String) { stack = stack.dropLast(1) + to }
+
+    /** Leaves [from], unless the user is already somewhere else. */
+    fun leave(from: String) { if (stack.last().startsWith(from)) back() }
+
+    /** Opens [to] so that going back lands on [here]. */
+    fun via(here: String, to: String) { stack = stack.dropLast(1) + here + to }
+
+    fun back() { if (stack.size > 1) stack = stack.dropLast(1) }
+
+    companion object {
+        val Saver = listSaver<Nav, String>({ it.stack }, { Nav(it) })
+    }
+}
+
+/** The short message at the bottom of the screen. */
+class Notes {
+    class Note(val text: String, val action: String?, val run: () -> Unit)
+
+    var note by mutableStateOf<Note?>(null)
+
+    fun say(text: String, action: String? = null, run: () -> Unit = {}) { note = Note(text, action, run) }
+}
+
+fun newName(s: Strings, card: Boolean = false): String {
+    val day = SimpleDateFormat(if (s.isAr) "d MMMM، HH:mm" else "d MMMM, HH:mm", Locale.forLanguageTag(if (s.isAr) "ar-EG-u-nu-latn" else "en")).format(Date())
+    return (if (card) s.t("بطاقة ", "Card ") else s.t("مستند ", "Document ")) + day
+}
+
+@Composable
+fun Root(incoming: MutableState<List<Uri>>) {
+    val s = remember(Settings.lang) { Strings(Settings.lang) }
+    val nav = rememberSaveable(saver = Nav.Saver) { Nav(listOf("home")) }
+    val notes = remember { Notes() }
+    val kept = rememberSaveableStateHolder()
+    val context = LocalContext.current
+
+    /** Adds pictures to a document, or to a new one when [doc] is null. */
+    fun bring(uris: List<Uri>, doc: String?) {
+        if (uris.isEmpty()) return
+        Jobs.launch {
+            val id = doc ?: Store.create(newName(s))
+            val fresh = "doc:$id"
+            if (nav.stack.last() != fresh) nav.open(fresh)
+            var bad = 0
+            var last: String? = null
+            for (u in uris) Store.add(context.applicationContext, id, PhotoSource.Link(u))?.let { last = it } ?: bad++
+            if (bad > 0) notes.say(s.t("تعذّرت قراءة بعض الصور ($bad)", "Some pictures could not be read ($bad)"))
+            if (doc == null && Store.doc(id)?.pages.isNullOrEmpty()) { Store.delete(id); if (nav.stack.last() == fresh) nav.back() } else if (uris.size == 1 && last != null && nav.stack.last() == fresh) nav.open("page:$id:$last")
+        }
+    }
+    LaunchedEffect(incoming.value) {
+        val list = incoming.value
+        if (list.isNotEmpty()) { incoming.value = emptyList(); bring(list, null) }
+    }
+
+    CompositionLocalProvider(
+        LocalStrings provides s,
+        LocalLayoutDirection provides if (s.isAr) LayoutDirection.Rtl else LayoutDirection.Ltr,
+        LocalContentColor provides Bam.Ink,
+    ) {
+        Box(Modifier.fillMaxSize().background(Bam.Cream)) {
+            if (Bam.style.glass) Backdrop(Bam.style)
+            BackHandler(nav.stack.size > 1) { nav.back() }
+            AnimatedContent(nav.stack.last(), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { at ->
+                val p = at.split(':')
+                when (p[0]) {
+                    "camera" -> CameraScreen(p[1].ifEmpty { null }, p[2] == "card", nav, notes)
+                    "doc" -> DocScreen(p[1], nav, notes, picker { bring(it, p[1]) })
+                    "page" -> PageScreen(p[1], p[2], nav, notes)
+                    "crop" -> CropScreen(p[1], p[2], nav)
+                    "settings" -> SettingsScreen(nav)
+                    // The list keeps its place while a document is open.
+                    else -> kept.SaveableStateProvider("home") { HomeScreen(nav, notes, picker { bring(it, null) }) }
+                }
+            }
+            NoteBar(notes, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
+
+/** Opens Android's photo picker, which needs no permission. */
+@Composable
+private fun picker(got: (List<Uri>) -> Unit): () -> Unit {
+    val l = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { got(it) }
+    return { l.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+}
+
+@Composable
+private fun NoteBar(notes: Notes, modifier: Modifier) {
+    val now = notes.note
+    var shown by remember { mutableStateOf(now) }
+    LaunchedEffect(now) {
+        if (now != null) { shown = now; delay(if (now.action != null) 6000 else 3500); notes.note = null }
+    }
+    AnimatedVisibility(now != null, modifier, enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
+        val n = shown ?: return@AnimatedVisibility
+        Row(
+            Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 96.dp).soft(Tone.DEEP, RoundedCornerShape(50)).padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(n.text, color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f, false).padding(vertical = 14.dp))
+            if (n.action != null) Text(
+                n.action, color = Bam.Coral, style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.clickable { n.run(); notes.note = null }.padding(start = 18.dp, top = 14.dp, bottom = 14.dp),
+            )
+        }
+    }
+}
+
+/** Runs [block] once and ignores more taps until it ends. */
+class Once(private val scope: CoroutineScope) {
+    var busy by mutableStateOf(false)
+        private set
+
+    operator fun invoke(block: suspend () -> Unit) {
+        if (busy) return
+        busy = true
+        scope.launch { try { block() } finally { busy = false } }
+    }
+}
+
+@Composable
+fun rememberOnce(): Once { val scope = rememberCoroutineScope(); return remember { Once(scope) } }

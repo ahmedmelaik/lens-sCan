@@ -1,0 +1,154 @@
+package com.lensscan.app.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddAPhoto
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.lensscan.app.data.Store
+import com.lensscan.app.ui.components.Hint
+import com.lensscan.app.ui.components.PagePicture
+import com.lensscan.app.ui.components.PillButton
+import com.lensscan.app.ui.components.RoundButton
+import com.lensscan.app.ui.components.Tone
+import com.lensscan.app.ui.components.TopRow
+import com.lensscan.app.ui.components.soft
+import com.lensscan.app.ui.theme.Bam
+import kotlinx.coroutines.launch
+
+@Composable
+fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit) {
+    val s = LocalStrings.current
+    val doc = Store.doc(id)
+    if (doc == null) { LaunchedEffect(Unit) { nav.leave("doc:$id") }; return }
+    var naming by remember { mutableStateOf(false) }
+    var export by remember { mutableStateOf(false) }
+    val grid = rememberLazyGridState()
+    val scope = rememberCoroutineScope()
+    // The page being dragged, and how far the finger has taken it from its place.
+    var held by remember { mutableStateOf<String?>(null) }
+    var shift by remember { mutableStateOf(Offset.Zero) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    Box(Modifier.fillMaxSize().statusBarsPadding()) {
+        Column {
+            TopRow(doc.name, s.pages(doc.pages.size), { nav.back() }, { naming = true }) {
+                RoundButton(Icons.Rounded.Edit, s.t("تغيير الاسم", "Rename")) { naming = true }
+                RoundButton(Icons.Rounded.Delete, s.t("حذف المستند", "Delete document")) {
+                    nav.back()
+                    notes.say(s.t("حُذف المستند", "Document deleted"), s.t("تراجع", "Undo"), Store.delete(id))
+                }
+            }
+            LazyVerticalGrid(
+                GridCells.Fixed(2),
+                Modifier.fillMaxSize().pointerInput(id, rtl) {
+                    // Offsets of grid items run from the right in Arabic; the finger's from the left.
+                    fun left(x: Int, w: Int) = if (rtl) size.width - x - w else x
+                    fun at(p: Offset) = grid.layoutInfo.visibleItemsInfo.firstOrNull {
+                        it.key is String && p.x.toInt() - left(it.offset.x, it.size.width) in 0..it.size.width && p.y.toInt() - it.offset.y in 0..it.size.height
+                    }
+                    detectDragGesturesAfterLongPress(
+                        onDragStart = { held = at(it)?.key as? String; shift = Offset.Zero },
+                        onDragEnd = { held = null },
+                        onDragCancel = { held = null },
+                    ) { change, by ->
+                        val key = held ?: return@detectDragGesturesAfterLongPress
+                        change.consume()
+                        shift += by
+                        val me = grid.layoutInfo.visibleItemsInfo.firstOrNull { it.key == key } ?: return@detectDragGesturesAfterLongPress
+                        val over = at(change.position)
+                        if (over != null && over.key != key) {
+                            val a = Offset(left(me.offset.x, me.size.width).toFloat(), me.offset.y.toFloat())
+                            val b = Offset(left(over.offset.x, over.size.width).toFloat(), over.offset.y.toFloat())
+                            shift += a - b
+                            Store.change(id) { d ->
+                                val l = d.pages.toMutableList()
+                                val from = l.indexOfFirst { it.id == key }
+                                val to = l.indexOfFirst { it.id == over.key }
+                                if (from >= 0 && to >= 0) l.add(to, l.removeAt(from))
+                                d.copy(pages = l)
+                            }
+                        }
+                        val edge = change.position.y
+                        if (edge < 90.dp.toPx()) scope.launch { grid.scrollBy(-14.dp.toPx()) }
+                        if (edge > size.height - 150.dp.toPx()) scope.launch { grid.scrollBy(14.dp.toPx()) }
+                    }
+                },
+                grid, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 150.dp),
+                horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                itemsIndexed(doc.pages, key = { _, p -> p.id }) { i, p ->
+                    val mine = held == p.id
+                    Box(
+                        Modifier.then(if (mine) Modifier.zIndex(1f).graphicsLayer { translationX = shift.x; translationY = shift.y; scaleX = 1.04f; scaleY = 1.04f } else Modifier.animateItem())
+                            .fillMaxWidth().aspectRatio(0.72f).shadow(if (mine) 14.dp else 6.dp, RoundedCornerShape(16.dp)).clickable { nav.open("page:$id:${p.id}") },
+                    ) {
+                        PagePicture(p, Modifier.fillMaxSize(), 16.dp)
+                        Box(Modifier.align(Alignment.BottomStart).padding(8.dp).soft(Tone.DEEP, RoundedCornerShape(50), 2.dp).padding(horizontal = 11.dp, vertical = 3.dp)) {
+                            Text("${i + 1}", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+                if (Store.busy > 0) item(span = { GridItemSpan(2) }) {
+                    Row(Modifier.fillMaxWidth().padding(18.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.padding(2.dp), color = Bam.Coral, strokeWidth = 2.5.dp)
+                        Hint(s.t("تُقرأ الصور…", "Reading pictures…"))
+                    }
+                } else if (doc.pages.isEmpty()) item(span = { GridItemSpan(2) }) { Hint(s.t("أضف صفحة بالكاميرا أو من الصور", "Add a page with the camera or from your photos"), Modifier.padding(40.dp)) }
+                if (doc.pages.size > 1) item(span = { GridItemSpan(2) }) { Hint(s.t("اضغط مطولًا على صفحة واسحبها لتغيير ترتيبها", "Long-press a page and drag it to change its place"), Modifier.fillMaxWidth().padding(6.dp)) }
+            }
+        }
+        Row(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp).soft(Tone.FLOAT, RoundedCornerShape(50), 8.dp).padding(8.dp),
+            Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
+        ) {
+            RoundButton(Icons.Rounded.AddAPhoto, s.t("إضافة بالكاميرا", "Add with the camera"), size = 48.dp) { nav.open("camera:$id:${if (doc.card) "card" else "doc"}") }
+            RoundButton(Icons.Rounded.PhotoLibrary, s.t("إضافة من الصور", "Add from photos"), size = 48.dp, onClick = pick)
+            PillButton(s.t("مشاركة PDF", "Share PDF"), Icons.Rounded.PictureAsPdf, Modifier.weight(1f)) { if (doc.pages.isNotEmpty()) export = true }
+        }
+    }
+    if (naming) NameDialog(doc.name, { naming = false }) { n -> Store.change(id) { it.copy(name = n) } }
+    if (export) ExportSheet(doc, notes) { export = false }
+}

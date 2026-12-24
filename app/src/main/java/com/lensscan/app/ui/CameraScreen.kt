@@ -1,0 +1,310 @@
+package com.lensscan.app.ui
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings as PhoneSettings
+import android.util.Size
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.AspectRatio
+import androidx.camera.core.Camera
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageCapture
+import androidx.camera.core.ImageCaptureException
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.lifecycle.awaitInstance
+import androidx.camera.view.PreviewView
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.FlashOff
+import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.lensscan.app.core.Finder
+import com.lensscan.app.core.Frame
+import com.lensscan.app.core.Quad
+import com.lensscan.app.data.Jobs
+import com.lensscan.app.data.PhotoSource
+import com.lensscan.app.data.Settings
+import com.lensscan.app.data.Store
+import com.lensscan.app.ui.components.PagePicture
+import com.lensscan.app.ui.components.PillButton
+import com.lensscan.app.ui.components.RoundButton
+import com.lensscan.app.ui.components.Tone
+import com.lensscan.app.ui.theme.Bam
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import java.io.File
+import java.util.concurrent.Executors
+import kotlin.coroutines.resume
+import kotlin.math.max
+
+private val Night = Color(0xFF141816)
+
+/** The camera with the sheet's outline drawn live. It stays open for page after page; [docId] is null for a new document. */
+@Composable
+fun CameraScreen(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+    var can by remember { mutableStateOf(allowed()) }
+    var refused by rememberSaveable { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { can = it; refused = !it }
+    LaunchedEffect(Unit) { if (!can) ask.launch(Manifest.permission.CAMERA) }
+    // Back from the phone's settings.
+    androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { can = allowed(); onPauseOrDispose { } }
+
+    Box(Modifier.fillMaxSize().background(Night)) {
+        if (can) Live(docId, card, nav, notes) else Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
+            Text(s.t("اسمح باستخدام الكاميرا لتصوير المستندات", "Allow the camera to scan documents"), color = Color.White, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            PillButton(s.t("السماح", "Allow"), Icons.Rounded.CameraAlt) {
+                // After two refusals Android no longer asks, so the app's page in the settings is the only way.
+                if (refused) context.startActivity(Intent(PhoneSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) else ask.launch(Manifest.permission.CAMERA)
+            }
+            PillButton(s.t("رجوع", "Back"), null, dark = false) { nav.back() }
+        }
+    }
+}
+
+@Composable
+private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    val owner = LocalLifecycleOwner.current
+    val haptic = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val once = rememberOnce()
+    var doc by rememberSaveable { mutableStateOf(docId) }
+    var taken by rememberSaveable { mutableIntStateOf(0) }
+    var seen by remember { mutableStateOf<Quad?>(null) }
+    var torch by remember { mutableStateOf(false) }
+    var camera by remember { mutableStateOf<Camera?>(null) }
+    var dead by remember { mutableStateOf(false) }
+    val steady = remember { Steady() }
+    val flash = remember { Animatable(0f) }
+    val view = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
+    val shape = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy(AspectRatio.RATIO_4_3, AspectRatioStrategy.FALLBACK_RULE_AUTO))
+    val capture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).setJpegQuality(95).setResolutionSelector(shape.build()).build() }
+
+    fun shoot() = once shot@{
+        val file = File(context.cacheDir, "shot-${System.nanoTime()}.jpg")
+        val near = seen
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+        scope.launch { flash.snapTo(0.7f); flash.animateTo(0f) }
+        if (!capture.take(context, file)) {
+            file.delete()
+            notes.say(s.t("لم تُلتقط الصورة، حاول مرة أخرى", "The photo was not taken; try again"))
+            return@shot
+        }
+        val id = doc ?: Store.create(newName(s, card), card).also { doc = it }
+        taken++
+        // Read in the background, so the next sheet can be photographed at once.
+        Jobs.launch {
+            if (Store.add(context.applicationContext, id, PhotoSource.Local(file), near) == null) notes.say(s.t("تعذّرت قراءة الصورة", "The photo could not be read"))
+            file.delete()
+        }
+    }
+
+    DisposableEffect(owner) {
+        val worker = Executors.newSingleThreadExecutor()
+        val main = ContextCompat.getMainExecutor(context)
+        var provider: ProcessCameraProvider? = null
+        val job = scope.launch {
+            runCatching {
+                val p = ProcessCameraProvider.awaitInstance(context)
+                provider = p
+                val preview = Preview.Builder().setResolutionSelector(shape.build()).build().also { it.surfaceProvider = view.surfaceProvider }
+                val watch = ImageAnalysis.Builder()
+                    .setResolutionSelector(ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy(AspectRatio.RATIO_4_3, AspectRatioStrategy.FALLBACK_RULE_AUTO)).setResolutionStrategy(ResolutionStrategy(Size(640, 480), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)).build())
+                    .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+                watch.setAnalyzer(worker) { proxy ->
+                    val hit = proxy.use { runCatching { Finder.find(small(it)) }.getOrNull() }
+                    main.execute {
+                        seen = hit?.quad?.let { q -> seen?.let { old -> if (old.moved(q) < 0.12f) Quad(old.pts.zip(q.pts) { a, b -> a + (b - a) * 0.55f }) else q } ?: q }
+                        if (steady.next(hit) && Settings.auto && !once.busy) shoot()
+                    }
+                }
+                p.unbindAll()
+                camera = p.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, preview, capture, watch)
+            }.onFailure { if (it !is kotlinx.coroutines.CancellationException) dead = true }
+        }
+        onDispose { job.cancel(); provider?.unbindAll(); worker.shutdown() }
+    }
+
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            RoundButton(Icons.Rounded.Close, s.t("إغلاق", "Close"), tone = Tone.NIGHT) { nav.back() }
+            Box(Modifier.weight(1f))
+            Text(
+                if (Settings.auto) s.t("التقاط تلقائي", "Auto capture") else s.t("التقاط يدوي", "Manual capture"),
+                color = if (Settings.auto) Night else Color.White, style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clip(CircleShape).background(if (Settings.auto) Bam.Coral else Color(0xFF343A37)).clickable { Settings.chooseAuto(!Settings.auto) }.padding(horizontal = 17.dp, vertical = 11.dp),
+            )
+            if (camera?.cameraInfo?.hasFlashUnit() == true) RoundButton(if (torch) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff, s.t("الإضاءة", "Light"), tone = Tone.NIGHT) {
+                torch = !torch
+                camera?.cameraControl?.enableTorch(torch)
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.aspectRatio(3f / 4f).clip(RoundedCornerShape(22.dp))) {
+                AndroidView({ view }, Modifier.fillMaxSize())
+                val q = seen
+                if (q != null) Canvas(Modifier.fillMaxSize()) {
+                    val p = Path().apply { for (i in 0..3) Offset(q.x(i) * size.width, q.y(i) * size.height).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) }; close() }
+                    drawPath(p, Bam.Coral.copy(alpha = 0.22f))
+                    drawPath(p, Bam.Coral, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
+                }
+                if (flash.value > 0f) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = flash.value)))
+            }
+            val tip = when {
+                dead -> s.t("تعذّر تشغيل الكاميرا. أغلق أي تطبيق آخر يستخدمها وحاول مرة أخرى.", "The camera did not start. Close other apps that use it and try again.")
+                card && taken == 0 -> s.t("صوّر الوجه الأول", "Photograph the first side")
+                card && taken == 1 -> s.t("اقلب البطاقة وصوّر الوجه الثاني", "Turn the card over and photograph the other side")
+                seen == null -> s.t("ضع الورقة كلها داخل الإطار", "Fit the whole sheet in the frame")
+                Settings.auto -> s.t("ثبّت الهاتف", "Hold still")
+                else -> null
+            }
+            if (tip != null) Text(tip, color = Color.White, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.BottomCenter).padding(18.dp).clip(RoundedCornerShape(20.dp)).background(Night.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp))
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                val last = doc?.let { Store.doc(it) }?.pages?.lastOrNull()
+                if (taken > 0) Box {
+                    PagePicture(last, Modifier.size(52.dp, 66.dp), 10.dp)
+                    Box(Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center) { Text("$taken", color = Night, style = MaterialTheme.typography.labelSmall) }
+                }
+            }
+            Box(
+                Modifier.size(78.dp).border(4.dp, Color.White, CircleShape).padding(9.dp).clip(CircleShape).background(if (once.busy) Bam.Coral else Color.White)
+                    .clickable(enabled = !once.busy && camera != null) { shoot() }.semantics { contentDescription = s.t("التقاط", "Take photo") },
+            )
+            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                if (taken > 0) Text(
+                    s.t("تم", "Done"), color = Night, style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.clip(CircleShape).background(Color(0xFFECE6DC)).clickable { if (docId != null) nav.back() else doc?.let { nav.swap("doc:$it") } }.padding(horizontal = 24.dp, vertical = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Decides when the sheet has been still for long enough, once for each sheet. */
+internal class Steady {
+    private var base: Quad? = null
+    private var since = 0L
+    private var shot: Quad? = null
+
+    fun next(hit: Finder.Hit?, now: Long = System.currentTimeMillis()): Boolean {
+        val q = hit?.quad
+        if (q == null || hit.score < 0.85f) { base = null; if (q == null) lost++ ; if (lost > 6) shot = null; return false }
+        lost = 0
+        val b = base
+        if (b == null || b.moved(q) > 0.022f) { base = q; since = now; return false }
+        // The same sheet is not taken twice: it has to leave or move first.
+        shot?.let { if (it.moved(q) < 0.07f) return false }
+        if (now - since < 1100) return false
+        shot = q
+        base = null
+        return true
+    }
+
+    private var lost = 0
+}
+
+private suspend fun ImageCapture.take(context: Context, file: File): Boolean = suspendCancellableCoroutine { c ->
+    takePicture(ImageCapture.OutputFileOptions.Builder(file).build(), ContextCompat.getMainExecutor(context), object : ImageCapture.OnImageSavedCallback {
+        override fun onImageSaved(r: ImageCapture.OutputFileResults) { if (c.isActive) c.resume(true) }
+
+        override fun onError(e: ImageCaptureException) { if (c.isActive) c.resume(false) }
+    })
+}
+
+/** An upright picture of [Finder.SIDE] points from a camera frame, each point the mean of the ones it covers. */
+private fun small(p: ImageProxy): Frame {
+    val plane = p.planes[0]
+    val buf = plane.buffer
+    val row = plane.rowStride
+    val dot = plane.pixelStride
+    val k = max(p.width, p.height) / Finder.SIDE.toFloat()
+    val w = (p.width / k).toInt()
+    val h = (p.height / k).toInt()
+    val n = max(1, k.toInt())
+    val turn = p.imageInfo.rotationDegrees
+    val W = if (turn % 180 == 0) w else h
+    val H = if (turn % 180 == 0) h else w
+    val out = IntArray(W * H)
+    for (y in 0 until h) for (x in 0 until w) {
+        var r = 0
+        var g = 0
+        var b = 0
+        val sx = (x * k).toInt()
+        val sy = (y * k).toInt()
+        for (j in 0 until n) for (i in 0 until n) {
+            val o = minOf(sy + j, p.height - 1) * row + minOf(sx + i, p.width - 1) * dot
+            r += buf.get(o).toInt() and 255
+            g += buf.get(o + 1).toInt() and 255
+            b += buf.get(o + 2).toInt() and 255
+        }
+        val m = n * n
+        val nx = when (turn) { 90 -> h - 1 - y; 180 -> w - 1 - x; 270 -> y; else -> x }
+        val ny = when (turn) { 90 -> x; 180 -> h - 1 - y; 270 -> w - 1 - x; else -> y }
+        out[ny * W + nx] = (255 shl 24) or (r / m shl 16) or (g / m shl 8) or b / m
+    }
+    return Frame(out, W, H)
+}

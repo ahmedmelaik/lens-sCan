@@ -1,0 +1,1 @@
+The photos in this folder come from jscanify (MIT licence, github.com/ColonelParrot/jscanify).

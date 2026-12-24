@@ -1,0 +1,62 @@
+package com.lensscan.app
+
+import android.app.Application
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import com.lensscan.app.data.Settings
+import com.lensscan.app.data.Store
+import com.lensscan.app.ui.Root
+import com.lensscan.app.ui.theme.LensScanTheme
+
+class LensScanApp : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        Settings.load(this)
+        Store.load(this)
+    }
+}
+
+class MainActivity : ComponentActivity() {
+    /** Pictures another app shared with us. */
+    private val incoming = mutableStateOf<List<Uri>>(emptyList())
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        if (savedInstanceState == null) take(intent)
+        setContent {
+            val dark = Settings.style.glass || when (Settings.mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+            LaunchedEffect(dark) {
+                val t = Color.TRANSPARENT
+                val bars = if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t)
+                enableEdgeToEdge(bars, bars)
+            }
+            LensScanTheme(Settings.lang, dark, Settings.style) { Root(incoming) }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        take(intent)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun take(intent: Intent?) {
+        val list = when (intent?.action) {
+            Intent.ACTION_SEND -> listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+            Intent.ACTION_SEND_MULTIPLE -> intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
+            else -> emptyList()
+        }
+        // Only what the other app handed over, never a path into our own files.
+        incoming.value = list.filter { it.scheme == "content" && it.authority != "$packageName.files" }
+    }
+}

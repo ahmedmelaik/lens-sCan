@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- the corners of a viewfinder -->
+    <path android:strokeColor="#FFF4EFE7" android:strokeWidth="3.6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M31,41 V31 H41 M67,31 H77 V41 M77,67 V77 H67 M41,77 H31 V67" />
+    <!-- a sheet -->
+    <path android:fillColor="#FFF4EFE7"
+        android:pathData="M43,36 H65 A3,3 0 0 1 68,39 V50 H40 V39 A3,3 0 0 1 43,36 Z M40,58 H68 V69 A3,3 0 0 1 65,72 H43 A3,3 0 0 1 40,69 Z" />
+    <!-- the scanner's light -->
+    <path android:strokeColor="#FFF06A4A" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M34,54 H74" />
+</vector>
