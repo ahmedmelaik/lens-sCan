@@ -48,7 +48,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxHeight
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.AbsoluteAlignment
+import com.lensscan.app.core.PaperSize
+import com.lensscan.app.core.Pdf
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.lensscan.app.data.Doc
@@ -165,14 +171,21 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
 private fun CardSheet(doc: Doc) {
     val s = LocalStrings.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.fillMaxWidth(0.62f).aspectRatio(210f / 297f).shadow(8.dp, RoundedCornerShape(10.dp)).background(Color.White)) {
-            Column(Modifier.fillMaxSize()) {
-                for (i in 0..1) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                    val f = doc.pages.getOrNull(i)?.let { Store.out(it) }
-                    if (f != null) AsyncImage(f, null, Modifier.fillMaxWidth(0.47f).fillMaxHeight(0.8f), contentScale = ContentScale.Fit)
-                    else Text(if (i == 0) s.t("الوجه الأمامي", "Front") else s.t("الوجه الخلفي", "Back"), color = Color(0xFF8A8F89), style = MaterialTheme.typography.labelMedium)
-                }
+        BoxWithConstraints(Modifier.fillMaxWidth(0.62f).aspectRatio(210f / 297f).shadow(8.dp, RoundedCornerShape(10.dp)).background(Color.White)) {
+            val files = doc.pages.take(2).mapNotNull { Store.out(it) }
+            // The very places the PDF will use.
+            val sheet = remember(files) {
+                Pdf.lay(files.map { f ->
+                    val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFile(f.path, o)
+                    Pdf.Pic(o.outWidth.coerceAtLeast(1), o.outHeight.coerceAtLeast(1)) { ByteArray(0) }
+                }, PaperSize.A4, true).firstOrNull()
             }
+            sheet?.items?.forEachIndexed { i, p ->
+                val k = maxWidth / sheet.w
+                AsyncImage(files[i], null, Modifier.absoluteOffset(k * p.x, k * p.y).size(k * p.w, k * p.h).align(AbsoluteAlignment.TopLeft), contentScale = ContentScale.FillBounds)
+            }
+            if (files.size < 2) Text(s.t("الوجه الخلفي", "Back"), color = Color(0xFF8A8F89), style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = maxHeight * 0.23f))
         }
         Hint(if (doc.pages.size < 2) s.t("أضف الوجه الخلفي لتكتمل الورقة", "Add the back to complete the sheet") else s.t("هكذا ستخرج الورقة في ملف PDF", "This is how the sheet will look in the PDF"))
     }

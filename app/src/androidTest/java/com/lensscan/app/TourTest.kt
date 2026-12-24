@@ -49,6 +49,14 @@ class TourTest {
         phone.waitForIdle()
     }
 
+    private fun scroll(from: Float, to: Float) {
+        phone.waitForIdle()
+        val h = phone.displayHeight
+        phone.swipe(phone.displayWidth / 2, (h * from).toInt(), phone.displayWidth / 2, (h * to).toInt(), 30)
+        phone.waitForIdle()
+        Thread.sleep(800)
+    }
+
     private fun <T> main(block: () -> T): T { var r: Result<T>? = null; ins.runOnMainSync { r = runCatching(block) }; return r!!.getOrThrow() }
 
     private fun until(what: String, seconds: Int, ok: () -> Boolean) {
@@ -126,6 +134,8 @@ class TourTest {
         pdfs()
         cards()
         phone.pressBack()
+        // The older documents are farther down.
+        scroll(0.75f, 0.3f)
         tap("ملف العمل")
 
         // Undo brings a deleted document back.
@@ -148,6 +158,7 @@ class TourTest {
         tap("تم")
         shot("13-new-document")
         phone.pressBack()
+        scroll(0.4f, 0.8f)
 
         tap("الإعدادات")
         shot("14-settings")
