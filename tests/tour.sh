@@ -19,7 +19,7 @@ adb shell am start -W -n $P/.MainActivity
 sleep 6
 adb exec-out screencap -p > tour/release.png
 adb shell pidof $P > tour/release-pid.txt
-sleep 45
+sleep 90
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell run-as $P sh -c "'cat files/pages/*.words.json'" > tour/release-words.txt
 # Moving to a new key keeps the app and its documents.

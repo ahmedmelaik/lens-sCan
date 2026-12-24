@@ -46,7 +46,7 @@ class PdfIn private constructor(private val file: File, private val reader: PdfR
 
         suspend fun open(context: Context, uri: Uri, password: String? = null): PdfIn = withContext(Dispatchers.IO) {
             // The reader needs a real file; what another app hands over may be a stream.
-            val f = File.createTempFile("in", ".pdf", context.cacheDir)
+            val f = File.createTempFile("import", ".pdf", context.cacheDir)
             try {
                 (context.contentResolver.openInputStream(uri) ?: throw IOException()).use { i -> f.outputStream().use { i.copyTo(it) } }
                 val fd = ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -54,7 +54,7 @@ class PdfIn private constructor(private val file: File, private val reader: PdfR
                     PdfIn(f, if (password != null && Build.VERSION.SDK_INT >= 35) PdfRenderer(fd, LoadParams.Builder().setPassword(password).build()) else PdfRenderer(fd))
                 } catch (e: Exception) {
                     runCatching { fd.close() }
-                    // Not every Android version says plainly that a password is missing, so the file itself is asked too.
+                    // The file itself is asked too, in case the reader gives another reason.
                     throw if (e is SecurityException || encrypted(f)) Locked() else e
                 }
             } catch (e: Exception) {
