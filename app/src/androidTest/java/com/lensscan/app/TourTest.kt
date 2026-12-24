@@ -35,6 +35,7 @@ class TourTest {
     private fun shot(name: String) { phone.waitForIdle(); Thread.sleep(1200); phone.takeScreenshot(File(shots, "$name.png")) }
 
     private fun tap(text: String) {
+        phone.findObject(By.text("Wait"))?.click()
         val o = phone.wait(Until.findObject(By.text(text)), 8000) ?: phone.wait(Until.findObject(By.desc(text)), 4000)
         if (o == null) shot("missing")
         assertNotNull("\"$text\" is not on the screen", o)
@@ -60,7 +61,10 @@ class TourTest {
     fun tour() {
         app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         // The first start on a cold emulator is slow.
-        val up = phone.wait(Until.findObject(By.text("تصوير مستند")), 90_000)
+        val up = phone.wait(Until.findObject(By.text("تصوير مستند")), 15_000) ?: run {
+            phone.findObject(By.text("Wait"))?.click()
+            phone.wait(Until.findObject(By.text("تصوير مستند")), 60_000)
+        }
         shot("00-start")
         phone.dumpWindowHierarchy(File(shots, "00-start.xml"))
         assertNotNull("the home screen did not come up", up)

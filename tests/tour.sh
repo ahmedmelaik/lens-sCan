@@ -5,6 +5,10 @@ P=com.lensscan.app
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell settings put secure immersive_mode_confirmations confirmed
+# On this slow machine the emulator's own launcher often hangs, and its message would cover our app.
+adb shell settings put global hide_error_dialogs 1
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS
+sleep 20
 adb logcat -c
 timeout 600 adb shell am instrument -w $P.test/androidx.test.runner.AndroidJUnitRunner | tee tour/result.txt
 adb pull /sdcard/Android/data/$P/files/shots tour/
