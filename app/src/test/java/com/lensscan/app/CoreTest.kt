@@ -147,6 +147,14 @@ class CoreTest {
     }
 
     @Test
+    fun lostDigitsComeBack() {
+        fun w(t: String, sure: Float, l: Float, r: Float) = Word(t, sure, l, 0.1f, r, 0.13f, 0)
+        val words = listOf(w("0", 94f, 0.8f, 0.9f), w("جنيه", 90f, 0.6f, 0.7f), w("4521", 96f, 0.4f, 0.5f), w("٢٠٢٤", 90f, 0.2f, 0.3f))
+        val latin = listOf(w("12500", 95f, 0.8f, 0.9f), w("452", 90f, 0.4f, 0.5f), w("0000", 90f, 0.2f, 0.3f), w("245", 60f, 0.6f, 0.7f))
+        assertEquals(listOf("12500", "جنيه", "4521", "٢٠٢٤"), Reading.numbers(words, latin).map { it.text })
+    }
+
+    @Test
     fun searchForgivesSpelling() = assertEquals(Reading.fold("الاجهزه الي ١٢ مدرسه"), Reading.fold("الأجهزة إلى 12 مَدْرسة"))
 
     @Test

@@ -48,6 +48,26 @@ object Reading {
         }
     }
 
+    private val number = Regex("[0-9][0-9.,/:-]*[0-9]%?")
+
+    /**
+     * The Arabic reader sometimes loses digits of a number (12500 became 0). [latin], the reading in English alone, gets
+     * them right, so a clear number of three digits or more there takes the place of whatever differs from it.
+     */
+    fun numbers(words: List<Word>, latin: List<Word>): List<Word> {
+        val sure = latin.filter { w -> w.sure >= 85 && number.matches(w.text) && w.text.count { it.isDigit() } >= 3 }
+        val used = HashSet<Word>()
+        return words.mapNotNull { w ->
+            val n = sure.firstOrNull { w.under(it) > 0.5f }
+            when {
+                n == null || isArabic(w.text) || w.text.any { it in '٠'..'٩' } -> w
+                w.text.count { it.isDigit() } >= n.text.count { it.isDigit() } -> w
+                used.add(n) -> Word(n.text, n.sure, n.l, n.t, n.r, n.b, w.line)
+                else -> null
+            }
+        }
+    }
+
     /** Leaves out what is most likely dirt or a drawing, and gives Arabic words their own punctuation. */
     fun tidy(words: List<Word>): List<Word> {
         val good = words.filter { it.text.isNotBlank() && it.sure >= 25 }

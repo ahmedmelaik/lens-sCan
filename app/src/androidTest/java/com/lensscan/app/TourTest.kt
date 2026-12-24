@@ -173,7 +173,7 @@ class TourTest {
         until("reading", 240) { Store.docs.all { d -> d.pages.all { Texts.of(it) != null } } }
         val text = main { Texts.of(p)!!.text }
         File(shots, "words.txt").writeText("${System.currentTimeMillis() - start} ms for the last of them\n$text\n\n" + main { Store.docs.flatMap { it.pages }.joinToString("\n----\n") { Texts.of(it)!!.text } })
-        for (w in listOf("شركة النور", "الشركة", "4521", "15/3/2024")) assertTrue("$w in: $text", w in text)
+        for (w in listOf("شركة النور", "الشركة", "4521", "15/3/2024", "12500")) assertTrue("$w in: $text", w in text)
         runBlocking { Export.pdf(app, main { Store.doc(id)!! }, "خطاب", Quality.MEDIUM, PaperSize.A4, false) }!!.copyTo(File(shots, "words.pdf"), true)
         phone.pressBack()
         shot("20-home")
@@ -189,6 +189,8 @@ class TourTest {
         tap("النص")
         shot("23-text")
         tap("نسخ الكل")
+        // Android shows what was copied over the buttons for a few seconds.
+        Thread.sleep(9000)
         phone.pressBack()
     }
 

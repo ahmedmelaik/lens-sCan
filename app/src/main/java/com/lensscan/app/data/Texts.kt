@@ -107,7 +107,9 @@ object Texts {
             both = words(pic, "ara+eng")
         }
         if (both.isEmpty()) return both
-        return Reading.tidy(Reading.merge(both, words(pic, if (Reading.mostlyArabic(both)) "ara" else "eng")))
+        val latin = words(pic, "eng")
+        if (!Reading.mostlyArabic(both)) return Reading.tidy(Reading.merge(both, latin))
+        return Reading.tidy(Reading.numbers(Reading.merge(both, words(pic, "ara")), latin))
     }
 
     /** Halved first when it gets much smaller, so that thin strokes stay. */

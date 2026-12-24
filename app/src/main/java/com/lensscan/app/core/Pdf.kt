@@ -144,11 +144,20 @@ object Pdf {
             val low = line.maxOf { it.b }
             val size = ((low - top) * item.h).coerceIn(2f, 200f)
             val y = high - item.y - low * item.h
+            val gap = size * 0.3f / item.w
             for (w in line) {
-                val wide = (w.r - w.l) * item.w
                 val back = Reading.isArabic(w.text)
-                val x = item.x + (if (back) w.r else w.l) * item.w
-                val fit = wide / (w.text.length * 0.5f * size) * 100
+                // A word and the space after it end where the next word begins: words lying over one another get mixed up when copied.
+                val m = w.l + w.r
+                val before = line.filter { it !== w && it.l + it.r < m }.maxOfOrNull { it.r }
+                val after = line.filter { it !== w && it.l + it.r > m }.minOfOrNull { it.l }
+                fun meet(edge: Float, other: Float?) = if (other == null) edge else (edge + other) / 2
+                val l = if (before != null && before > w.l) meet(w.l, before) else w.l
+                val r = if (after != null && after < w.r) meet(w.r, after) else w.r
+                val room = if (back) minOf(l, maxOf(before ?: 0f, l - gap)) else maxOf(r, minOf(after ?: 1f, r + gap))
+                val wide = (if (back) r - room else room - l).coerceAtLeast(0.001f) * item.w
+                val x = item.x + (if (back) r else l) * item.w
+                val fit = wide / ((w.text.length + 1) * 0.5f * size) * 100
                 out.append("/F ${n(size)} Tf ${n(fit)} Tz ${if (back) "-1" else "1"} 0 0 1 ${n(x)} ${n(y)} Tm <")
                 (w.text + " ").forEach { out.append("%04X".format(java.util.Locale.US, it.code)) }
                 out.append("> Tj\n")
