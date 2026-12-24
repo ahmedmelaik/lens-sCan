@@ -32,13 +32,15 @@ class TourTest {
     private val phone = UiDevice.getInstance(ins)
     private val shots = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }
 
+    private val missing = mutableListOf<String>()
+
     private fun shot(name: String) { phone.waitForIdle(); Thread.sleep(1200); phone.takeScreenshot(File(shots, "$name.png")) }
 
     private fun tap(text: String) {
         phone.findObject(By.text("Wait"))?.click()
         val o = phone.wait(Until.findObject(By.text(text)), 8000) ?: phone.wait(Until.findObject(By.desc(text)), 4000)
-        if (o == null) shot("missing")
-        assertNotNull("\"$text\" is not on the screen", o)
+        // Noted, and the walk goes on, so that one run shows everything that is wrong.
+        if (o == null) { missing += text; shot("missing-${missing.size}"); return }
         o.click()
         phone.waitForIdle()
     }
@@ -141,5 +143,6 @@ class TourTest {
         }
         main { Settings.chooseStyle(AppStyle.SOFT); Settings.chooseMode("light"); Settings.chooseLang(com.lensscan.app.ui.AppLang.EN) }
         shot("16-english")
+        assertTrue("not on the screen: $missing", missing.isEmpty())
     }
 }

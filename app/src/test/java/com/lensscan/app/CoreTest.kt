@@ -77,6 +77,14 @@ class CoreTest {
     }
 
     @Test
+    fun threadsOfTheTableAreCutButInkStays() {
+        val f = Frame(IntArray(500 * 700) { val x = it % 500; val y = it / 500; grey(if (y < 4 || (x in 200..240 && y < 100)) 40 else 220) }, 500, 700)
+        val g = Looks.apply(f, Look.GRAY)
+        assertEquals(255, g.px[2 * 500 + 50] and 255)
+        assertTrue(g.px[2 * 500 + 220] and 255 < 90)
+    }
+
+    @Test
     fun fourQuarterTurnsChangeNothing() {
         val f = Frame(IntArray(12) { it }, 4, 3)
         assertEquals(8, Warp.rotate(f, 1).px[0])

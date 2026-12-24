@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.lensscan.app.core.Look
 import com.lensscan.app.data.Settings
 import com.lensscan.app.ui.components.Chip
 import com.lensscan.app.ui.components.Tone
@@ -55,7 +54,7 @@ fun SettingsScreen(nav: Nav) {
             }
             Label(s.t("فلتر الصفحات الجديدة", "Filter for new pages"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Look.entries.forEach { l -> Chip(lookName(l, s), Settings.look == l) { Settings.chooseLook(l) } }
+                shownLooks.forEach { l -> Chip(lookName(l, s), Settings.look == l) { Settings.chooseLook(l) } }
             }
             Label(s.t("شكل التطبيق", "App style"))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {

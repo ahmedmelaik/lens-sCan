@@ -45,7 +45,25 @@ object Looks {
             Look.SOFT -> sharpen(done, 0.3f)
             else -> done
         }
+        if (look != Look.PHOTO && look != Look.SOFT) tidy(sharp)
         return adjust(sharp, light, contrast)
+    }
+
+    /**
+     * Threads of the table along the edges turn white: dark points that touch the edge and end within a few points.
+     * Anything dark that goes on further belongs to the page and stays.
+     */
+    private fun tidy(f: Frame) {
+        val deep = max(4, (max(f.w, f.h) * 0.012f).roundToInt())
+        if (min(f.w, f.h) < deep * 6) return
+        fun walk(start: Int, step: Int) {
+            var n = 0
+            var i = start
+            while (n < deep && (f.px[i] shr 8 and 255) < 215) { n++; i += step }
+            if (n in 1 until deep) for (k in 0 until n) f.px[start + k * step] = -1
+        }
+        for (x in 0 until f.w) { walk(x, f.w); walk((f.h - 1) * f.w + x, -f.w) }
+        for (y in 0 until f.h) { walk(y * f.w, 1); walk(y * f.w + f.w - 1, -1) }
     }
 
     /** What the sliders do to one tone: v * [first] + [second]. */

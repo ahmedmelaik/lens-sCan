@@ -77,6 +77,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
+/** The order they are offered in: the ones for documents first. */
+val shownLooks = listOf(Look.SCAN, Look.INK, Look.BW, Look.GRAY, Look.SOFT, Look.PHOTO)
+
 fun lookName(l: Look, s: Strings) = when (l) {
     Look.SCAN -> s.t("سكانر", "Scanner")
     Look.SOFT -> s.t("هادئ", "Soft")
@@ -189,10 +192,10 @@ private fun LookStrip(page: Page, onPick: (Look) -> Unit) {
         }
     }
     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(Look.entries, key = { it.name }) { l ->
+        items(shownLooks, key = { it.name }) { l ->
             val on = page.look == l
             val shape = RoundedCornerShape(16.dp)
-            Column(Modifier.width(84.dp).clip(shape).clickable { onPick(l) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.width(76.dp).clip(shape).clickable { onPick(l) }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth().aspectRatio(0.9f).clip(shape).background(Color.White).border(if (on) 3.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, shape)) {
                     small[l]?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(if (on) 3.dp else 1.dp).clip(RoundedCornerShape(13.dp)), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) }
                 }
