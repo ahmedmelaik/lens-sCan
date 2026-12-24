@@ -25,7 +25,7 @@ import androidx.compose.material.icons.rounded.AddAPhoto
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -47,6 +47,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import com.lensscan.app.data.Doc
 import com.lensscan.app.data.Store
 import com.lensscan.app.ui.components.Hint
 import com.lensscan.app.ui.components.PagePicture
@@ -59,7 +64,7 @@ import com.lensscan.app.ui.theme.Bam
 import kotlinx.coroutines.launch
 
 @Composable
-fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit) {
+fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
     val s = LocalStrings.current
     val doc = Store.doc(id)
     if (doc == null) { LaunchedEffect(Unit) { nav.leave("doc:$id") }; return }
@@ -119,6 +124,7 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit) {
                 grid, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 150.dp),
                 horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
+                if (doc.card && doc.pages.isNotEmpty()) item(span = { GridItemSpan(2) }) { CardSheet(doc) }
                 itemsIndexed(doc.pages, key = { _, p -> p.id }) { i, p ->
                     val mine = held == p.id
                     Box(
@@ -134,7 +140,7 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit) {
                 if (Store.busy > 0) item(span = { GridItemSpan(2) }) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.padding(2.dp), color = Bam.Coral, strokeWidth = 2.5.dp)
-                        Hint(s.t("تُقرأ الصور…", "Reading pictures…"))
+                        Hint(s.t("تُضاف الصفحات…", "Adding pages…"))
                     }
                 } else if (doc.pages.isEmpty()) item(span = { GridItemSpan(2) }) { Hint(s.t("أضف صفحة بالكاميرا أو من الصور", "Add a page with the camera or from your photos"), Modifier.padding(40.dp)) }
                 if (doc.pages.size > 1) item(span = { GridItemSpan(2) }) { Hint(s.t("اضغط مطولًا على صفحة واسحبها لتغيير ترتيبها", "Long-press a page and drag it to change its place"), Modifier.fillMaxWidth().padding(6.dp)) }
@@ -146,9 +152,28 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit) {
         ) {
             RoundButton(Icons.Rounded.AddAPhoto, s.t("إضافة بالكاميرا", "Add with the camera"), size = 48.dp) { nav.open("camera:$id:${if (doc.card) "card" else "doc"}") }
             RoundButton(Icons.Rounded.PhotoLibrary, s.t("إضافة من الصور", "Add from photos"), size = 48.dp, onClick = pick)
-            PillButton(s.t("مشاركة PDF", "Share PDF"), Icons.Rounded.PictureAsPdf, Modifier.weight(1f)) { if (doc.pages.isNotEmpty()) export = true }
+            RoundButton(Icons.Rounded.UploadFile, s.t("إضافة ملف PDF", "Add a PDF file"), size = 48.dp, onClick = pickPdf)
+            PillButton(s.t("مشاركة PDF", "Share PDF"), null, Modifier.weight(1f)) { if (doc.pages.isNotEmpty()) export = true }
         }
     }
     if (naming) NameDialog(doc.name, { naming = false }) { n -> Store.change(id) { it.copy(name = n) } }
     if (export) ExportSheet(doc, notes) { export = false }
+}
+
+/** How a card's two sides will lie on the A4 sheet. */
+@Composable
+private fun CardSheet(doc: Doc) {
+    val s = LocalStrings.current
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.fillMaxWidth(0.62f).aspectRatio(210f / 297f).shadow(8.dp, RoundedCornerShape(10.dp)).background(Color.White)) {
+            Column(Modifier.fillMaxSize()) {
+                for (i in 0..1) Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    val f = doc.pages.getOrNull(i)?.let { Store.out(it) }
+                    if (f != null) AsyncImage(f, null, Modifier.fillMaxWidth(0.47f).fillMaxHeight(0.8f), contentScale = ContentScale.Fit)
+                    else Text(if (i == 0) s.t("الوجه الأمامي", "Front") else s.t("الوجه الخلفي", "Back"), color = Color(0xFF8A8F89), style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+        Hint(if (doc.pages.size < 2) s.t("أضف الوجه الخلفي لتكتمل الورقة", "Add the back to complete the sheet") else s.t("هكذا ستخرج الورقة في ملف PDF", "This is how the sheet will look in the PDF"))
+    }
 }

@@ -7,7 +7,9 @@ import com.lensscan.app.core.Looks
 import com.lensscan.app.core.PaperSize
 import com.lensscan.app.core.Pdf
 import com.lensscan.app.core.Quad
+import com.lensscan.app.core.Reading
 import com.lensscan.app.core.Warp
+import com.lensscan.app.core.Word
 import com.lensscan.app.ui.Steady
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -115,6 +117,43 @@ class CoreTest {
             rows.forEachIndexed { i, r -> assertTrue(t.startsWith("${i + 1} 0 obj", r.take(10).toInt())) }
             assertTrue(t.contains("/Count ${if (card) 2 else 3}/"))
         }
+    }
+
+    @Test
+    fun lockedPdfShowsNothingInTheClear() {
+        val word = Word("شركة", 90f, 0.5f, 0.1f, 0.7f, 0.13f, 0)
+        fun file(p: String?) = ByteArrayOutputStream().also { Pdf.write(Pdf.lay(listOf(Pdf.Pic(100, 160, listOf(word)) { "PICTURE".toByteArray() }), PaperSize.A4, false), "T", it, p) }.toByteArray().toString(Charsets.ISO_8859_1)
+        assertTrue(file(null).let { "PICTURE" in it && "/Encrypt" !in it })
+        assertTrue(file("x").let { "PICTURE" !in it && "/Encrypt" in it && "/R 6" in it })
+    }
+
+    @Test
+    fun inkIsLiftedOffThePaper() {
+        val f = Frame(IntArray(300 * 200) { val x = it % 300; val y = it / 300; if (x in 100..180 && y in 60..90) (255 shl 24) or (30 shl 16) or (40 shl 8) or 160 else grey(255) }, 300, 200)
+        val g = com.lensscan.app.core.Ink.lift(f)!!
+        assertTrue("${g.w} x ${g.h}", g.w in 82..92 && g.h in 32..42)
+        assertEquals(0, g.px[0] ushr 24)
+        val p = g.px[g.h / 2 * g.w + g.w / 2]
+        assertTrue((p ushr 24) > 230 && (p and 255) > (p shr 16 and 255) + 80)
+        assertNull(com.lensscan.app.core.Ink.lift(Frame(IntArray(300 * 200) { grey(255) }, 300, 200)))
+    }
+
+    @Test
+    fun strayLettersTakeTheArabicWord() {
+        fun w(t: String, sure: Float, l: Float) = Word(t, sure, l, 0.1f, l + 0.1f, 0.13f, 0)
+        val both = listOf(w("يلتزم", 90f, 0.8f), w("ae", 25f, 0.6f), w("الأجهزة", 90f, 0.4f), w("a@b.com", 95f, 0.2f))
+        val alone = listOf(w("يلتزم", 90f, 0.8f), w("بتسليم,", 85f, 0.6f), w("الأجهزة", 90f, 0.4f), w("دهء", 30f, 0.2f))
+        assertEquals("يلتزم بتسليم، الأجهزة a@b.com", Reading.text(Reading.tidy(Reading.merge(both, alone))))
+    }
+
+    @Test
+    fun searchForgivesSpelling() = assertEquals(Reading.fold("الاجهزه الي ١٢ مدرسه"), Reading.fold("الأجهزة إلى 12 مَدْرسة"))
+
+    @Test
+    fun nearCardShapesBecomeCards() {
+        val q = Quad(listOf(0.1f, 0.3f, 0.9f, 0.3f, 0.9f, 0.69f, 0.1f, 0.69f))
+        val f = Warp.flatten(Frame(IntArray(300 * 400), 300, 400), q, 1000, true)
+        assertEquals(Warp.CARD, f.w.toDouble() / f.h, 0.01)
     }
 
     @Test

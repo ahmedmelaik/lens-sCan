@@ -56,6 +56,12 @@ fun SettingsScreen(nav: Nav) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 shownLooks.forEach { l -> Chip(lookName(l, s), Settings.look == l) { Settings.chooseLook(l) } }
             }
+            Label(s.t("قراءة نص الصفحات", "Reading the pages' text"))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Chip(s.t("تلقائية", "By itself"), Settings.read) { Settings.chooseRead(true) }
+                Chip(s.t("عند الطلب", "When asked"), !Settings.read) { Settings.chooseRead(false) }
+            }
+            Text(s.t("تجعل البحث في محتوى الصفحات ممكنًا، ونص ملفات PDF قابلًا للنسخ. تتم كلها على الهاتف.", "Makes the pages searchable and the text in PDF files copyable. It all happens on the phone."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
             Label(s.t("شكل التطبيق", "App style"))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 StyleCard(AppStyle.SOFT, s.t("ناعم", "Soft"), Modifier.weight(1f))
@@ -78,7 +84,7 @@ fun SettingsScreen(nav: Nav) {
                 s.t("تبقى مستنداتك على هذا الهاتف، ولا يرسلها التطبيق إلى أي مكان. إن حذفت التطبيق حُذفت معه، فاحفظ ما يهمك كملف PDF.", "Your documents stay on this phone and the app sends them nowhere. Removing the app removes them too, so save what matters as a PDF."),
                 color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 16.dp),
             )
-            Text("Lens Scan " + remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }, color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 24.dp))
+            Text("MKT Paper Scan " + remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }, color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 24.dp))
         }
     }
 }

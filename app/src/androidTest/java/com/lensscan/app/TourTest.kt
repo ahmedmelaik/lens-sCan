@@ -2,6 +2,7 @@ package com.lensscan.app
 
 import android.content.Intent
 import android.graphics.pdf.PdfRenderer
+import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -10,10 +11,13 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.lensscan.app.core.PaperSize
 import com.lensscan.app.data.Export
+import com.lensscan.app.data.Marks
+import com.lensscan.app.data.PdfIn
 import com.lensscan.app.data.PhotoSource
 import com.lensscan.app.data.Quality
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
+import com.lensscan.app.data.Texts
 import com.lensscan.app.ui.theme.AppStyle
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -47,15 +51,19 @@ class TourTest {
 
     private fun <T> main(block: () -> T): T { var r: Result<T>? = null; ins.runOnMainSync { r = runCatching(block) }; return r!!.getOrThrow() }
 
-    private fun fill(name: String, photos: List<String>): String {
-        val id = main { Store.create(name) }
+    private fun until(what: String, seconds: Int, ok: () -> Boolean) {
+        val end = System.currentTimeMillis() + seconds * 1000L
+        while (!main(ok)) { assertTrue("took too long: $what", System.currentTimeMillis() < end); Thread.sleep(200) }
+    }
+
+    private fun fill(name: String, photos: List<String>, card: Boolean = false): String {
+        val id = main { Store.create(name, card) }
         for (p in photos) {
             val f = File(app.cacheDir, p)
             ins.context.assets.open(p).use { i -> f.outputStream().use { i.copyTo(it) } }
             runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { assertNotNull(p, Store.add(app, id, PhotoSource.Local(f))) } }
         }
-        val end = System.currentTimeMillis() + 90_000
-        while (main { Store.doc(id)!!.pages.any { !it.ready } }) { assertTrue("pages took too long", System.currentTimeMillis() < end); Thread.sleep(200) }
+        until("pages", 90) { Store.doc(id)!!.pages.all { it.ready } }
         return id
     }
 
@@ -113,11 +121,19 @@ class TourTest {
             f!!.copyTo(File(shots, "$q-$card.pdf"), true)
         }
 
+        words()
+        sign()
+        pdfs()
+        cards()
+        phone.pressBack()
+        tap("ملف العمل")
+
         // Undo brings a deleted document back.
         tap("حذف المستند")
-        assertEquals(2, main { Store.docs.size })
+        assertEquals(null, main { Store.doc(id) })
         tap("تراجع")
-        assertEquals(3, main { Store.docs.size })
+        assertNotNull(main { Store.doc(id) })
+        val before = main { Store.docs.size }
 
         phone.executeShellCommand("pm grant ${app.packageName} android.permission.CAMERA")
         tap("تصوير مستند")
@@ -126,7 +142,7 @@ class TourTest {
         main { Settings.chooseAuto(false) }
         tap("التقاط")
         val end = System.currentTimeMillis() + 40_000
-        while (main { Store.docs.size } < 4 && System.currentTimeMillis() < end) Thread.sleep(300)
+        while (main { Store.docs.size } == before && System.currentTimeMillis() < end) Thread.sleep(300)
         Thread.sleep(6000)
         shot("12-camera-taken")
         tap("تم")
@@ -143,6 +159,93 @@ class TourTest {
         }
         main { Settings.chooseStyle(AppStyle.SOFT); Settings.chooseMode("light"); Settings.chooseLang(com.lensscan.app.ui.AppLang.EN) }
         shot("16-english")
+        // The release build, started after this walk over the same documents, has to read this page again.
+        val again = main { Store.docs.first { it.name == "خطاب" }.pages[0].id }
+        assertTrue(Store.words(again).delete())
         assertTrue("not on the screen: $missing", missing.isEmpty())
+    }
+
+    /** Arabic print is read in the right order, can be found from the home screen and lies in the PDF. */
+    private fun words() {
+        val id = fill("خطاب", listOf("arabic.jpg"))
+        val p = main { Store.doc(id)!!.pages[0] }
+        val start = System.currentTimeMillis()
+        until("reading", 240) { Store.docs.all { d -> d.pages.all { Texts.of(it) != null } } }
+        val text = main { Texts.of(p)!!.text }
+        File(shots, "words.txt").writeText("${System.currentTimeMillis() - start} ms for the last of them\n$text\n\n" + main { Store.docs.flatMap { it.pages }.joinToString("\n----\n") { Texts.of(it)!!.text } })
+        for (w in listOf("شركة النور", "الشركة", "4521", "15/3/2024")) assertTrue("$w in: $text", w in text)
+        runBlocking { Export.pdf(app, main { Store.doc(id)!! }, "خطاب", Quality.MEDIUM, PaperSize.A4, false) }!!.copyTo(File(shots, "words.pdf"), true)
+        phone.pressBack()
+        shot("20-home")
+        val f = phone.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000)
+        f.click()
+        f.text = "التحرير"
+        phone.pressBack()
+        shot("21-search")
+        phone.findObject(By.clazz("android.widget.EditText")).text = ""
+        tap("خطاب")
+        tap("1")
+        shot("22-tools")
+        tap("النص")
+        shot("23-text")
+        tap("نسخ الكل")
+        phone.pressBack()
+    }
+
+    /** From the page of the letter: draws a signature, puts it on the page and moves it. */
+    private fun sign() {
+        tap("توقيع")
+        shot("24-sign-empty")
+        tap("رسم توقيع")
+        val w = phone.displayWidth
+        val h = phone.displayHeight
+        val dots = listOf(0.2f to 0.55f, 0.3f to 0.35f, 0.36f to 0.6f, 0.45f to 0.4f, 0.5f to 0.58f, 0.6f to 0.42f, 0.66f to 0.56f, 0.85f to 0.45f)
+        phone.swipe(dots.map { android.graphics.Point((it.first * w).toInt(), (it.second * h).toInt()) }.toTypedArray(), 8)
+        shot("25-pad")
+        tap("حفظ التوقيع")
+        shot("26-placed")
+        phone.drag(w / 2, (h * 0.47f).toInt(), (w * 0.3f).toInt(), (h * 0.55f).toInt(), 20)
+        shot("27-moved")
+        tap("تم")
+        val d = main { Store.docs.first { it.name == "خطاب" } }.id
+        until("signing", 60) { Store.doc(d)!!.pages[0].let { it.marks.size == 1 && it.ready } }
+        shot("28-signed")
+        assertEquals(1, main { Marks.all.size })
+        phone.pressBack()
+        phone.pressBack()
+        tap("توقيعاتي")
+        shot("29-marks")
+        phone.pressBack()
+    }
+
+    /** A file of our own comes back in as pages; one with a password is refused without it. */
+    private fun pdfs() {
+        val from = main { Store.docs.first { it.name == "خطاب" } }
+        val open = runBlocking { Export.pdf(app, from, "a", Quality.BEST, PaperSize.A4, false) }!!.copyTo(File(app.cacheDir, "open.pdf"), true)
+        val shut = runBlocking { Export.pdf(app, from, "b", Quality.BEST, PaperSize.A4, false, "سر1234") }!!.copyTo(File(app.cacheDir, "shut.pdf"), true)
+        shut.copyTo(File(shots, "locked.pdf"), true)
+        assertTrue("locked", runBlocking { runCatching { PdfIn.open(app, Uri.fromFile(shut)) } }.exceptionOrNull() is PdfIn.Locked)
+        val id = main { Store.create("من ملف") }
+        val n = runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { PdfIn.open(app, Uri.fromFile(open)).use { Store.addPdf(id, it) } } }
+        assertEquals(1, n)
+        until("pdf page", 60) { Store.doc(id)!!.pages.let { it.size == 1 && it[0].ready } }
+        tap("من ملف")
+        shot("30-from-pdf")
+        tap("مشاركة PDF")
+        tap("بكلمة سر")
+        shot("31-password")
+        phone.pressBack()
+        phone.pressBack()
+    }
+
+    private fun cards() {
+        phone.executeShellCommand("pm grant ${app.packageName} android.permission.CAMERA")
+        tap("بطاقة")
+        Thread.sleep(5000)
+        shot("32-card-camera")
+        phone.pressBack()
+        fill("بطاقتي", listOf("table.jpg", "note.jpg"), true)
+        tap("بطاقتي")
+        shot("33-card")
     }
 }

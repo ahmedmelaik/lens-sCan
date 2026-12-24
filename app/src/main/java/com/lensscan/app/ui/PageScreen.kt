@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,7 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Crop
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
+import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.RotateRight
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.CircularProgressIndicator
@@ -124,9 +128,11 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
             }
         }
         LookStrip(page) { l -> Store.edit(docId, page.id) { it.copy(look = l) } }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(2.dp)) {
             Tool(Icons.Rounded.Crop, s.t("قص", "Crop")) { nav.via("page:$docId:${page.id}", "crop:$docId:${page.id}") }
-            Tool(Icons.Rounded.RotateRight, s.t("تدوير", "Rotate")) { Store.edit(docId, page.id) { it.copy(turns = (it.turns + 1) % 4) } }
+            Tool(Icons.Rounded.RotateRight, s.t("تدوير", "Rotate")) { Store.edit(docId, page.id) { p -> p.copy(turns = (p.turns + 1) % 4, marks = p.marks.map { it.turned() }) } }
+            Tool(Icons.Rounded.TextFields, s.t("النص", "Text")) { nav.via("page:$docId:${page.id}", "text:$docId:${page.id}") }
+            Tool(Icons.Rounded.Draw, s.t("توقيع", "Sign")) { nav.via("page:$docId:${page.id}", "sign:$docId:${page.id}") }
             Tool(Icons.Rounded.Tune, s.t("ضبط", "Adjust"), tune) { tune = !tune }
             if (doc.pages.size > 1) Tool(Icons.Rounded.DoneAll, s.t("للكل", "For all")) {
                 Store.editAll(docId) { it.copy(look = page.look, light = page.light, contrast = page.contrast) }

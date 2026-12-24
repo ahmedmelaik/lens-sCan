@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -37,6 +38,8 @@ import com.lensscan.app.core.PaperSize
 import com.lensscan.app.data.Doc
 import com.lensscan.app.data.Export
 import com.lensscan.app.data.Quality
+import com.lensscan.app.data.Store
+import com.lensscan.app.data.Texts
 import com.lensscan.app.ui.components.Chip
 import com.lensscan.app.ui.components.Field
 import com.lensscan.app.ui.components.PillButton
@@ -46,14 +49,18 @@ import com.lensscan.app.ui.theme.Bam
 import java.io.File
 
 @Composable
-fun NameDialog(name: String, onClose: () -> Unit, onDone: (String) -> Unit) {
+fun NameDialog(name: String, onClose: () -> Unit, onDone: (String) -> Unit) = AskDialog(tr("اسم المستند", "Document name"), name, tr("حفظ", "Save"), onClose, onDone)
+
+/** Asks for one line of text. */
+@Composable
+fun AskDialog(title: String, name: String, yes: String, onClose: () -> Unit, onDone: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf(name) }
     Dialog(onClose) {
         Column(Modifier.soft(Tone.FLOAT, RoundedCornerShape(28.dp)).padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Text(tr("اسم المستند", "Document name"), color = Bam.Ink, style = MaterialTheme.typography.titleLarge)
-            Field(text, tr("اسم المستند", "Document name")) { text = it.take(80) }
+            Text(title, color = Bam.Ink, style = MaterialTheme.typography.titleLarge)
+            Field(text, title) { text = it.take(80) }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PillButton(tr("حفظ", "Save"), null, Modifier.weight(1f)) { if (text.isNotBlank()) onDone(text.trim()); onClose() }
+                PillButton(yes, null, Modifier.weight(1f)) { if (text.isNotBlank()) onDone(text.trim()); onClose() }
                 PillButton(tr("إلغاء", "Cancel"), null, Modifier.weight(1f), dark = false, onClick = onClose)
             }
         }
@@ -70,6 +77,8 @@ fun ExportSheet(doc: Doc, notes: Notes, onClose: () -> Unit) {
     var quality by rememberSaveable { mutableStateOf(Quality.BEST) }
     var size by rememberSaveable { mutableStateOf(PaperSize.A4) }
     var card by rememberSaveable { mutableStateOf(doc.card) }
+    var closed by rememberSaveable { mutableStateOf(false) }
+    var password by rememberSaveable { mutableStateOf("") }
     var made by remember { mutableStateOf<File?>(null) }
     val once = rememberOnce()
     val failed = s.t("تعذّر إنشاء الملف. تأكد من وجود مساحة على الهاتف.", "The file could not be made. Check the free space on your phone.")
@@ -81,6 +90,12 @@ fun ExportSheet(doc: Doc, notes: Notes, onClose: () -> Unit) {
         }
     }
     val ready = doc.pages.all { it.ready }
+    // A locked file without a password would be an open one.
+    val can = ready && (!closed || password.isNotEmpty())
+    suspend fun file(): File? {
+        Texts.ready(doc.id)
+        return Export.pdf(context, Store.doc(doc.id) ?: doc, name.ifBlank { doc.name }, quality, size, card, password.takeIf { closed })
+    }
     ModalBottomSheet(onClose, sheetState = rememberModalBottomSheetState(true), containerColor = Bam.Paper) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 22.dp).padding(bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(s.t("ملف PDF", "PDF file"), color = Bam.Ink, style = MaterialTheme.typography.headlineSmall)
@@ -98,17 +113,26 @@ fun ExportSheet(doc: Doc, notes: Notes, onClose: () -> Unit) {
                 Chip(s.t("بحجم الصفحة", "Page's own size"), !card && size == PaperSize.FIT) { card = false; size = PaperSize.FIT }
                 Chip(s.t("وجهان في ورقة", "Two on a sheet"), card) { card = true }
             }
+            Label(s.t("الحماية", "Protection"))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Chip(s.t("بدون", "None"), !closed) { closed = false }
+                Chip(s.t("بكلمة سر", "Password"), closed, Icons.Rounded.Lock) { closed = true }
+            }
+            if (closed) {
+                Field(password, s.t("كلمة السر", "Password")) { password = it.take(60) }
+                Text(s.t("لا يُفتح الملف بدونها، ولا يمكن استعادتها إن نُسيت.", "The file cannot be opened without it, and it cannot be recovered if forgotten."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+            }
             PillButton(if (ready) s.t("مشاركة PDF", "Share PDF") else s.t("تُجهَّز الصفحات…", "Preparing pages…"), Icons.Rounded.Share, Modifier.fillMaxWidth().padding(top = 8.dp), busy = once.busy || !ready) {
-                once {
-                    val f = Export.pdf(context, doc, name.ifBlank { doc.name }, quality, size, card)
+                if (can) once {
+                    val f = file()
                     if (f != null) Export.share(context, listOf(f), "application/pdf", name) else notes.say(failed)
                     onClose()
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PillButton(s.t("حفظ في الهاتف", "Save to phone"), Icons.Rounded.SaveAlt, Modifier.weight(1f), dark = false) {
-                    if (ready) once {
-                        val f = Export.pdf(context, doc, name.ifBlank { doc.name }, quality, size, card)
+                    if (can) once {
+                        val f = file()
                         made = f
                         if (f != null) save.launch(f.name) else { notes.say(failed); onClose() }
                     }

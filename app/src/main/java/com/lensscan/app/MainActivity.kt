@@ -12,8 +12,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import com.lensscan.app.data.Marks
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
+import com.lensscan.app.data.Texts
 import com.lensscan.app.ui.Root
 import com.lensscan.app.ui.theme.LensScanTheme
 
@@ -22,11 +24,13 @@ class LensScanApp : Application() {
         super.onCreate()
         Settings.load(this)
         Store.load(this)
+        Marks.load(this)
+        Texts.load(this)
     }
 }
 
 class MainActivity : ComponentActivity() {
-    /** Pictures another app shared with us. */
+    /** Pictures and PDF files another app handed to us. */
     private val incoming = mutableStateOf<List<Uri>>(emptyList())
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +56,7 @@ class MainActivity : ComponentActivity() {
     @Suppress("DEPRECATION")
     private fun take(intent: Intent?) {
         val list = when (intent?.action) {
+            Intent.ACTION_VIEW -> listOfNotNull(intent.data)
             Intent.ACTION_SEND -> listOfNotNull(intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
             Intent.ACTION_SEND_MULTIPLE -> intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty()
             else -> emptyList()

@@ -1,1 +1,3 @@
 The photos in this folder come from jscanify (MIT licence, github.com/ColonelParrot/jscanify).
+
+arabic.jpg was made for this test.

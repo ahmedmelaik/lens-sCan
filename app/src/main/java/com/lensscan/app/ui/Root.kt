@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.lensscan.app.data.Jobs
+import com.lensscan.app.data.PdfIn
 import com.lensscan.app.data.PhotoSource
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
@@ -114,9 +115,33 @@ fun Root(incoming: MutableState<List<Uri>>) {
             if (doc == null && Store.doc(id)?.pages.isNullOrEmpty()) { Store.delete(id); if (nav.stack.last() == fresh) nav.back() } else if (uris.size == 1 && last != null && nav.stack.last() == fresh) nav.open("page:$id:$last")
         }
     }
+    // A file waiting for its password, with the document it is meant for.
+    var locked by remember { mutableStateOf<Pair<Uri, String?>?>(null) }
+
+    /** Adds the pages of a PDF file to a document, or to a new one when [doc] is null. */
+    fun bringPdf(uri: Uri, doc: String?, password: String? = null) {
+        Jobs.launch {
+            val app = context.applicationContext
+            val pdf = try { PdfIn.open(app, uri, password) } catch (e: PdfIn.Locked) {
+                if (password != null) notes.say(s.t("كلمة السر غير صحيحة", "Wrong password"))
+                if (PdfIn.canUnlock) locked = uri to doc else notes.say(s.t("الملف محمي بكلمة سر، وفتحه هنا يحتاج أندرويد 15 أو أحدث", "The file has a password; opening it here needs Android 15 or later"))
+                return@launch
+            } catch (e: Exception) { notes.say(s.t("تعذّر فتح الملف", "The file could not be opened")); return@launch }
+            val id = doc ?: Store.create(PdfIn.name(app, uri) ?: newName(s))
+            nav.open("doc:$id")
+            val ok = runCatching { pdf.use { Store.addPdf(id, it) } }
+            if (ok.isFailure) notes.say(s.t("تعذّرت قراءة بعض الصفحات", "Some pages could not be read"))
+            else if (ok.getOrThrow() > PdfIn.MOST) notes.say(s.t("أُضيفت أول ${PdfIn.MOST} صفحة فقط", "Only the first ${PdfIn.MOST} pages were added"))
+        }
+    }
     LaunchedEffect(incoming.value) {
         val list = incoming.value
-        if (list.isNotEmpty()) { incoming.value = emptyList(); bring(list, null) }
+        if (list.isNotEmpty()) {
+            incoming.value = emptyList()
+            val (files, pictures) = list.partition { PdfIn.isPdf(context, it) }
+            bring(pictures, null)
+            files.forEach { bringPdf(it, null) }
+        }
     }
 
     CompositionLocalProvider(
@@ -131,14 +156,18 @@ fun Root(incoming: MutableState<List<Uri>>) {
                 val p = at.split(':')
                 when (p[0]) {
                     "camera" -> CameraScreen(p[1].ifEmpty { null }, p[2] == "card", nav, notes)
-                    "doc" -> DocScreen(p[1], nav, notes, picker { bring(it, p[1]) })
+                    "doc" -> DocScreen(p[1], nav, notes, picker { bring(it, p[1]) }, pdfPicker { bringPdf(it, p[1]) })
                     "page" -> PageScreen(p[1], p[2], nav, notes)
                     "crop" -> CropScreen(p[1], p[2], nav)
+                    "text" -> TextScreen(p[1], p[2], nav, notes)
+                    "sign" -> SignScreen(p[1], p[2], nav, notes)
+                    "marks" -> MarksScreen(nav, notes)
                     "settings" -> SettingsScreen(nav)
                     // The list keeps its place while a document is open.
-                    else -> kept.SaveableStateProvider("home") { HomeScreen(nav, notes, picker { bring(it, null) }) }
+                    else -> kept.SaveableStateProvider("home") { HomeScreen(nav, notes, picker { bring(it, null) }, pdfPicker { bringPdf(it, null) }) }
                 }
             }
+            locked?.let { (uri, doc) -> AskDialog(s.t("كلمة سر الملف", "The file's password"), "", s.t("فتح", "Open"), { locked = null }) { bringPdf(uri, doc, it) } }
             NoteBar(notes, Modifier.align(Alignment.BottomCenter))
         }
     }
@@ -149,6 +178,13 @@ fun Root(incoming: MutableState<List<Uri>>) {
 private fun picker(got: (List<Uri>) -> Unit): () -> Unit {
     val l = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(50)) { got(it) }
     return { l.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+}
+
+/** Opens Android's file picker for one PDF file. */
+@Composable
+private fun pdfPicker(got: (Uri) -> Unit): () -> Unit {
+    val l = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) got(it) }
+    return { l.launch(arrayOf("application/pdf")) }
 }
 
 @Composable

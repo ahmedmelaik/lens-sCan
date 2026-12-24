@@ -29,6 +29,8 @@ import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DocumentScanner
+import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -54,9 +56,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.lensscan.app.core.Reading
 import com.lensscan.app.data.Doc
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
+import com.lensscan.app.data.Texts
 import com.lensscan.app.ui.components.Field
 import com.lensscan.app.ui.components.Hint
 import com.lensscan.app.ui.components.PagePicture
@@ -67,15 +71,17 @@ import com.lensscan.app.ui.theme.Bam
 
 private val TileSun = Color(0xFFF5D27A)
 private val TileLilac = Color(0xFFC9BEF5)
+private val TileMint = Color(0xFFABDCC6)
+private val TileRose = Color(0xFFF6B9A6)
 private val TileInk = Color(0xFF1B1F1C)
 
 @Composable
-fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit) {
+fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
     val s = LocalStrings.current
     var find by rememberSaveable { mutableStateOf("") }
     var naming by remember { mutableStateOf<Doc?>(null) }
     val all = Store.docs
-    val shown = if (find.isBlank()) all else all.filter { it.name.contains(find.trim(), true) }
+    val shown = if (find.isBlank()) all else Reading.fold(find.trim()).let { f -> all.filter { Reading.fold(it.name).contains(f) || Texts.has(it, f) } }
     val wide = GridItemSpan(2)
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
@@ -86,7 +92,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit) {
             item(span = { wide }) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text("Lens Scan", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text("MKT Paper Scan", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         val dark = Bam.palette.dark
                         if (!Bam.style.glass) RoundButton(if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("الوضع الليلي", "Dark mode"), tint = if (dark) Bam.Coral else Bam.Ink) { Settings.chooseMode(if (dark) "light" else "dark") }
                         RoundButton(Icons.Rounded.Settings, s.t("الإعدادات", "Settings"), tint = Bam.Ink) { nav.open("settings") }
@@ -98,6 +104,8 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit) {
             }
             item { Tile(s.t("من الصور", "From photos"), s.t("صور على هاتفك", "Pictures on your phone"), Icons.Rounded.PhotoLibrary, TileSun, pick) }
             item { Tile(s.t("بطاقة", "ID card"), s.t("الوجهان في ورقة", "Both sides, one sheet"), Icons.Rounded.Badge, TileLilac) { nav.open("camera::card") } }
+            item { Tile(s.t("ملف PDF", "PDF file"), s.t("افتحه وعدّل صفحاته", "Open it, change its pages"), Icons.Rounded.UploadFile, TileMint, pickPdf) }
+            item { Tile(s.t("توقيعاتي", "Signatures"), s.t("التوقيعات والأختام", "Signatures and stamps"), Icons.Rounded.Draw, TileRose) { nav.open("marks") } }
             if (all.isEmpty()) item(span = { wide }) {
                 Column(Modifier.fillMaxWidth().padding(top = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     ScanArt()
@@ -111,14 +119,14 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit) {
                         Text(s.docs(all.size), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
-                if (all.size > 4) item(span = { wide }) { Field(find, s.t("ابحث بالاسم", "Search by name"), icon = Icons.Rounded.Search) { find = it } }
+                if (all.size > 1) item(span = { wide }) { Field(find, s.t("ابحث بالاسم أو بكلمة في الصفحات", "Search names and page text"), icon = Icons.Rounded.Search) { find = it } }
                 items(shown, key = { it.id }) { d ->
                     DocCard(d, Modifier.animateItem(), onOpen = { nav.open("doc:${d.id}") }, onName = { naming = d }) {
                         val undo = Store.delete(d.id)
                         notes.say(s.t("حُذف المستند", "Document deleted"), s.t("تراجع", "Undo"), undo)
                     }
                 }
-                if (shown.isEmpty()) item(span = { wide }) { Hint(s.t("لا مستند بهذا الاسم", "No document has this name"), Modifier.fillMaxWidth().padding(24.dp)) }
+                if (shown.isEmpty()) item(span = { wide }) { Hint(s.t("لا نتيجة في الأسماء ولا في الصفحات", "Nothing found in names or pages"), Modifier.fillMaxWidth().padding(24.dp)) }
             }
         }
         SwipeCapsule(
@@ -131,7 +139,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit) {
 
 @Composable
 private fun Tile(title: String, sub: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
-    Column(Modifier.height(118.dp).clip(RoundedCornerShape(26.dp)).background(color).clickable(onClick = onClick).padding(16.dp)) {
+    Column(Modifier.height(104.dp).clip(RoundedCornerShape(26.dp)).background(color).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp)) {
         Icon(icon, null, tint = TileInk, modifier = Modifier.size(26.dp))
         androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
         Text(title, color = TileInk, style = MaterialTheme.typography.titleMedium, maxLines = 1)

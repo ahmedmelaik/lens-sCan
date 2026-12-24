@@ -12,9 +12,15 @@ object Warp {
     /** A hair cut from every side, so no thread of the table shows along the edge. */
     private const val TRIM = 0.004
 
-    fun flatten(src: Frame, quad: Quad, maxSide: Int): Frame {
+    /** Width / height of an ID-1 card, 85.60 x 53.98 mm. */
+    const val CARD = 85.60 / 53.98
+
+    /** [card]: a shape close to a bank or identity card's becomes exactly that. */
+    fun flatten(src: Frame, quad: Quad, maxSide: Int, card: Boolean = false): Frame {
+        // A picture taken whole has no table around it to cut away.
+        val trim = if (quad == Quad.FULL) 0.0 else TRIM
         val q = Array(4) { doubleArrayOf(quad.x(it).toDouble() * src.w, quad.y(it).toDouble() * src.h) }
-        val r = ratio(q, src.w, src.h)
+        val r = ratio(q, src.w, src.h).let { if (!card) it else if (abs(it / CARD - 1) < 0.08) CARD else if (abs(it * CARD - 1) < 0.08) 1 / CARD else it }
         var fw = max(dist(q[0], q[1]), dist(q[3], q[2]))
         var fh = max(dist(q[0], q[3]), dist(q[1], q[2]))
         if (fw / fh > r) fh = fw / r else fw = fh * r
@@ -26,10 +32,10 @@ object Warp {
         val p = src.px
         val sw = src.w
         rows(h) { y ->
-            val v = TRIM + (1 - 2 * TRIM) * (y + 0.5) / h
+            val v = trim + (1 - 2 * trim) * (y + 0.5) / h
             var o = y * w
             for (x in 0 until w) {
-                val u = TRIM + (1 - 2 * TRIM) * (x + 0.5) / w
+                val u = trim + (1 - 2 * trim) * (x + 0.5) / w
                 val z = 1 / (m[6] * u + m[7] * v + 1)
                 val sx = ((m[0] * u + m[1] * v + m[2]) * z - 0.5).coerceIn(0.0, sw - 1.001)
                 val sy = ((m[3] * u + m[4] * v + m[5]) * z - 0.5).coerceIn(0.0, src.h - 1.001)

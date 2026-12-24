@@ -1,0 +1,171 @@
+package com.lensscan.app.data
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Rect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.googlecode.tesseract.android.TessBaseAPI
+import com.googlecode.tesseract.android.TessBaseAPI.PageIteratorLevel
+import com.lensscan.app.core.Look
+import com.lensscan.app.core.Reading
+import com.lensscan.app.core.Word
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/** The words read from one page while it lay as [place] says. */
+class PageText(val place: String, val words: List<Word>) {
+    val text: String by lazy { Reading.text(words) }
+    val folded: String by lazy { Reading.fold(text) }
+}
+
+/** Reads the pages' words, one page after another in the background, and keeps them beside the pictures. Everything happens on the phone. */
+object Texts {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private lateinit var home: File
+    private var working = false
+
+    /** Pages the user asked for by hand; they go first, also when reading by itself is off. */
+    private var asked = listOf<String>()
+
+    private var all by mutableStateOf<Map<String, PageText>>(emptyMap())
+
+    fun load(context: Context) {
+        val app = context.applicationContext
+        home = File(app.noBackupFilesDir, "reader")
+        val pages = Store.docs.flatMap { it.pages }
+        working = true
+        scope.launch {
+            all = withContext(Dispatchers.IO) {
+                runCatching { unpack(app) }
+                pages.mapNotNull { p -> runCatching { p.id to parse(Store.words(p.id).readText()) }.getOrNull() }.toMap()
+            } + all
+            working = false
+            wake()
+        }
+    }
+
+    /** Null while the page has not been read as it is now. */
+    fun of(p: Page): PageText? = all[p.id]?.takeIf { it.place == p.place }
+
+    fun has(d: Doc, folded: String) = d.pages.any { p -> of(p)?.folded?.contains(folded) == true }
+
+    fun ask(p: Page) { if (of(p) == null) { asked = asked - p.id + p.id; wake() } }
+
+    /** Waits until the document's pages are read, though not for ever. */
+    suspend fun ready(doc: String) {
+        if (!Settings.read) return
+        repeat(200) {
+            if (Store.doc(doc)?.pages.orEmpty().all { of(it) != null }) return
+            delay(150)
+        }
+    }
+
+    /** Looks for pages that still have to be read. */
+    fun wake() {
+        if (working) return
+        working = true
+        scope.launch {
+            try {
+                while (true) {
+                    val open = Store.docs.flatMap { d -> d.pages.filter { it.ready && of(it) == null }.map { d to it } }
+                    val (d, p) = open.firstOrNull { it.second.id in asked } ?: open.firstOrNull().takeIf { Settings.read } ?: break
+                    asked = asked - p.id
+                    // A page that cannot be read counts as one without words, or it would be tried again and again.
+                    val got = PageText(p.place, withContext(Dispatchers.Default) { runCatching { read(p, d.card) }.getOrDefault(emptyList()) })
+                    withContext(Dispatchers.IO) { runCatching { Store.words(p.id).writeText(write(got)) } }
+                    all = all + (p.id to got)
+                }
+            } finally {
+                working = false
+            }
+        }
+    }
+
+    private fun read(p: Page, card: Boolean): List<Word> {
+        // The calm look reads best, whatever the page itself wears.
+        val full = Store.render(p, card, Store.PAGE, Look.SOFT, 0, 0)
+        var k = min(1f, 1200f / max(full.width, full.height))
+        var pic = full.shrunk(k)
+        var both = words(pic, "ara+eng")
+        val tall = both.filter { it.text.length > 2 }.map { (it.b - it.t) * pic.height }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
+        // Small print needs more points; large print is read worse with more.
+        if (tall < 17 && k < 1) {
+            k = min(1f, k * 1.5f)
+            pic = full.shrunk(k)
+            both = words(pic, "ara+eng")
+        }
+        if (both.isEmpty()) return both
+        return Reading.tidy(Reading.merge(both, words(pic, if (Reading.mostlyArabic(both)) "ara" else "eng")))
+    }
+
+    /** Halved first when it gets much smaller, so that thin strokes stay. */
+    private fun Bitmap.shrunk(k: Float): Bitmap {
+        if (k >= 1f) return this
+        val b = if (k <= 0.5f) Bitmap.createScaledBitmap(this, width / 2, height / 2, true) else this
+        return Bitmap.createScaledBitmap(b, max(1, (width * k).roundToInt()), max(1, (height * k).roundToInt()), true)
+    }
+
+    private fun words(b: Bitmap, lang: String): List<Word> {
+        val t = TessBaseAPI()
+        try {
+            check(t.init(home.path, lang, TessBaseAPI.OEM_LSTM_ONLY))
+            t.pageSegMode = TessBaseAPI.PageSegMode.PSM_AUTO
+            t.setImage(b)
+            t.utF8Text
+            val it = t.resultIterator ?: return emptyList()
+            val out = ArrayList<Word>()
+            val level = PageIteratorLevel.RIL_WORD
+            var line = -1
+            it.begin()
+            do {
+                if (it.isAtBeginningOf(PageIteratorLevel.RIL_TEXTLINE) || line < 0) line++
+                val s = Reading.clean(it.getUTF8Text(level) ?: continue)
+                val r: Rect = it.getBoundingRect(level)
+                if (s.isNotEmpty() && r.width() > 0 && r.height() > 0) out += Word(s, it.confidence(level), r.left / b.width.toFloat(), r.top / b.height.toFloat(), r.right / b.width.toFloat(), r.bottom / b.height.toFloat(), line)
+            } while (it.next(level))
+            it.delete()
+            return out
+        } finally {
+            t.recycle()
+        }
+    }
+
+    /** The reader wants its language files as real files. */
+    private fun unpack(context: Context) {
+        val dir = File(home, "tessdata").apply { mkdirs() }
+        for (n in context.assets.list("tessdata").orEmpty()) {
+            val to = File(dir, n)
+            val size = context.assets.open("tessdata/$n").use { it.available().toLong() }
+            if (to.length() == size) continue
+            val part = File(dir, "$n.part")
+            context.assets.open("tessdata/$n").use { i -> part.outputStream().use { i.copyTo(it) } }
+            part.renameTo(to)
+        }
+    }
+
+    private fun write(t: PageText) = JSONObject().put("place", t.place).put("words", JSONArray(t.words.map { w ->
+        JSONArray().put(w.text).put(w.sure.toDouble()).put(w.l.toDouble()).put(w.t.toDouble()).put(w.r.toDouble()).put(w.b.toDouble()).put(w.line)
+    })).toString()
+
+    private fun parse(s: String): PageText {
+        val o = JSONObject(s)
+        val a = o.getJSONArray("words")
+        return PageText(o.getString("place"), List(a.length()) { i ->
+            val w = a.getJSONArray(i)
+            fun f(n: Int) = w.getDouble(n).toFloat()
+            Word(w.getString(0), f(1), f(2), f(3), f(4), f(5), w.getInt(6))
+        })
+    }
+}

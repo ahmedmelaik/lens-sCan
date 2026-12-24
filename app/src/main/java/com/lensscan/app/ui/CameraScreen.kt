@@ -65,6 +65,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -81,6 +82,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lensscan.app.core.Finder
 import com.lensscan.app.core.Frame
 import com.lensscan.app.core.Quad
+import com.lensscan.app.core.Warp
 import com.lensscan.app.data.Jobs
 import com.lensscan.app.data.PhotoSource
 import com.lensscan.app.data.Settings
@@ -157,9 +159,13 @@ private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
     val shape = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy(AspectRatio.RATIO_4_3, AspectRatioStrategy.FALLBACK_RULE_AUTO))
     val capture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).setJpegQuality(95).setResolutionSelector(shape.build()).build() }
 
+    val before = remember { docId?.let { Store.doc(it) }?.pages?.size ?: 0 }
+    fun side(id: String?) = if (id == null) 0 else before + taken - 1
+
     fun shoot() = once shot@{
         val file = File(context.cacheDir, "shot-${System.nanoTime()}.jpg")
-        val near = seen
+        // A card that was not found is taken to lie in the drawn frame.
+        val near = seen ?: if (card) CardFrame else null
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         scope.launch { flash.snapTo(0.7f); flash.animateTo(0f) }
         if (!capture.take(context, file)) {
@@ -169,11 +175,14 @@ private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
         }
         val id = doc ?: Store.create(newName(s, card), card).also { doc = it }
         taken++
+        val whole = card && side(id) % 2 == 1
         // Read in the background, so the next sheet can be photographed at once.
         Jobs.launch {
             if (Store.add(context.applicationContext, id, PhotoSource.Local(file), near) == null) notes.say(s.t("تعذّرت قراءة الصورة", "The photo could not be read"))
             file.delete()
         }
+        // Both sides are there: nothing more to photograph.
+        if (whole) if (docId != null) nav.back() else nav.swap("doc:$id")
     }
 
     DisposableEffect(owner) {
@@ -225,12 +234,17 @@ private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
                     drawPath(p, Bam.Coral.copy(alpha = 0.22f))
                     drawPath(p, Bam.Coral, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
                 }
+                if (q == null && card) Canvas(Modifier.fillMaxSize()) {
+                    val w = size.width * (CardFrame.x(1) - CardFrame.x(0))
+                    val h = size.height * (CardFrame.y(2) - CardFrame.y(0))
+                    drawRoundRect(Color.White, Offset((size.width - w) / 2, (size.height - h) / 2), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), Stroke(3.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(12.dp.toPx(), 9.dp.toPx()))))
+                }
                 if (flash.value > 0f) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = flash.value)))
             }
             val tip = when {
                 dead -> s.t("تعذّر تشغيل الكاميرا. أغلق أي تطبيق آخر يستخدمها وحاول مرة أخرى.", "The camera did not start. Close other apps that use it and try again.")
-                card && taken == 0 -> s.t("صوّر الوجه الأول", "Photograph the first side")
-                card && taken == 1 -> s.t("اقلب البطاقة وصوّر الوجه الثاني", "Turn the card over and photograph the other side")
+                card && (before + taken) % 2 == 0 -> s.t("ضع الوجه الأمامي للبطاقة داخل الإطار", "Fit the front of the card in the frame")
+                card -> s.t("اقلب البطاقة وصوّر الوجه الخلفي", "Turn the card over and photograph the back")
                 seen == null -> s.t("ضع الورقة كلها داخل الإطار", "Fit the whole sheet in the frame")
                 Settings.auto -> s.t("ثبّت الهاتف", "Hold still")
                 else -> null
@@ -258,6 +272,9 @@ private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
         }
     }
 }
+
+/** Where a card is expected: the middle of a 3:4 photo, in the card's own shape. */
+private val CardFrame = (0.86f * 0.75f / Warp.CARD.toFloat() / 2).let { h -> Quad(listOf(0.07f, 0.5f - h, 0.93f, 0.5f - h, 0.93f, 0.5f + h, 0.07f, 0.5f + h)) }
 
 /** Decides when the sheet has been still for long enough, once for each sheet. */
 internal class Steady {
