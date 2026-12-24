@@ -25,8 +25,8 @@ object Pdf {
                 val shape = p.w.toFloat() / p.h
                 val half = A4_H / 2
                 val s = when {
-                    shape in 1.45f..1.72f -> 85.6f * MM * 1.15f / p.w
-                    1 / shape in 1.45f..1.72f -> 54f * MM * 1.15f / p.w
+                    shape in 1.52f..1.66f -> 85.6f * MM * 1.15f / p.w
+                    1 / shape in 1.52f..1.66f -> 54f * MM * 1.15f / p.w
                     else -> min((A4_W - 72) / p.w, (half - 54) / p.h)
                 }
                 val w = p.w * s

@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings as PhoneSettings
 import android.util.Size
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.AspectRatio
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.lensscan.app.core.Finder
 import com.lensscan.app.core.Frame
@@ -109,6 +111,19 @@ fun CameraScreen(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
     LaunchedEffect(Unit) { if (!can) ask.launch(Manifest.permission.CAMERA) }
     // Back from the phone's settings.
     androidx.lifecycle.compose.LifecycleResumeEffect(Unit) { can = allowed(); onPauseOrDispose { } }
+
+    // This screen is always dark, so the clock and battery above it must be light.
+    val window = LocalActivity.current?.window
+    DisposableEffect(window) {
+        val bars = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        val before = bars?.isAppearanceLightStatusBars to bars?.isAppearanceLightNavigationBars
+        bars?.isAppearanceLightStatusBars = false
+        bars?.isAppearanceLightNavigationBars = false
+        onDispose {
+            before.first?.let { bars?.isAppearanceLightStatusBars = it }
+            before.second?.let { bars?.isAppearanceLightNavigationBars = it }
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(Night)) {
         if (can) Live(docId, card, nav, notes) else Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {

@@ -207,7 +207,8 @@ private fun LookStrip(page: Page, onPick: (Look) -> Unit) {
 
 @Composable
 private fun Tool(icon: ImageVector, label: String, on: Boolean = false, onClick: () -> Unit) {
-    Column(Modifier.width(66.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // The label is part of the button too.
+    Column(Modifier.width(66.dp).clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         RoundButton(icon, label, tone = if (on) Tone.SELECTED else Tone.LIGHT, size = 48.dp, onClick = onClick)
         Text(label, color = Bam.Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
