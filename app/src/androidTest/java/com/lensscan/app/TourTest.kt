@@ -206,7 +206,7 @@ class TourTest {
         shot("25-pad")
         tap("حفظ التوقيع")
         shot("26-placed")
-        phone.drag(w / 2, (h * 0.47f).toInt(), (w * 0.3f).toInt(), (h * 0.55f).toInt(), 20)
+        phone.drag(w / 2, (h * 0.54f).toInt(), (w * 0.3f).toInt(), (h * 0.6f).toInt(), 20)
         shot("27-moved")
         tap("تم")
         val d = main { Store.docs.first { it.name == "خطاب" } }.id
@@ -226,7 +226,8 @@ class TourTest {
         val open = runBlocking { Export.pdf(app, from, "a", Quality.BEST, PaperSize.A4, false) }!!.copyTo(File(app.cacheDir, "open.pdf"), true)
         val shut = runBlocking { Export.pdf(app, from, "b", Quality.BEST, PaperSize.A4, false, "سر1234") }!!.copyTo(File(app.cacheDir, "shut.pdf"), true)
         shut.copyTo(File(shots, "locked.pdf"), true)
-        assertTrue("locked", runBlocking { runCatching { PdfIn.open(app, Uri.fromFile(shut)) } }.exceptionOrNull() is PdfIn.Locked)
+        val no = runBlocking { runCatching { PdfIn.open(app, Uri.fromFile(shut)) } }
+        assertTrue("locked: $no ${no.exceptionOrNull()?.cause}", no.exceptionOrNull() is PdfIn.Locked)
         val id = main { Store.create("من ملف") }
         val n = runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { PdfIn.open(app, Uri.fromFile(open)).use { Store.addPdf(id, it) } } }
         assertEquals(1, n)

@@ -54,11 +54,25 @@ class PdfIn private constructor(private val file: File, private val reader: PdfR
                     PdfIn(f, if (password != null && Build.VERSION.SDK_INT >= 35) PdfRenderer(fd, LoadParams.Builder().setPassword(password).build()) else PdfRenderer(fd))
                 } catch (e: Exception) {
                     runCatching { fd.close() }
-                    throw if (e is SecurityException) Locked() else e
+                    // Not every Android version says plainly that a password is missing, so the file itself is asked too.
+                    throw if (e is SecurityException || encrypted(f)) Locked() else e
                 }
             } catch (e: Exception) {
                 f.delete()
                 throw e
+            }
+        }
+
+        private fun encrypted(f: File): Boolean {
+            val key = "/Encrypt".toByteArray()
+            var hit = 0
+            f.inputStream().buffered().use { s ->
+                while (true) {
+                    val b = s.read()
+                    if (b < 0) return false
+                    hit = if (b == key[hit].toInt()) hit + 1 else if (b == key[0].toInt()) 1 else 0
+                    if (hit == key.size) return true
+                }
             }
         }
 
