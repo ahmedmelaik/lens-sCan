@@ -1,0 +1,22 @@
+--------- beginning of crash
+12-24 22:11:01.277  6136  6157 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 6157 (DefaultDispatch), pid 6136 (om.lensscan.app)
+12-24 22:11:01.489  6173  6173 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-24 22:11:01.489  6173  6173 F DEBUG   : Build fingerprint: 'google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys'
+12-24 22:11:01.489  6173  6173 F DEBUG   : Revision: '0'
+12-24 22:11:01.489  6173  6173 F DEBUG   : ABI: 'x86_64'
+12-24 22:11:01.489  6173  6173 F DEBUG   : Timestamp: 2026-12-24 22:11:01.315248481+0000
+12-24 22:11:01.489  6173  6173 F DEBUG   : Process uptime: 4s
+12-24 22:11:01.489  6173  6173 F DEBUG   : Cmdline: com.lensscan.app
+12-24 22:11:01.489  6173  6173 F DEBUG   : pid: 6136, tid: 6157, name: DefaultDispatch  >>> com.lensscan.app <<<
+12-24 22:11:01.489  6173  6173 F DEBUG   : uid: 10192
+12-24 22:11:01.489  6173  6173 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-24 22:11:01.490  6173  6173 F DEBUG   :     rax 0000000000000000  rbx 00007f0565881000  rcx 00007f0565b0ab98  rdx 0000000000000006
+12-24 22:11:01.490  6173  6173 F DEBUG   :     r8  80e8ebebe8ebebe8  r9  80e8ebebe8ebebe8  r10 00007f024d2235e0  r11 0000000000000206
+12-24 22:11:01.490  6173  6173 F DEBUG   :     r12 0000000000000002  r13 0000000000c88310  r14 00007f0565881050  r15 00007f0256171ff0
+12-24 22:11:01.490  6173  6173 F DEBUG   :     rdi 00000000000017f8  rsi 000000000000180d
+12-24 22:11:01.490  6173  6173 F DEBUG   :     rbp 0000000053c88301  rsp 00007f0256171178  rip 00007f0565b0ab98
+12-24 22:11:01.490  6173  6173 F DEBUG   : 3 total frames
+12-24 22:11:01.490  6173  6173 F DEBUG   : backtrace:
+12-24 22:11:01.490  6173  6173 F DEBUG   :       #00 pc 000000000005db98  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+24) (BuildId: fa337969c798946280caa45e2d71a2e7)
+12-24 22:11:01.490  6173  6173 F DEBUG   :       #01 pc 00000000001fdeae  /system/lib64/libndk_translation.so (ndk_translation::RunKernelSyscall(ndk_translation::ProcessState*)+78) (BuildId: 553ba82b76bb5a11fd1d67b2c7e01b75)
+12-24 22:11:01.490  6173  6173 F DEBUG   :       #02 pc 000000000007da74  <anonymous:7f0243840000>

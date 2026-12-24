@@ -1,0 +1,1224 @@
+--------- beginning of main
+12-24 22:10:11.919  3153  3153 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+12-24 22:10:11.919   521   521 W binder:521_17: type=1400 audit(0.0:67): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:11.924  3153  3153 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+12-24 22:10:11.919   521   521 W binder:521_17: type=1400 audit(0.0:68): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:11.919   521   521 W binder:521_17: type=1400 audit(0.0:69): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:12.095   521   521 W binder:521_17: type=1400 audit(0.0:70): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:12.177   521   531 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 22:10:12.182   521   531 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 22:10:12.188   521   531 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.wm.ActivityRecord$$ExternalSyntheticLambda0
+12-24 22:10:12.188   521   531 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+--------- beginning of system
+12-24 22:10:12.241   521   573 I PackageManager: Integrity check passed for file:///data/app/vmdl1141436144.tmp
+12-24 22:10:12.245   521   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877488/cgroup.freeze
+12-24 22:10:12.245   521   550 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-24 22:10:12.245   521   539 D DisplayManagerService: Drop pending events for gone uid 10192
+12-24 22:10:12.248   521   550 W ActivityTaskManager: Force removing ActivityRecord{1a7a979 u0 com.lensscan.app/.MainActivity t8 f}}: app died, no saved state
+12-24 22:10:12.254   831   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@3934e4f TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.lensscan.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.lensscan.app/com.lensscan.app.MainActivity} numActivities=0 lastActiveTime=108581 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@7ae99dc} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 22:10:12.255   521   573 I PackageManager: Update package com.lensscan.app code path from /data/app/~~WDr2hQawZAt_iYOldaK4qA==/com.lensscan.app-FGD7nHipIShM37I1ic1PLg== to /data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==; Retain data and using new
+12-24 22:10:12.259   521  1618 W AppSearchIcing: icing-search-engine.cc:283: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-24 22:10:12.260  1087  2170 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=z1{delegate=s1{logId=9, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=X1.T@c8a9812
+12-24 22:10:12.263  1615  2018 I AiAiEcho: Predicting[0]: 
+12-24 22:10:12.264  1615  2018 I AiAiEcho: EchoTargets: 
+12-24 22:10:12.264  1615  2018 I AiAiEcho: Filtered by AiAi flag check: 
+12-24 22:10:12.264  1615  2018 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-24 22:10:12.268   521  1687 I WindowManager: WIN DEATH: Window{9768300 u0 com.lensscan.app/com.lensscan.app.MainActivity}
+12-24 22:10:12.268   521  1687 W InputManager-JNI: Input channel object '9768300 com.lensscan.app/com.lensscan.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-24 22:10:12.270  1615  2018 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0 (types=[])
+12-24 22:10:12.276   521   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877488/cgroup.freeze
+12-24 22:10:12.276   521   550 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-24 22:10:12.278   399   399 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 22:10:12.290   336   336 I Zygote  : Process 5747 exited due to signal 9 (Killed)
+12-24 22:10:12.293   521   573 I PermissionManager: Permission ownership changed. Updating all permissions.
+12-24 22:10:12.414   521   573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-24 22:10:12.414   521   573 D PackageManager: Clear ephemeral installer activity
+12-24 22:10:12.415  1789  1789 I A       : Constructor was called
+12-24 22:10:12.416   521  2062 W ProcessStats: Tracking association SourceState{4016249 com.google.android.googlequicksearchbox:search/10132 BTop #11151} whose proc state 2 is better than process ProcessState{16eb638 com.google.android.googlequicksearchbox:interactor/10132 pkg=com.google.android.googlequicksearchbox} proc state 4 (351 skipped)
+12-24 22:10:12.417   521   538 W Looper  : Slow dispatch took 110ms android.fg h=android.os.Handler c=<recycled PooledLambda@4184872> m=0
+12-24 22:10:12.420  1789  1789 I A       : No savedInstanceState.
+12-24 22:10:12.420  1789  1789 I A       : makeRequest: subscribing to new source
+12-24 22:10:12.423  1789  1789 I A       : OnCreate Was Called
+12-24 22:10:12.423  1789  1789 I A       : getMinusOnePromotion
+12-24 22:10:12.506   831   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@3934e4f: {id=8 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4e72061} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x460bae5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@e4c8786} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x83f89ba sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{64a8bc6 token=android.os.Binder@c458da1})/@0xee0806b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 22:10:12.506   831   868 V WindowManagerShell: Playing animation for (#8)android.os.BinderProxy@3934e4f@0
+12-24 22:10:12.506   831   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@9d167e9
+12-24 22:10:12.506   831   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@3086c6e
+12-24 22:10:12.506   831   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@6b3df0f
+12-24 22:10:12.506   831   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@d26bb9c
+12-24 22:10:12.506   831   868 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-24 22:10:12.506   831   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@d4f99a5
+12-24 22:10:12.506   831   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@652e17a
+12-24 22:10:12.506   831   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@595d2b
+12-24 22:10:12.506   831   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=8 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4e72061} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x460bae5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@e4c8786} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x83f89ba sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{64a8bc6 token=android.os.Binder@c458da1})/@0xee0806b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 22:10:12.506   831   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f84b847, appThread = android.app.IApplicationThread$Stub$Proxy@9924874, debugName = LauncherToDream }}
+12-24 22:10:12.506   831   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@314619d, appThread = android.app.IApplicationThread$Stub$Proxy@1d99612, debugName = QuickstepLaunchHome }}
+12-24 22:10:12.506   831   868 V WindowManagerShell:  Delegate animation for #8 to null
+12-24 22:10:12.506   831   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@ab1f588
+12-24 22:10:12.506   831   868 V WindowManagerShell: start default transition animation, info = {id=8 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@4e72061} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x460bae5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@e4c8786} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x83f89ba sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{64a8bc6 token=android.os.Binder@c458da1})/@0xee0806b sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 22:10:12.507   831   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@5c577e0 animAttr=0x10 type=CLOSE isEntrance=true
+12-24 22:10:12.507   831   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@80a693f animAttr=0x11 type=CLOSE isEntrance=false
+--------- beginning of kernel
+12-24 22:10:12.669     0     0 I logd    : start watching /data/system/packages.list ...
+12-24 22:10:12.671     0     0 I logd    : ReadPackageList, total packages: 201
+12-24 22:10:12.508   831   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@ab1f588
+12-24 22:10:12.514   831   883 W Looper  : Drained
+12-24 22:10:12.527  1789  2356 I A       : #enqueuePeriodicJob: running = false
+12-24 22:10:12.532  1789  2356 I A       : #scheduledRefresh: enable_prod_refresh is true but we have no valid refresh schedule
+12-24 22:10:12.603   521   538 V WindowManager: Sent Transition #8 createdAt=12-24 22:10:12.248 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.lensscan.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.lensscan.app/com.lensscan.app.MainActivity} numActivities=0 lastActiveTime=108581 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{6c5e193 Task{69c36be #8 type=standard A=10192:com.lensscan.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 22:10:12.603   521   538 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-24 22:10:12.603   521   538 V WindowManager:     info={id=8 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{6c5e193 Task{69c36be #8 type=standard A=10192:com.lensscan.app}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0x43c5dcd sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{9be09c9 Task{9be19b9 #1 type=home}}} m=TO_FRONT f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf692de sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{null m=TO_FRONT f=IS_WALLPAPER leash=Surface(name=WallpaperWindowToken{64a8bc6 token=android.os.Binder@c458da1})/@0xe95c4c3 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 22:10:12.611   831   883 W Looper  : Slow delivery took 50ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@f78a4da m=0
+12-24 22:10:12.612   831   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#8)android.os.BinderProxy@3934e4f@0
+12-24 22:10:12.628   521   538 V WindowManager: Finish Transition #8: created at 12-24 22:10:12.248 collect-started=0.039ms request-sent=0.165ms started=16.783ms ready=16.773ms sent=244.3ms finished=379.788ms
+12-24 22:10:12.638  1017  1323 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-24 22:10:12.638  1017  1323 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-24 22:10:12.663  1789  2365 I A       : loading data on surface MinusOne.
+12-24 22:10:12.678   521  2534 W WindowManager: Exception thrown during dispatchAppVisibility Window{9768300 u0 com.lensscan.app/com.lensscan.app.MainActivity EXITING}
+12-24 22:10:12.678   521  2534 W WindowManager: android.os.DeadObjectException
+12-24 22:10:12.678   521  2534 W WindowManager: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at android.view.IWindow$Stub$Proxy.dispatchAppVisibility(IWindow.java:546)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.WindowState.sendAppVisibilityToClients(WindowState.java:3271)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.WindowContainer.sendAppVisibilityToClients(WindowContainer.java:1221)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.WindowToken.setClientVisible(WindowToken.java:409)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.ActivityRecord.setClientVisible(ActivityRecord.java:6946)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.ActivityRecord.postApplyAnimation(ActivityRecord.java:5637)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.ActivityRecord.commitVisibility(ActivityRecord.java:5580)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.Transition.finishTransition(Transition.java:1151)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.TransitionController.finishTransition(TransitionController.java:868)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.finishTransition(WindowOrganizerController.java:396)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at android.window.IWindowOrganizerController$Stub.onTransact(IWindowOrganizerController.java:286)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at com.android.server.wm.WindowOrganizerController.onTransact(WindowOrganizerController.java:181)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-24 22:10:12.678   521  2534 W WindowManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-24 22:10:12.678   521  2534 I Process : Sending signal. PID: 5747 SIG: 9
+12-24 22:10:12.681  1789  2324 W A       : Couldn't calculate ClientInstanceId, no account name
+12-24 22:10:12.690  1789  1789 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=128, right=0, bottom=63}
+12-24 22:10:12.698   831   868 V WindowManagerShell: Track 0 became idle
+12-24 22:10:12.698   831   868 V WindowManagerShell: All active transition animations finished
+12-24 22:10:12.698   831   868 W Looper  : Slow dispatch took 86ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.DefaultTransitionHandler$$ExternalSyntheticLambda0@2c65a5b m=0
+12-24 22:10:12.698   831   868 W Looper  : Slow delivery took 57ms wmshell.main h=android.os.Handler c=com.android.wm.shell.common.ExecutorUtils$$ExternalSyntheticLambda0@b5e62f8 m=0
+12-24 22:10:12.698   831   868 W Looper  : Drained
+12-24 22:10:12.698  1789  1789 I A       : onApplyWindowInsets: Adjusting for display cutouts. Safe insets: left=0, top=128, right=0, bottom=0
+12-24 22:10:12.698  1789  1789 I A       : onApplyWindowInsets: systemWindowInsets=Insets{left=0, top=128, right=0, bottom=63}
+12-24 22:10:12.700  5211  5739 I FontLog : Query [Google Sans] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 22:10:12.762  1789  1789 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-24 22:10:12.780  5211  5739 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 22:10:12.780   399   399 E BpTransactionCompletedListener: Failed to transact (-32)
+12-24 22:10:12.796  1789  2314 W SQLiteLog: (28) double-quoted string literal: "MAIN_FEED"
+12-24 22:10:12.810  5211  5739 I FontLog : Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 22:10:12.835  1789  2314 W SQLiteLog: (28) double-quoted string literal: "Session::Current"
+12-24 22:10:12.836  1789  2314 W SQLiteLog: (28) double-quoted string literal: "MAIN_FEED"
+12-24 22:10:12.836  1789  2314 W SQLiteLog: (28) double-quoted string literal: "Session::Current"
+12-24 22:10:12.883  5211  5233 I FontLog : Query [Google Sans:500] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 22:10:12.888  5211  5233 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 22:10:12.888  5211  5233 I FontLog : Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 22:10:12.940  5211  5374 I FontLog : Pulling font file for id = 3, cache size = 3 [CONTEXT service_id=132 ]
+12-24 22:10:12.950  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-24 22:10:12.950  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-24 22:10:12.952   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:12.961   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 22:10:12.961   521   573 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10192; state: DISABLED
+12-24 22:10:12.962   521   573 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10192; state: DISABLED
+12-24 22:10:12.965   831   903 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-24 22:10:12.967  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-24 22:10:12.968  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-24 22:10:12.971   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:12.972   521   801 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.lensscan.app, mAppProcessToken='null'}
+12-24 22:10:12.972   521   635 W PackageConfigPersister: App-specific configuration not found for packageName: com.lensscan.app and userId: 0
+12-24 22:10:12.973   831   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-24 22:10:12.975  1030  1030 D CarrierSvcBindHelper: onPackageUpdateFinished: com.lensscan.app
+12-24 22:10:12.976  1030  1030 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 22:10:12.976  1030  1030 D CarrierSvcBindHelper: onPackageModified: com.lensscan.app
+12-24 22:10:12.976  1030  1030 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 22:10:12.978   831   903 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-24 22:10:12.987   833   833 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.lensscan.app, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-24 22:10:12.992   521   573 D PackageInstallerSession: Marking session 1141436144 as applied
+12-24 22:10:12.991   521   521 W binder:521_17: type=1400 audit(0.0:71): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:13.009   831   903 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-24 22:10:13.009   831   903 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-24 22:10:13.009   831   903 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-24 22:10:12.995   521   521 W binder:521_17: type=1400 audit(0.0:72): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:12.995   521   521 W binder:521_17: type=1400 audit(0.0:73): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:13.018  1030  1346 D ImsResolver: maybeAddedImsService, packageName: com.lensscan.app
+12-24 22:10:13.020   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 22:10:13.025  5211  5233 I FontLog : Pulling font file for id = 2, cache size = 3 [CONTEXT service_id=132 ]
+12-24 22:10:13.026   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:13.027   521   801 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.lensscan.app, mAppProcessToken='null'}
+12-24 22:10:13.032   831   903 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-24 22:10:13.034   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 22:10:13.042  1789  2314 W A       : Didn't find the session (MAIN_FEED, true)
+12-24 22:10:13.042  1789  2314 W A       : Didn't find the session (MAIN_FEED, false)
+12-24 22:10:13.043   831   903 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-24 22:10:13.044   831   903 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-24 22:10:13.044   831   903 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-24 22:10:13.044   831   903 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-24 22:10:13.044   831   903 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-24 22:10:13.044   831   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-24 22:10:13.047   521   521 W Looper  : Slow dispatch took 107ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0@2e57519 m=0
+12-24 22:10:13.047   521   521 I Telecom : CarModeTracker: Package com.lensscan.app is not tracked.: SSH.oR@AR8🔒
+12-24 22:10:13.047   521   521 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@AR8🔒
+12-24 22:10:13.047   521   521 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@AR8🔒
+12-24 22:10:13.059   833  5876 I PermissionControllerServiceImpl: Updating user sensitive for uid 10192
+12-24 22:10:13.059   521   521 D CompatibilityChangeReporter: Compat change id reported: 218533173; UID 10192; state: ENABLED
+12-24 22:10:13.059   521   521 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 10192; state: ENABLED
+12-24 22:10:13.059   521   521 W AlarmManager: Package com.lensscan.app, uid 10192 lost permission to set exact alarms!
+12-24 22:10:13.065   831   903 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-24 22:10:13.069   831   903 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-24 22:10:13.073   831   903 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-24 22:10:13.079  3153  3153 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+12-24 22:10:13.081  1789  1844 I earchbox:search: Background young concurrent copying GC freed 101458(9661KB) AllocSpace objects, 3(724KB) LOS objects, 33% free, 20MB/30MB, paused 32us,22us total 339.397ms
+12-24 22:10:13.082  1789  2365 I A       : Creating in-process transport to InProcessServerAddress[com.google.android.googlequicksearchbox/OnDeviceServer[Hash:254333706]]
+12-24 22:10:13.083  1789  2356 W A       : RenderableStreamDataSource#loadData - failed precheck
+12-24 22:10:13.083  1789  2356 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@20a6860)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invokeSuspend(PG:5)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ap.invoke(PG:1)
+12-24 22:10:13.083  1789  2356 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-24 22:10:13.083  1789  2356 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.f(PG:2)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.apps.search.googleapp.discover.v.bb.d(PG:15)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.apps.search.googleapp.discover.v.an.invokeSuspend(PG:1)
+12-24 22:10:13.083  1789  2356 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-24 22:10:13.083  1789  2356 W A       : 	at kotlinx.coroutines.ea.mn(PG:6)
+12-24 22:10:13.083  1789  2356 W A       : 	at kotlinx.coroutines.a.resumeWith(PG:3)
+12-24 22:10:13.083  1789  2356 W A       : 	at i.c.b.a.a.resumeWith(PG:9)
+12-24 22:10:13.083  1789  2356 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 22:10:13.083  1789  2356 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:13.083  1789  2356 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-24 22:10:13.083  1789  2356 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 22:10:13.083  1789  2356 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:13.086   831   903 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-24 22:10:13.087   831   903 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-24 22:10:13.083   521   521 W binder:521_18: type=1400 audit(0.0:74): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:13.094  1789  1789 I A       : StreamFragmentPeer#onPending
+12-24 22:10:13.095  1789  1789 I A       : #fetchAndStoreData() on surface MinusOne.
+12-24 22:10:13.099  3153  3153 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+12-24 22:10:13.087   521   521 W binder:521_18: type=1400 audit(0.0:75): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:13.091   521   521 W binder:521_18: type=1400 audit(0.0:76): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:13.108  1615  1670 I ogle.android.as: Background concurrent copying GC freed 53902(2736KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 6698KB/13MB, paused 201us,12us total 223.990ms
+12-24 22:10:13.120  1789  2365 W A       : Fetch failed. Renderable stream failure reason: USER_SIGNED_OUT
+12-24 22:10:13.120  1789  2365 W A       : DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@20a6860)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-24 22:10:13.120  1789  2365 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-24 22:10:13.120  1789  2365 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-24 22:10:13.120  1789  2365 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-24 22:10:13.120  1789  2365 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-24 22:10:13.120  1789  2365 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-24 22:10:13.120  1789  2365 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 22:10:13.120  1789  2365 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:13.120  1789  2365 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-24 22:10:13.120  1789  2365 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 22:10:13.120  1789  2365 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:13.122  1789  2365 I A       : group apa_head_suggest not present without account in *
+12-24 22:10:13.123  1789  2365 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.038S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M0.15S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M18.726S (ONE_TO_FIVE_MINUTES))
+12-24 22:10:13.129  1789  2365 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-24 22:10:13.141  1789  1789 W A       : Failed RenderableStream callback; SubscriptionCallbacks#onError(Throwable) called.
+12-24 22:10:13.141  1789  1789 W A       : com.google.android.apps.search.googleapp.discover.v.i: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@20a6860)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.v.ak.a(PG:1)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:17)
+12-24 22:10:13.141  1789  1789 W A       : 	at i.c.b.a.a.resumeWith(PG:4)
+12-24 22:10:13.141  1789  1789 W A       : 	at kotlinx.coroutines.bk.run(PG:14)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.apps.tiktok.coroutines.f.run(PG:1)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 22:10:13.141  1789  1789 W A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:13.141  1789  1789 W A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.libraries.i.k.run(PG:2)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 22:10:13.141  1789  1789 W A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:13.141  1789  1789 W A       : Caused by: DiscoverPrecheckException(precheckFailureReason=com.google.android.apps.search.googleapp.discover.w.a.c@20a6860)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.d(PG:16)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invokeSuspend(PG:5)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.w.ax.invoke(PG:1)
+12-24 22:10:13.141  1789  1789 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-24 22:10:13.141  1789  1789 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.w.bb.c(PG:2)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invokeSuspend(PG:5)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.v.am.invoke(PG:1)
+12-24 22:10:13.141  1789  1789 W A       : 	at kotlinx.coroutines.f.b.a(PG:1)
+12-24 22:10:13.141  1789  1789 W A       : 	at kotlinx.coroutines.m.a(PG:11)
+12-24 22:10:13.141  1789  1789 W A       : 	at com.google.android.apps.search.googleapp.discover.v.al.invokeSuspend(PG:4)
+12-24 22:10:13.141  1789  1789 W A       : 	... 9 more
+12-24 22:10:13.198  1789  1789 W View    : requestLayout() improperly called by android.widget.FrameLayout{dce3b3f V.E...... ......ID 0,0-1080,525 #7f0b0fee app:id/googleapp_discover_header_container} during layout: running second layout pass
+12-24 22:10:13.198  1087  1087 D SearchTargetUtil:  query= size=15
+12-24 22:10:13.198  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=numerology grounded birth dates,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=numerology grounded birth dates searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 51b49205-0c0a-43c8-96e4-7ae265b7557d
+12-24 22:10:13.198  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=yellowstone staff housing toxins,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=yellowstone staff housing toxins searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: bccafb4f-6146-44e7-a3e9-acfa32141b62
+12-24 22:10:13.198  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=fewer tax refunds expected 2027,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=fewer tax refunds expected 2027 searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 6c799ef2-a451-4a37-8d4d-c15a385e5612
+12-24 22:10:13.199  1087  1087 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=nba basketball,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=nba basketball searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 3a487a4d-4604-4a49-9ba5-97900e3f6eca
+12-24 22:10:13.199  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=apple iphone duo,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=apple iphone duo searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 7e2ac323-fbfe-4600-b326-fc29a9f58300
+12-24 22:10:13.199  1087  1087 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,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
+12-24 22:10:13.200  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=osu campus bar damage,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=osu campus bar damage searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: c4426dbc-a843-4e88-a070-5b9f1457ca19
+12-24 22:10:13.200  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=college football transfer portal,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=college football transfer portal searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 385af6e2-24cb-4899-aded-a90250880c35
+12-24 22:10:13.200  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=powerball winning numbers,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=powerball winning numbers searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 29cead7d-5e3f-4996-a03b-06a7e72980ab
+12-24 22:10:13.200  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=lds missionary deaths,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=lds missionary deaths searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: dc78a658-cecf-42b7-8d69-d38292edea34
+12-24 22:10:13.200  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=2027 prime time tv lineup changes nbc,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=2027 prime time tv lineup changes nbc searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: a3041fa8-c4ed-4b2b-ac4a-1d687c5664b5
+12-24 22:10:13.200  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=zelda majoras mask remake,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=zelda majoras mask remake searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: ce2606a3-ec83-4ac5-825d-71848ed7f41e
+12-24 22:10:13.200  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=bitcoin zcash price rally anthropic,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=bitcoin zcash price rally anthropic searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: d98ee204-dc80-4b6a-95f5-4e8ef2860561
+12-24 22:10:13.200  1087  1087 D SearchTargetUtil: layoutType=short_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=false,is_personal=false,suggest_raw_text=foal wanders into wrong herd,group_id=web110499,response_id=131687bc-4360-4303-b226-73ff4f2c0bb4,support_query_builder=false,} searchAction=foal wanders into wrong herd searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestion_action_text=Report this,should_start_for_result=true,allow_pinning=true,skip_logging_in_target_handler=false,suggestion_action_rpc=2,}ParentID: null targetID: 317fd5b9-7f86-4ca2-84f2-0b996040743d
+12-24 22:10:13.201  1087  1087 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/png;base64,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
+12-24 22:10:13.218  1789  1789 I A       : Successfully updated last shown time for signed out error.
+12-24 22:10:13.227  1789  2842 I A       : Using proto config with mendel
+12-24 22:10:13.239  1789  2842 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-24 22:10:13.246  1789  2842 I A       : Using proto config with mendel
+12-24 22:10:13.287  1087  1102 I s.nexuslauncher: Background concurrent copying GC freed 51418(2139KB) AllocSpace objects, 10(1096KB) LOS objects, 49% free, 7789KB/15MB, paused 15us,10us total 386.588ms
+12-24 22:10:13.333  1789  2356 I A       : GMSCore Auth returned 0 accounts.
+12-24 22:10:13.333  1789  2356 I A       : GoogleOwnersProvider returned 0 accounts.
+12-24 22:10:13.397   521   549 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 22:10:13.398   521   549 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 22:10:13.414   831   841 I ndroid.systemui: Background concurrent copying GC freed 162999(8035KB) AllocSpace objects, 8(160KB) LOS objects, 50% free, 17MB/35MB, paused 21us,22us total 495.535ms
+12-24 22:10:13.420   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:13.421   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:13.422   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:13.423  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:13.437  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:13.439  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REPLACED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:13.440  1633  1633 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-24 22:10:13.464  1615  1615 I AiAiEcho: AppFetcherImpl onPackageChanged com.lensscan.app.
+12-24 22:10:13.464  1615  3535 I AiAiEcho: AppIndexer Package:[com.lensscan.app] UserProfile:[0] Enabled:[true].
+12-24 22:10:13.465  1615  3535 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.lensscan.app], userId:[0], reason:[package is updated.].
+12-24 22:10:13.495   521   521 W binder:521_D: type=1400 audit(0.0:77): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:13.522  5290  5910 I Auth    : [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-24 22:10:13.538  5290  5908 W SQLiteLog: (28) double-quoted string literal: "com.lensscan.app"
+12-24 22:10:13.549   521   540 I DropBoxManagerService: add tag=system_app_strictmode isTagEnabled=true flags=0x2
+12-24 22:10:13.557  5211  5896 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.lensscan.app
+12-24 22:10:13.562  5211  5930 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
+12-24 22:10:13.563  5211  5925 I FontLog : Package com.lensscan.app has no metadata [CONTEXT service_id=132 ]
+12-24 22:10:13.597  5290  5359 I Icing   : Usage reports ok 1, Failed Usage reports 0, indexed 0, rejected 0
+12-24 22:10:13.603  1087  1784 D EGL_emulation: app_time_stats: avg=417.12ms min=87.91ms max=1030.97ms count=3
+12-24 22:10:13.821   521   573 I PackageManager: Integrity check passed for file:///data/app/vmdl509147948.tmp
+12-24 22:10:13.825   521   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877488/cgroup.freeze
+12-24 22:10:13.825   521   550 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-24 22:10:13.826   521   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877488/cgroup.freeze
+12-24 22:10:13.826   521   550 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-24 22:10:13.827   521   573 I PackageManager: Update package com.lensscan.app code path from /data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA== to /data/app/~~-30StMpcv_3MeqxD3t6bkg==/com.lensscan.app-RhtaJehHa9rv5_ddEGfAHQ==; Retain data and using new
+12-24 22:10:13.829   521   573 I PermissionManager: Permission ownership changed. Updating all permissions.
+12-24 22:10:13.860   521   573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-24 22:10:13.860   521   573 D PackageManager: Clear ephemeral installer activity
+12-24 22:10:14.117     0     0 I logd    : start watching /data/system/packages.list ...
+12-24 22:10:14.118     0     0 I logd    : ReadPackageList, total packages: 201
+12-24 22:10:13.874  1518  1590 W ziparchive: Unable to open '/data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==/base.apk': No such file or directory
+12-24 22:10:13.874  1518  1590 E .apps.wellbeing: Failed to open APK '/data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==/base.apk': I/O error
+12-24 22:10:13.877  1518  1590 W ResourcesManager: failed to preload asset path '/data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==/base.apk'
+12-24 22:10:13.877  1518  1590 W ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==/base.apk
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.content.res.ApkAssets.nativeLoad(Native Method)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.content.res.ApkAssets.<init>(ApkAssets.java:298)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.content.res.ApkAssets.loadFromPath(ApkAssets.java:147)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ResourcesManager.loadApkAssets(ResourcesManager.java:474)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ResourcesManager.-$$Nest$mloadApkAssets(Unknown Source:0)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ResourcesManager$ApkAssetsSupplier.load(ResourcesManager.java:167)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ResourcesManager.createApkAssetsSupplierNotLocked(ResourcesManager.java:1004)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ResourcesManager.getResources(ResourcesManager.java:1125)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ActivityThread.getTopLevelResources(ActivityThread.java:2597)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ApplicationPackageManager.getResourcesForApplication(ApplicationPackageManager.java:2060)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ApplicationPackageManager.getResourcesForApplication(ApplicationPackageManager.java:2046)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ApplicationPackageManager.getText(ApplicationPackageManager.java:2363)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.content.pm.PackageItemInfo.loadUnsafeLabel(PackageItemInfo.java:222)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.content.pm.PackageItemInfo.loadLabel(PackageItemInfo.java:212)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at android.app.ApplicationPackageManager.getApplicationLabel(ApplicationPackageManager.java:2408)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at crm.f(PG:6)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at cdm.apply(PG:74)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at j$.util.stream.i.accept(SourceFile:27)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at j$.util.stream.P0.accept(SourceFile:3)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at j$.util.a.forEachRemaining(SourceFile:20)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at j$.util.stream.c.v(SourceFile:21)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at j$.util.stream.c.C(SourceFile:8)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at j$.util.stream.I0.e(SourceFile:1)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at j$.util.stream.c.F(SourceFile:35)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at j$.util.stream.g1.collect(SourceFile:83)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at bsv.a(PG:14)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at jza.a(PG:30)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at jza.a(PG:42)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at lne.a(PG:1)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at lmk.run(PG:4)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at lng.run(PG:1)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at llo.run(PG:3)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at idn.run(PG:5)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at huo.run(PG:51)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:13.877  1518  1590 W ResourcesManager: 	at idx.run(PG:5)
+12-24 22:10:13.877  1518  1590 W ziparchive: Unable to open '/data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==/base.apk': No such file or directory
+12-24 22:10:13.877  1518  1590 E .apps.wellbeing: Failed to open APK '/data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==/base.apk': I/O error
+12-24 22:10:13.877  1518  1590 E ResourcesManager: failed to add asset path '/data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==/base.apk'
+12-24 22:10:13.877  1518  1590 E ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~8lQCAvcKcWR1Mt1XPbBHQQ==/com.lensscan.app-WQAqCxtkrhcfoAo_nGvpSA==/base.apk
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.content.res.ApkAssets.nativeLoad(Native Method)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.content.res.ApkAssets.<init>(ApkAssets.java:298)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.content.res.ApkAssets.loadFromPath(ApkAssets.java:147)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ResourcesManager.loadApkAssets(ResourcesManager.java:474)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ResourcesManager.-$$Nest$mloadApkAssets(Unknown Source:0)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ResourcesManager$ApkAssetsSupplier.load(ResourcesManager.java:167)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ResourcesManager.createAssetManager(ResourcesManager.java:550)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ResourcesManager.createResourcesImpl(ResourcesManager.java:637)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ResourcesManager.findOrCreateResourcesImplForKeyLocked(ResourcesManager.java:689)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ResourcesManager.createResources(ResourcesManager.java:1035)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ResourcesManager.getResources(ResourcesManager.java:1138)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ActivityThread.getTopLevelResources(ActivityThread.java:2597)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ApplicationPackageManager.getResourcesForApplication(ApplicationPackageManager.java:2060)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ApplicationPackageManager.getResourcesForApplication(ApplicationPackageManager.java:2046)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ApplicationPackageManager.getText(ApplicationPackageManager.java:2363)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.content.pm.PackageItemInfo.loadUnsafeLabel(PackageItemInfo.java:222)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.content.pm.PackageItemInfo.loadLabel(PackageItemInfo.java:212)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at android.app.ApplicationPackageManager.getApplicationLabel(ApplicationPackageManager.java:2408)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at crm.f(PG:6)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at cdm.apply(PG:74)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at j$.util.stream.i.accept(SourceFile:27)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at j$.util.stream.P0.accept(SourceFile:3)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at j$.util.a.forEachRemaining(SourceFile:20)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at j$.util.stream.c.v(SourceFile:21)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at j$.util.stream.c.C(SourceFile:8)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at j$.util.stream.I0.e(SourceFile:1)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at j$.util.stream.c.F(SourceFile:35)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at j$.util.stream.g1.collect(SourceFile:83)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at bsv.a(PG:14)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at jza.a(PG:30)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at jza.a(PG:42)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at lne.a(PG:1)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at lmk.run(PG:4)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at lng.run(PG:1)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at llo.run(PG:3)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at idn.run(PG:5)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at huo.run(PG:51)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:13.877  1518  1590 E ResourcesManager: 	at idx.run(PG:5)
+12-24 22:10:13.877  1518  1590 W PackageManager: Failure retrieving resources for com.lensscan.app
+12-24 22:10:13.884  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-24 22:10:13.884  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-24 22:10:13.887  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-24 22:10:13.888  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-24 22:10:13.896   521   573 D PackageInstallerSession: Marking session 509147948 as applied
+12-24 22:10:13.895   521   521 W binder:521_D: type=1400 audit(0.0:78): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:14.159     0     0 W audit   : audit_lost=8 audit_rate_limit=5 audit_backlog_limit=64
+12-24 22:10:14.160     0     0 E audit   : rate limit exceeded
+12-24 22:10:13.904   833   833 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.lensscan.app, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-24 22:10:13.910  1030  1030 D CarrierSvcBindHelper: onPackageUpdateFinished: com.lensscan.app
+12-24 22:10:13.910  1030  1030 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 22:10:13.910  1030  1030 D CarrierSvcBindHelper: onPackageModified: com.lensscan.app
+12-24 22:10:13.910  1030  1030 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 22:10:13.924   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 22:10:13.929   521   635 W PackageConfigPersister: App-specific configuration not found for packageName: com.lensscan.app and userId: 0
+12-24 22:10:13.929   521   801 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.lensscan.app, mAppProcessToken='null'}
+12-24 22:10:13.931   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:13.932   521   521 I Telecom : CarModeTracker: Package com.lensscan.app is not tracked.: SSH.oR@ASI🔒
+12-24 22:10:13.936   521   521 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@ASI🔒
+12-24 22:10:13.937   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 22:10:13.937   521   549 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 22:10:13.937   831   903 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-24 22:10:13.940   521   801 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.lensscan.app, mAppProcessToken='null'}
+12-24 22:10:13.940   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:13.941   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:13.941   521   521 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@ASI🔒
+12-24 22:10:13.941   521   549 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 22:10:13.944   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 22:10:13.946   831   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-24 22:10:13.947   831   903 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-24 22:10:13.955   831   903 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-24 22:10:13.955   831   903 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-24 22:10:13.956  1030  1346 D ImsResolver: maybeAddedImsService, packageName: com.lensscan.app
+12-24 22:10:13.957   831   903 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-24 22:10:13.959   833  5876 I PermissionControllerServiceImpl: Updating user sensitive for uid 10192
+12-24 22:10:13.959   831   903 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-24 22:10:13.965   831   903 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-24 22:10:13.965   521   521 W AlarmManager: Package com.lensscan.app, uid 10192 lost permission to set exact alarms!
+12-24 22:10:13.966   831   903 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-24 22:10:13.967   831   903 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-24 22:10:13.968   831   903 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-24 22:10:13.968   831   903 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-24 22:10:13.969   831   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-24 22:10:13.971  3153  3153 I abb     : StartCommandInProcess(73657474696e67730067657400676c6f settings.get.glo [truncated])
+12-24 22:10:13.977  3153  3153 I abb     : StartCommandInProcess(7061636b61676500696e7374616c6c00 package.install. [truncated])
+12-24 22:10:14.010  1615  1615 I AiAiEcho: AppFetcherImpl onPackageChanged com.lensscan.app.
+12-24 22:10:14.011  1615  2863 I AiAiEcho: AppIndexer Package:[com.lensscan.app] UserProfile:[0] Enabled:[true].
+12-24 22:10:14.011  1615  2863 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.lensscan.app], userId:[0], reason:[package is updated.].
+12-24 22:10:14.029  1518  1534 I .apps.wellbeing: Background concurrent copying GC freed 44627(2484KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 5361KB/10MB, paused 25us,10us total 139.123ms
+12-24 22:10:14.050   521   530 I system_server: Background young concurrent copying GC freed 509138(23MB) AllocSpace objects, 35(804KB) LOS objects, 44% free, 27MB/50MB, paused 36us,55us total 107.195ms
+12-24 22:10:14.103   521   521 W binder:521_2: type=1400 audit(0.0:84): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:14.115   521   540 I DropBoxManagerService: add tag=system_server_strictmode isTagEnabled=true flags=0x2
+12-24 22:10:14.183   521   573 I PackageManager: Integrity check passed for file:///data/app/vmdl466149867.tmp
+12-24 22:10:14.186   521   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877488/cgroup.freeze
+12-24 22:10:14.186   521   550 W libprocessgroup: Failed to apply Frozen process profile: No such file or directory
+12-24 22:10:14.187   521   550 E libprocessgroup: No such cgroup attribute: /sys/fs/cgroup/uid_4294877488/cgroup.freeze
+12-24 22:10:14.187   521   550 W libprocessgroup: Failed to apply Unfrozen process profile: No such file or directory
+12-24 22:10:14.188   521   573 I PackageManager: Update package com.lensscan.app code path from /data/app/~~-30StMpcv_3MeqxD3t6bkg==/com.lensscan.app-RhtaJehHa9rv5_ddEGfAHQ== to /data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==; Retain data and using new
+12-24 22:10:14.190   521   573 I PermissionManager: Permission ownership changed. Updating all permissions.
+12-24 22:10:14.219   521   573 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-24 22:10:14.220   521   573 D PackageManager: Clear ephemeral installer activity
+12-24 22:10:14.476     0     0 I logd    : start watching /data/system/packages.list ...
+12-24 22:10:14.478     0     0 I logd    : ReadPackageList, total packages: 201
+12-24 22:10:14.226  5715  5717 I artd    : Merge skipped because there are no existing profiles
+12-24 22:10:14.226  5715  5717 W ziparchive: Unable to open '/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.dm': No such file or directory
+12-24 22:10:14.226  5715  5717 W ziparchive: Unable to open '/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.dm': No such file or directory
+12-24 22:10:14.229  5715  5717 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.apk --oat-fd=8 --oat-location=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:0.2.0,app-version-code:2,art-version:340818082
+12-24 22:10:14.229  5715  5717 I artd    : Opened FDs: 7:/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.apk 8:/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/oat/x86_64/base.odex.Clx07V.tmp 9:/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/oat/x86_64/base.vdex.qJQEfQ.tmp 10:/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/oat/x86_64/base.odex.swap.MZ7iv0.tmp 
+12-24 22:10:14.265  5947  5947 W dex2oat64: Unexpected CPU variant for x86: x86_64.
+12-24 22:10:14.265  5947  5947 W dex2oat64: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 22:10:14.267  5947  5947 W dex2oat64: Mismatch between dex2oat instruction set features to use (ISA: X86_64 Feature string: -ssse3,-sse4.1,-sse4.2,-avx,-avx2,-popcnt) and those from CPP defines (ISA: X86_64 Feature string: ssse3,sse4.1,sse4.2,-avx,-avx2,popcnt) for the command line:
+12-24 22:10:14.267  5947  5947 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.apk --oat-fd=8 --oat-location=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:0.2.0,app-version-code:2,art-version:340818082
+12-24 22:10:14.267  5947  5947 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w== --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-version-name:0.2.0,app-version-code:2,art-version:340818082
+12-24 22:10:14.308  5947  5947 I dex2oat64: Using CollectorTypeCC GC.
+12-24 22:10:14.378  1633  1633 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-24 22:10:14.380  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:14.383   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:14.386  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:14.393   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:14.393  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REPLACED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:14.394   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:14.417  5211  5925 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
+12-24 22:10:14.428  5290  5899 W SQLiteLog: (28) double-quoted string literal: "com.lensscan.app"
+12-24 22:10:14.454  5211  5925 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.lensscan.app
+12-24 22:10:14.458  5290  5901 I Auth    : [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-24 22:10:14.491   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:14.551  5211  5931 I FontLog : Package com.lensscan.app has no metadata [CONTEXT service_id=132 ]
+12-24 22:10:14.666   521  1687 D OomAdjuster: Not killing cached processes
+12-24 22:10:14.704  5947  5947 I dex2oat64: dex2oat took 439.628ms (273.180ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=2923KB (2993664B) native alloc=1774KB (1816576B) free=1064KB (1090480B)
+12-24 22:10:14.711  5715  5717 I artd    : dex2oat returned code 0
+12-24 22:10:14.712   521   573 I ArtService: Dexopt result: [packageName = com.lensscan.app] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=487, dex2oatCpuTimeMillis=290, sizeBytes=3552052, sizeBeforeBytes=0}
+12-24 22:10:14.725   521   573 D PackageInstallerSession: Marking session 466149867 as applied
+12-24 22:10:14.723   521   521 W binder:521_2: type=1400 audit(0.0:85): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:14.738   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:14.723   521   521 W binder:521_2: type=1400 audit(0.0:86): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:14.723   521   521 W binder:521_2: type=1400 audit(0.0:87): avc:  denied  { getopt } for  scontext=u:r:system_server:s0 tcontext=u:r:shell:s0 tclass=unix_stream_socket permissive=0
+12-24 22:10:14.748  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-24 22:10:14.748  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-24 22:10:14.748  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-24 22:10:14.749  1017  1017 V MediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-24 22:10:14.750   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 22:10:14.751   833   833 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.lensscan.app, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-24 22:10:14.751   521   635 W PackageConfigPersister: App-specific configuration not found for packageName: com.lensscan.app and userId: 0
+12-24 22:10:14.752   521   801 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.lensscan.app, mAppProcessToken='null'}
+12-24 22:10:14.755   521   521 I Telecom : CarModeTracker: Package com.lensscan.app is not tracked.: SSH.oR@ASc🔒
+12-24 22:10:14.756   831   903 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-24 22:10:14.757   831   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-24 22:10:14.757   831   903 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-24 22:10:14.758   831   903 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-24 22:10:14.758   831   903 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-24 22:10:14.758   831   903 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-24 22:10:14.758   831   903 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-24 22:10:14.759   521   521 I Telecom : InCallController: updateCarModeForConnections: car mode apps: : SSH.oR@ASc🔒
+12-24 22:10:14.759   521  2608 W ActivityTaskManager: callingPackage for (uid=2000, pid=5955) has no WPC
+12-24 22:10:14.759   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:14.759   521  2608 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10192; state: DISABLED
+12-24 22:10:14.760   521  2608 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10192; state: DISABLED
+12-24 22:10:14.760   521  2608 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10192; state: DISABLED
+12-24 22:10:14.760   521  2608 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10192; state: DISABLED
+12-24 22:10:14.760   521   521 I Telecom : InCallController: update carmode current:UserHandle{0} parent:null: SSH.oR@ASc🔒
+12-24 22:10:14.760  1030  1030 D CarrierSvcBindHelper: onPackageUpdateFinished: com.lensscan.app
+12-24 22:10:14.760  1030  1030 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 22:10:14.760  1030  1030 D CarrierSvcBindHelper: onPackageModified: com.lensscan.app
+12-24 22:10:14.761  1030  1030 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 22:10:14.761   521  2608 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10192; state: DISABLED
+12-24 22:10:14.761   521  2608 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10192; state: DISABLED
+12-24 22:10:14.761   521  2608 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10192; state: DISABLED
+12-24 22:10:14.761   521  2608 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10192; state: DISABLED
+12-24 22:10:14.761   521  2608 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10192; state: DISABLED
+12-24 22:10:14.761   521  2608 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10192; state: DISABLED
+12-24 22:10:14.761   521  2608 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10192; state: DISABLED
+12-24 22:10:14.762   521  2608 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10192; state: DISABLED
+12-24 22:10:14.762   521  2608 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10192; state: DISABLED
+12-24 22:10:14.762   521  2608 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10192; state: DISABLED
+12-24 22:10:14.762   521  2608 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10192; state: DISABLED
+12-24 22:10:14.762   521  2608 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10192; state: DISABLED
+12-24 22:10:14.763   521   521 W AlarmManager: Package com.lensscan.app, uid 10192 lost permission to set exact alarms!
+12-24 22:10:14.763   521  2608 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10192; state: ENABLED
+12-24 22:10:14.765   833  2967 I PermissionControllerServiceImpl: Updating user sensitive for uid 10192
+12-24 22:10:14.767  1030  1346 D ImsResolver: maybeAddedImsService, packageName: com.lensscan.app
+12-24 22:10:14.773   521  2608 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10192; state: DISABLED
+12-24 22:10:14.773   521  2608 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10192; state: DISABLED
+12-24 22:10:14.773   831   903 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-24 22:10:14.773   521   801 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.lensscan.app, mAppProcessToken='null'}
+12-24 22:10:14.774   521   767 E AppOps  : attributionTag VCN not declared in manifest of android
+12-24 22:10:14.774   521  2608 V SplashScreenExceptionList: SplashScreen checking exception for package com.lensscan.app (target sdk:35) -> false
+12-24 22:10:14.774   521  2608 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10192; state: ENABLED
+12-24 22:10:14.787   831   887 D SplashScreenView: Build android.window.SplashScreenView{783b901 V.E...... ......ID 0,0-0,0}
+12-24 22:10:14.787   831   887 D SplashScreenView: Icon: view: android.widget.ImageView{d3a43a6 V.ED..... ......I. 0,0-0,0 #10204f0 android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@acf91e7 size: 420
+12-24 22:10:14.787   831   887 D SplashScreenView: Branding: view: android.view.View{87fb194 G.ED..... ......I. 0,0-0,0 #10204ef android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-24 22:10:14.794   831   903 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-24 22:10:14.794   521  2608 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.lensscan.app/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-24 22:10:14.798   831   868 V WindowManagerShell: Transition requested: android.os.BinderProxy@2f1e43d TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.lensscan.app/.MainActivity } baseActivity=ComponentInfo{com.lensscan.app/com.lensscan.app.MainActivity} topActivity=ComponentInfo{com.lensscan.app/com.lensscan.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.lensscan.app/com.lensscan.app.MainActivity} numActivities=1 lastActiveTime=153594 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@8b6f432} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{4f96583 com.lensscan.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 22:10:14.816   399   399 I BpBinder: onLastStrongRef automatically unlinking death recipients: 
+12-24 22:10:14.817   521   624 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS
+12-24 22:10:14.820   831   903 D StylusManager: Stylus InputDevice changed: 4 virtio_input_multi_touch_1
+12-24 22:10:14.820   831   903 D StylusManager: Stylus InputDevice changed: 10 virtio_input_multi_touch_7
+12-24 22:10:14.826   521   541 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10192; state: DISABLED
+12-24 22:10:14.826   521   541 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10192; state: DISABLED
+12-24 22:10:14.826   521   541 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10192; state: DISABLED
+12-24 22:10:14.826   521   541 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10192; state: ENABLED
+12-24 22:10:14.827   521  1679 D CoreBackPreview: Window{73d0402 u0 Splash Screen com.lensscan.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d8fef50, mPriority=0, mIsAnimationCallback=false}
+12-24 22:10:14.836   521   551 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10192; state: ENABLED
+12-24 22:10:14.849   521   549 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 22:10:14.850   521   549 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 22:10:14.927  1615  1615 I AiAiEcho: AppFetcherImpl onPackageChanged com.lensscan.app.
+12-24 22:10:14.928  1615  3175 I AiAiEcho: AppIndexer Package:[com.lensscan.app] UserProfile:[0] Enabled:[true].
+12-24 22:10:14.928  1615  3175 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.lensscan.app], userId:[0], reason:[package is updated.].
+12-24 22:10:14.940   831   903 D StylusManager: Stylus InputDevice changed: 13 virtio_input_multi_touch_10
+12-24 22:10:14.971   336   336 D Zygote  : Forked child process 5960
+12-24 22:10:14.991   831   868 V WindowManagerShell: onTransitionReady android.os.BinderProxy@2f1e43d: {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@870e256} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xfc801fb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@18ac2d7} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbe58218 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 22:10:15.002   831   868 V WindowManagerShell: Playing animation for (#9)android.os.BinderProxy@2f1e43d@0
+12-24 22:10:15.002   831   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultMixedHandler@9d167e9
+12-24 22:10:15.002   831   868 V WindowManagerShell:  try handler com.android.wm.shell.keyguard.KeyguardTransitionHandler@3086c6e
+12-24 22:10:15.003   831   868 V WindowManagerShell:  try handler com.android.wm.shell.activityembedding.ActivityEmbeddingController@6b3df0f
+12-24 22:10:15.003   831   868 V WindowManagerShell:  try handler com.android.wm.shell.recents.RecentsTransitionHandler@d26bb9c
+12-24 22:10:15.004   831   868 V ShellRecents: RecentsTransitionHandler.startAnimation: no controller found
+12-24 22:10:15.004   831   868 V WindowManagerShell:  try handler com.android.wm.shell.pip.PipTransition@d4f99a5
+12-24 22:10:15.004   831   868 V WindowManagerShell:  try handler com.android.wm.shell.splitscreen.StageCoordinator@652e17a
+12-24 22:10:15.004   831   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.RemoteTransitionHandler@595d2b
+12-24 22:10:15.004   831   868 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@870e256} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xfc801fb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@18ac2d7} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbe58218 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 22:10:15.004   831   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x0 checks=[{atype=dream independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=ANY topActivity=null},{atype=home independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@f84b847, appThread = android.app.IApplicationThread$Stub$Proxy@9924874, debugName = LauncherToDream }}
+12-24 22:10:15.005   831   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}},{atype=standard independent=true modes=[CLOSE,TO_BACK] flags=NONE mustBeTask=false order=ANY topActivity=null}]} RemoteTransition { remoteTransition = android.window.IRemoteTransition$Stub$Proxy@314619d, appThread = android.app.IApplicationThread$Stub$Proxy@1d99612, debugName = QuickstepLaunchHome }}
+12-24 22:10:15.005   831   868 V WindowManagerShell:  Delegate animation for #9 to null
+12-24 22:10:15.005   831   868 V WindowManagerShell:  try handler com.android.wm.shell.transition.DefaultTransitionHandler@ab1f588
+12-24 22:10:15.005   831   868 V WindowManagerShell: start default transition animation, info = {id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{android.window.IWindowContainerToken$Stub$Proxy@870e256} m=OPEN f=NONE leash=Surface(name=Task=9)/@0xfc801fb sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{android.window.IWindowContainerToken$Stub$Proxy@18ac2d7} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xbe58218 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 22:10:15.005   831   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@90956ad animAttr=0x13 type=OPEN isEntrance=false
+12-24 22:10:15.006   831   903 D StylusManager: Stylus InputDevice changed: 11 virtio_input_multi_touch_8
+12-24 22:10:15.006   521   538 V WindowManager: Sent Transition #9 createdAt=12-24 22:10:14.764 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=9 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.lensscan.app/.MainActivity } baseActivity=ComponentInfo{com.lensscan.app/com.lensscan.app.MainActivity} topActivity=ComponentInfo{com.lensscan.app/com.lensscan.app.MainActivity} origActivity=null realActivity=ComponentInfo{com.lensscan.app/com.lensscan.app.MainActivity} numActivities=1 lastActiveTime=153594 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{76ac5df Task{9c4a1a1 #9 type=standard A=10192:com.lensscan.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{a3a622c com.lensscan.app.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-24 22:10:15.006   521   538 V WindowManager:     startWCT=WindowContainerTransaction { changes = {} hops = [] errorCallbackToken=null taskFragmentOrganizer=null }
+12-24 22:10:15.006   521   538 V WindowManager:     info={id=9 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{76ac5df Task{9c4a1a1 #9 type=standard A=10192:com.lensscan.app}}} m=OPEN f=NONE leash=Surface(name=Task=9)/@0x8f21e39 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{9be09c9 Task{9be19b9 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0xf692de sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-24 22:10:15.019   831   868 V WindowManagerShell: loadAnimation: anim=android.view.animation.AnimationSet@11b0a9 animAttr=0x12 type=OPEN isEntrance=true
+12-24 22:10:15.020   831   868 V WindowManagerShell:  animated by com.android.wm.shell.transition.DefaultTransitionHandler@ab1f588
+12-24 22:10:15.021   831   868 W Looper  : Slow dispatch took 30ms wmshell.main h=android.os.Handler c=com.android.wm.shell.transition.Transitions$TransitionPlayerImpl$$ExternalSyntheticLambda0@3c72b5c m=0
+12-24 22:10:15.021   831   883 W Looper  : Drained
+12-24 22:10:15.024   521   604 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10192; state: ENABLED
+12-24 22:10:15.028   831   868 V WindowManagerShell: Transition animation finished (aborted=false), notifying core (#9)android.os.BinderProxy@2f1e43d@0
+12-24 22:10:15.028   831   903 D StylusManager: Stylus InputDevice changed: 8 virtio_input_multi_touch_5
+12-24 22:10:15.029   831   903 D StylusManager: Stylus InputDevice changed: 7 virtio_input_multi_touch_4
+12-24 22:10:15.030   831   868 V WindowManagerShell: Track 0 became idle
+12-24 22:10:15.030   831   868 V WindowManagerShell: All active transition animations finished
+12-24 22:10:15.030   521   538 V WindowManager: Finish Transition #9: created at 12-24 22:10:14.764 collect-started=0.097ms request-sent=24.645ms started=41.685ms ready=219.128ms sent=220.333ms finished=264.808ms
+12-24 22:10:15.030   831   903 D StylusManager: Stylus InputDevice changed: 6 virtio_input_multi_touch_3
+12-24 22:10:15.030   831   903 D StylusManager: Stylus InputDevice changed: 14 virtio_input_multi_touch_11
+12-24 22:10:15.037   831   903 D StylusManager: Stylus InputDevice changed: 5 virtio_input_multi_touch_2
+12-24 22:10:15.037   831   903 D StylusManager: Stylus InputDevice changed: 12 virtio_input_multi_touch_9
+12-24 22:10:15.037   831   903 D StylusManager: Stylus InputDevice changed: 9 virtio_input_multi_touch_6
+12-24 22:10:15.059  5960  5960 I om.lensscan.app: Using CollectorTypeCC GC.
+12-24 22:10:15.070  5960  5960 W om.lensscan.app: Unexpected CPU variant for x86: x86_64.
+12-24 22:10:15.070  5960  5960 W om.lensscan.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 22:10:15.119  1087  1784 D EGL_emulation: app_time_stats: avg=757.96ms min=455.66ms max=1060.26ms count=2
+12-24 22:10:15.146  5960  5960 I ndk_translation: Initialized NDK translation (aarch64), version 0.2.3
+12-24 22:10:15.223  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REMOVED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:15.224  1633  1633 W MediaProvider: WorkProfileOwnerApps cache is empty
+12-24 22:10:15.226  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:15.228  1620  1620 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_REPLACED dat=package: flg=0x4000010 (has extras) }
+12-24 22:10:15.238   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:15.242   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:15.245   831   831 D ControlsListingControllerImpl: ServiceConfig reloaded, count: 0
+12-24 22:10:15.246  5960  5960 E om.lensscan.app: Not starting debugger since process cannot load the jdwp agent.
+12-24 22:10:15.249  5211  5929 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.lensscan.app
+12-24 22:10:15.255  5290  5904 I Auth    : [SupervisedAccountIntentOperation] onHandleIntent(): android.intent.action.PACKAGE_ADDED
+12-24 22:10:15.288  5290  5901 W SQLiteLog: (28) double-quoted string literal: "com.lensscan.app"
+12-24 22:10:15.293  5211  5929 I Fitness : FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_REMOVED [CONTEXT service_id=17 ]
+12-24 22:10:15.298  5211  5925 I FontLog : Package com.lensscan.app has no metadata [CONTEXT service_id=132 ]
+12-24 22:10:15.325  5960  5960 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10192; state: ENABLED
+12-24 22:10:15.325  5960  5960 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10192; state: ENABLED
+12-24 22:10:15.326   521  1687 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10192; state: ENABLED
+12-24 22:10:15.328   521  1713 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10192; state: DISABLED
+12-24 22:10:15.334  5960  5960 I om.lensscan.app: Failed to add image file: Failed to find OatDexFile for DexFile /data/app/~~WDr2hQawZAt_iYOldaK4qA==/com.lensscan.app-FGD7nHipIShM37I1ic1PLg==/base.apk (canonical path /data/app/~~WDr2hQawZAt_iYOldaK4qA==/com.lensscan.app-FGD7nHipIShM37I1ic1PLg==/base.apk) in OatFile /data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/oat/x86_64/base.odex
+12-24 22:10:15.334  5960  5960 D nativeloader: Configuring clns-6 for other apk /data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/lib/arm64:/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.apk!/lib/arm64-v8a, permitted_path=/data:/mnt/expand:/data/user/0/com.lensscan.app
+12-24 22:10:15.354  5960  5960 V GraphicsEnvironment: Currently set values for:
+12-24 22:10:15.354  5960  5960 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-24 22:10:15.354  5960  5960 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-24 22:10:15.354  5960  5960 V GraphicsEnvironment: ANGLE GameManagerService for com.lensscan.app: false
+12-24 22:10:15.354  5960  5960 V GraphicsEnvironment: com.lensscan.app is not listed in per-application setting
+12-24 22:10:15.354  5960  5960 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-24 22:10:15.380  5960  5984 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 22:10:15.382  5960  5984 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 22:10:15.383  5960  5984 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 22:10:15.394  5960  5960 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10192; state: DISABLED
+12-24 22:10:15.396  5960  5960 W OpenGLRenderer: Unknown dataspace 0
+12-24 22:10:15.431   521  2529 D CoreBackPreview: Window{f2167e8 u0 com.lensscan.app/com.lensscan.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ec1993d, mPriority=0, mIsAnimationCallback=false}
+12-24 22:10:15.764     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 22:10:15.517   136   136 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 22:10:15.518  5960  5979 I Gralloc4: mapper 4.x is not supported
+12-24 22:10:15.546  5960  5983 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 22:10:15.563  5960  5987 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-24 22:10:16.300  5960  5960 I Choreographer: Skipped 53 frames!  The application may be doing too much work on its main thread.
+12-24 22:10:16.304   521   538 W system_server: Failed to determine oat file name for dex location /data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.apk: Dalvik cache directory does not exist
+12-24 22:10:16.304   521   538 W ziparchive: Unable to open '/data/app/~~UJB02acy4yTvpncheSRsnw==/com.lensscan.app-dJ9Cg-vpnENVuEu-963L5w==/base.dm': No such file or directory
+12-24 22:10:16.305  5960  5974 I OpenGLRenderer: Davey! duration=933ms; Flags=1, FrameTimelineVsyncId=6877, IntendedVsync=154166486810, Vsync=154199820142, InputEventId=0, HandleInputStart=154205282258, AnimationStart=154205282745, PerformTraversalsStart=154205320889, DrawStart=154387822891, FrameDeadline=154183153476, FrameInterval=154205274427, FrameStartTime=16666666, SyncQueued=154396383931, SyncStart=154396523577, IssueDrawCommandsStart=154396734724, SwapBuffers=155036606689, FrameCompleted=155099958995, DequeueBufferDuration=3751, QueueBufferDuration=201289, GpuCompleted=155099958995, SwapBuffersCompleted=155092282662, DisplayPresentTime=0, CommandSubmissionCompleted=155036606689, 
+12-24 22:10:16.309   521   538 I ActivityTaskManager: Displayed com.lensscan.app/.MainActivity for user 0: +1s537ms
+12-24 22:10:16.311  5211  5375 I FontLog : Query [emojicompat-emoji-font] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 22:10:16.314  5211  5375 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 22:10:16.325   831   886 W WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=falsecallback=android.view.ViewRootImpl$$ExternalSyntheticLambda17@2dc217e
+12-24 22:10:16.325   521  2529 D CoreBackPreview: Window{73d0402 u0 Splash Screen com.lensscan.app EXITING}: Setting back callback null
+12-24 22:10:16.326   521  2529 W InputManager-JNI: Input channel object '73d0402 Splash Screen com.lensscan.app (client)' was disposed without first being removed with the input manager!
+12-24 22:10:16.350  5211  5354 I FontLog : Pulling font file for id = 4, cache size = 4 [CONTEXT service_id=132 ]
+12-24 22:10:16.352  5211  5354 I FontLog : Pulling font file for id = 4, cache size = 4 [CONTEXT service_id=132 ]
+12-24 22:10:16.457  1087  1124 I ImeTracker: com.google.android.apps.nexuslauncher:664077d9: onRequestHide at ORIGIN_CLIENT_HIDE_SOFT_INPUT reason HIDE_SOFT_INPUT
+12-24 22:10:16.458   521  2534 I ImeTracker: com.google.android.apps.nexuslauncher:664077d9: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-24 22:10:16.460  1087  2170 D OneSearchSuggestProvider: Shut down the binder channel
+12-24 22:10:16.480  1087  2561 I IPCThreadState: oneway function results for code 2 on binder at 0x7f02cd34c240 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-24 22:10:16.512  1789  3215 I PBSessionCacheImpl: Deleted sessionId[7869903358461358] from persistence.
+12-24 22:10:16.517  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:16.517  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:16.517  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:16.517  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:16.517  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:16.517  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:16.517  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:16.708   521  3326 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-24 22:10:17.211  5960  5979 I Tesseract(native): Initialized Tesseract API with language=ara+eng
+12-24 22:10:17.207  5960  5960 W DefaultDispatch: type=1400 audit(0.0:88): avc:  denied  { getattr } for  path="/dev/pmsg0" dev="tmpfs" ino=454 scontext=u:r:untrusted_app:s0:c192,c256,c512,c768 tcontext=u:object_r:pmsg_device:s0 tclass=chr_file permissive=0 app=com.lensscan.app
+12-24 22:10:17.494   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:18.880   831   831 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 22:10:19.028  1789  2365 W A       : Batch timed out; batchId=1 taskId=-1000006
+12-24 22:10:19.032   521   897 W JobScheduler: Job didn't exist in JobStore: 6941904 #u0a132/-1000006 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-24 22:10:19.049  1789  2709 D t       : Starting download: https://www.gstatic.com/assistant/appintegration/models/1/662c5aa4617258c027708e2bb9323ead.binarypb
+12-24 22:10:19.049  1789  2709 V t       : Is http uri, downloading (uri: https://www.gstatic.com/assistant/appintegration/models/1/662c5aa4617258c027708e2bb9323ead.binarypb)
+12-24 22:10:19.050  1789  2365 I A       : NGA Sync: MDD Task: MDD.CHARGING.PERIODIC.TASK done.
+12-24 22:10:19.051  1789  2365 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-24 22:10:19.051  1789  2314 I A       : Refresh account policy.
+12-24 22:10:19.052  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:19.052  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:19.055  1789  5813 D t       : Starting download: https://www.gstatic.com/assistant/appintegration/models/1/05a8f7c516a3ad6c26cc4161a3dd6ac6.binarypb
+12-24 22:10:19.055  1789  5813 V t       : Is http uri, downloading (uri: https://www.gstatic.com/assistant/appintegration/models/1/05a8f7c516a3ad6c26cc4161a3dd6ac6.binarypb)
+12-24 22:10:19.059  1789  2709 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134090
+12-24 22:10:19.061  1789  5811 D t       : Starting download: https://dl.google.com/assistant/nga/1/4bce3720332aff95260f75ee29bbe97bd379e868.mddz
+12-24 22:10:19.061  1789  5811 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/4bce3720332aff95260f75ee29bbe97bd379e868.mddz)
+12-24 22:10:19.066  1789  5813 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134091
+12-24 22:10:19.069  1789  2709 D t       : Starting download: https://dl.google.com/assistant/nga/1/17d453d07f334b7d810f8e6e05dbd6001dc45eea.mddz
+12-24 22:10:19.069  1789  2709 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/17d453d07f334b7d810f8e6e05dbd6001dc45eea.mddz)
+12-24 22:10:19.118  1789  2709 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134094_a64a3f98d26fa7e7180cd6d29bf44fced216fc32
+12-24 22:10:19.129  1789  5811 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134093_1d48ae4b292cd15bc945ae5ddedb9565d268f7e2
+12-24 22:10:19.131  1789  5813 D t       : Starting download: https://dl.google.com/assistant/nga/1/c11ffd9ddd4f0c6433a5cb07a437812b735fa547.mddz
+12-24 22:10:19.131  1789  5813 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/c11ffd9ddd4f0c6433a5cb07a437812b735fa547.mddz)
+12-24 22:10:19.206  1789  5813 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134095_5e9da2701f510020f2592c1e5b468922569445d7
+12-24 22:10:19.220  1789  2709 D t       : Starting download: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz
+12-24 22:10:19.220  1789  2709 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz)
+12-24 22:10:19.258  1789  2709 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134096_b56351a773b9354cf1ebcacf86f309b6489173ac
+12-24 22:10:19.286  1789  5813 D t       : Starting download: https://www.gstatic.com/federated_assistant/policy_config_federated_hotword-v610555528.binarypb
+12-24 22:10:19.287  1789  5813 V t       : Is http uri, downloading (uri: https://www.gstatic.com/federated_assistant/policy_config_federated_hotword-v610555528.binarypb)
+12-24 22:10:19.300  1789  5813 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134092
+12-24 22:10:19.349  1789  2169 E SingleDataFileGroupPop: Failed to add file group 
+12-24 22:10:19.349  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.349  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.349  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.349  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.349  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.349  1789  2169 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@c3a6be9} with executor MoreExecutors.directExecutor()
+12-24 22:10:19.349  1789  2169 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.android.libraries.mdi.download.gf.apply(Unknown Source:4)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.apps.tiktok.tracing.eo.apply(PG:2)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.common.util.concurrent.do.run(PG:4)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 22:10:19.349  1789  2169 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:19.349  1789  2169 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+12-24 22:10:19.349  1789  2169 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 22:10:19.349  1789  2169 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:19.349  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.349  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.349  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.350  1789  2169 I A       : Download file group for language pack: en-US
+12-24 22:10:19.350  1789  2169 W A       : Locale en-US is not compatible, please check manifest exists
+12-24 22:10:19.350  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.350  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.350  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.350  1789  2169 I A       : Merging legacy hotword config map with new proto.
+12-24 22:10:19.350  1789  2169 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.350  1789  2169 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-24 22:10:19.350  1789  2169 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-24 22:10:19.350  1789  2169 I A       : Skipping. Expected model: 2 Found: 1
+12-24 22:10:19.350  1789  2169 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.350  1789  2169 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-24 22:10:19.350  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.351  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.351  1789  2169 I A       : Merging legacy hotword config map with new proto.
+12-24 22:10:19.351  1789  2169 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.351  1789  2169 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-24 22:10:19.351  1789  2169 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-24 22:10:19.351  1789  2169 I A       : Skipping. Expected model: 2 Found: 1
+12-24 22:10:19.351  1789  2169 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.351  1789  2169 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-24 22:10:19.351  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.351  1789  2169 I A       : Merging legacy hotword config map with new proto.
+12-24 22:10:19.351  1789  2169 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.351  1789  2169 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-24 22:10:19.351  1789  2169 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-24 22:10:19.351  1789  2169 I A       : Skipping. Expected model: 2 Found: 1
+12-24 22:10:19.351  1789  2169 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.351  1789  2169 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-24 22:10:19.352  1789  2709 I A       : Starting new batch; batchId=2 corpus=1004
+12-24 22:10:19.352  1789  5813 I A       : Joining existing batch; batchId=2 corpus=1008
+12-24 22:10:19.352  1789  5811 I A       : Joining existing batch; batchId=2 corpus=1014
+12-24 22:10:19.352  1789  5815 I A       : Joining existing batch; batchId=2 corpus=1015
+12-24 22:10:19.352  1789  2169 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-24 22:10:19.352  1789  2169 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-24 22:10:19.356  1789  2169 D PhFileGroupPop: Added file groups tapas_cortex
+12-24 22:10:19.357  1789  2169 E SingleDataFileGroupPop: Failed to add file group 
+12-24 22:10:19.357  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.357  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.357  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.357  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.357  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.357  1789  2169 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@744dda5} with executor MoreExecutors.directExecutor()
+12-24 22:10:19.357  1789  2169 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.android.libraries.mdi.download.gf.apply(Unknown Source:4)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.apps.tiktok.tracing.eo.apply(PG:2)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.common.util.concurrent.do.run(PG:4)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 22:10:19.357  1789  2169 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:19.357  1789  2169 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+12-24 22:10:19.357  1789  2169 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 22:10:19.357  1789  2169 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:19.357  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.357  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.357  1789  2169 E PhFileGroupPop: Failed to add file group 
+12-24 22:10:19.358  1789  2169 I A       : Download file group for language pack: en-US
+12-24 22:10:19.358  1789  2169 W A       : Locale en-US is not compatible, please check manifest exists
+12-24 22:10:19.358  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.358  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.358  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.358  1789  2169 I A       : Merging legacy hotword config map with new proto.
+12-24 22:10:19.358  1789  2169 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.358  1789  2169 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-24 22:10:19.358  1789  2169 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-24 22:10:19.358  1789  2169 I A       : Skipping. Expected model: 2 Found: 1
+12-24 22:10:19.358  1789  2169 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.358  1789  2169 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-24 22:10:19.358  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.358  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.358  1789  2169 I A       : Merging legacy hotword config map with new proto.
+12-24 22:10:19.358  1789  2169 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.358  1789  2169 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-24 22:10:19.358  1789  2169 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-24 22:10:19.358  1789  2169 I A       : Skipping. Expected model: 2 Found: 1
+12-24 22:10:19.358  1789  2169 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.358  1789  2169 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-24 22:10:19.359  1789  2169 I A       : Using proto config with mendel
+12-24 22:10:19.359  1789  2169 I A       : Merging legacy hotword config map with new proto.
+12-24 22:10:19.359  1789  2169 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.359  1789  2169 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-24 22:10:19.359  1789  2169 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-24 22:10:19.359  1789  2169 I A       : Skipping. Expected model: 2 Found: 1
+12-24 22:10:19.359  1789  2169 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-24 22:10:19.359  1789  2169 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-24 22:10:19.359  1789  5815 I A       : Joining existing batch; batchId=2 corpus=1004
+12-24 22:10:19.359  1789  5811 I A       : Joining existing batch; batchId=2 corpus=1008
+12-24 22:10:19.359  1789  5813 I A       : Joining existing batch; batchId=2 corpus=1014
+12-24 22:10:19.359  1789  2709 I A       : Joining existing batch; batchId=2 corpus=1015
+12-24 22:10:19.360  1789  2169 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-24 22:10:19.360  1789  2169 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-24 22:10:19.360  1789  2169 D PhFileGroupPop: Added file groups tapas_cortex
+12-24 22:10:19.368  1789  2314 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134089]
+12-24 22:10:19.368  1789  2328 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134089]
+12-24 22:10:19.368  1789  2324 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134089]
+12-24 22:10:19.368  1789  2327 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134089]
+12-24 22:10:19.369  1789  2327 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-24 22:10:19.369  1789  2327 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134089]
+12-24 22:10:19.369  1789  2327 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-24 22:10:19.369  1789  2327 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134089]
+12-24 22:10:19.372  1789  2324 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-24 22:10:19.372  1789  2328 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-24 22:10:19.373  1789  2314 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-24 22:10:19.376  1789  2327 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-24 22:10:20.355   521  1687 D OomAdjuster: Not killing cached processes
+12-24 22:10:20.356  1789  2169 I A       : Scheduled one-off task for batch; batchId=2 taskId=-1000008 corpora=[1004,1008,1014,1015]
+12-24 22:10:20.356  1789  2169 I A       : Pending callbacks: 1
+12-24 22:10:20.433  5960  5997 D ProfileInstaller: Installing profile for com.lensscan.app
+12-24 22:10:20.496   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:20.822  5960  5979 D CompatibilityChangeReporter: Compat change id reported: 247079863; UID 10192; state: ENABLED
+12-24 22:10:20.978  5960  5979 I Tesseract(native): Initialized Tesseract API with language=eng
+12-24 22:10:22.361  1017  1323 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-24 22:10:22.361  1017  1323 D BtGatt.ScanManager: uid 10131 isForeground true scanMode -1
+12-24 22:10:22.971  5960  5979 I Tesseract(native): Initialized Tesseract API with language=ara
+12-24 22:10:23.500   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:24.257   335   335 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.12ms>
+12-24 22:10:24.258   335   335 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-24 22:10:24.258   335   335 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.04ms>
+12-24 22:10:24.258   335   335 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-24 22:10:26.504   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:28.108   521  1687 D OomAdjuster: Not killing cached processes
+12-24 22:10:28.870   831   831 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 22:10:29.508   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:32.511   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:37.719   521   615 D OomAdjuster: Not killing cached processes
+12-24 22:10:37.723  1789  1789 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+12-24 22:10:37.727  1789  2709 I NetworkRecognitionRnr: Using pair HTTP connection
+12-24 22:10:37.727  1789  2527 W LocationOracle: getBestLocation(): no location is available
+12-24 22:10:37.728  1789  3191 I A       : [Upload] Connected
+12-24 22:10:37.731  1789  2324 W CronetNetworkRqstWrppr: Upload request without a content type.
+12-24 22:10:37.734  1789  2327 W LocationOracle: No location returned by GMS core getLastLocation()
+12-24 22:10:37.735  1789  1789 E A       : onError
+12-24 22:10:37.735  1789  1789 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-24 22:10:37.735  1789  1789 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-24 22:10:37.735  1789  1789 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-24 22:10:37.735  1789  1789 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:37.735  1789  1789 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:37.735  1789  1789 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-24 22:10:37.735  1789  1789 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-24 22:10:37.735  1789  1789 E A       : 	... 15 more
+12-24 22:10:37.735  1789  1789 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-24 22:10:37.735  1789  1789 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-24 22:10:37.735  1789  1789 E A       : 	... 12 more
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: Exception in upload method
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: com.google.android.apps.gsa.shared.r.d: Error code: 262182
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.ar.b(PG:1)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.o.read(PG:2)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at org.chromium.net.impl.r.run(PG:5)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.c.a.al.run(Unknown Source:2)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.gsa.k.a.h.run(PG:2)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.i.k.run(PG:2)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 22:10:37.736  1789  2356 E cr_CronetUrlRequestContext: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:37.736  1789  3191 I NetworkRecognitionRnr: Using pair HTTP connection
+12-24 22:10:37.738  1789  2527 I A       : [Upload] Connected
+12-24 22:10:37.739  1789  1789 W A       : Failed to sync device settings.
+12-24 22:10:37.739  1789  1789 I A       : Retrying to sync device settings.
+12-24 22:10:37.744   521  1687 W JobScheduler: Job didn't exist in JobStore: b781189 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-24 22:10:37.744  5290  6000 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-24 22:10:37.744  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:37.744  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:37.757  5290  6000 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-24 22:10:37.765  5290  6000 I GmsDebugLogger: [73] 1801
+12-24 22:10:37.768  5290  6000 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-24 22:10:37.768  5290  6000 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-24 22:10:37.770  5290  6000 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-24 22:10:37.770  5290  6000 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-24 22:10:37.771  5290  5999 W Vision  : Request for optional module download of ocr failed. Request again.
+12-24 22:10:37.771  5290  5999 W Vision  : Would have logged:
+12-24 22:10:37.771  5290  5999 W Vision  : # dsae@37884fe7
+12-24 22:10:37.771  5290  5999 I Vision  : Schedule retrying download ocr at 176576 with backoff 80 seconds
+12-24 22:10:37.947  1789  2356 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-24 22:10:37.947  1789  2169 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-24 22:10:37.948  1789  1789 E A       : Task 255 failed or timed out. Client 7869903358461395 disconnecting from SearchService!
+12-24 22:10:37.948  1789  1789 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-24 22:10:37.948  1789  1789 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-24 22:10:37.948  1789  1789 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-24 22:10:37.948  1789  1789 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-24 22:10:37.948  1789  1789 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-24 22:10:37.948  1789  1789 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-24 22:10:37.948  1789  1789 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-24 22:10:37.948  1789  1789 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 22:10:37.948  1789  1789 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 22:10:37.948  1789  1789 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 22:10:37.948  1789  1789 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-24 22:10:37.948  1789  1789 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 22:10:37.948  1789  1789 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 22:10:37.948  1789  1789 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 22:10:37.948  1789  1789 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 22:10:37.948  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: PERIODIC background task MDD_CELLULAR_CHARGING_TASK was cancelled.
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 22:10:37.952  1789  2709 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:37.953  1789  2327 I A       : Starting batch sync for corpora: [1015]
+12-24 22:10:37.955  1789  2327 I A       : Starting batch sync for corpora: [1004]
+12-24 22:10:37.957  1789  2327 I A       : Starting batch sync for corpora: [1014]
+12-24 22:10:37.963  1789  2365 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-24 22:10:37.964  1789  1789 E A       : Task 255 failed or timed out. Client 7869903358461401 disconnecting from SearchService!
+12-24 22:10:37.964  1789  1789 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-24 22:10:37.964  1789  1789 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-24 22:10:37.964  1789  1789 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-24 22:10:37.964  1789  1789 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-24 22:10:37.964  1789  1789 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-24 22:10:37.964  1789  1789 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-24 22:10:37.964  1789  1789 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-24 22:10:37.964  1789  1789 E A       : 	at android.os.Handler.handleCallback(Handler.java:958)
+12-24 22:10:37.964  1789  1789 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 22:10:37.964  1789  1789 E A       : 	at android.os.Looper.loopOnce(Looper.java:205)
+12-24 22:10:37.964  1789  1789 E A       : 	at android.os.Looper.loop(Looper.java:294)
+12-24 22:10:37.964  1789  1789 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-24 22:10:37.964  1789  1789 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 22:10:37.964  1789  1789 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-24 22:10:37.964  1789  1789 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-24 22:10:37.964  1789  2842 W SearchServiceCore: Abort, client detached.
+12-24 22:10:37.968  1789  2324 I A       : Setting isLegacySQLite mode to false.
+12-24 22:10:37.972  1789  2327 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: PERIODIC background task MDD_WIFI_CHARGING_TASK was cancelled.
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-24 22:10:37.976  1789  2709 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-24 22:10:37.998  1789  5813 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 22:10:38.003  1789  2709 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 22:10:38.004  1789  5813 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-24 22:10:38.004  1789  2365 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-24 22:10:38.004  1789  2365 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-24 22:10:38.005  1789  5811 I A       : No previous syncToken for corpus GDD_APA_BISTO found.
+12-24 22:10:38.006   335  6006 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10132 0}
+12-24 22:10:38.007   335  6007 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 22:10:38.008  1789  2709 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-24 22:10:38.008  1789  2365 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-24 22:10:38.008  1789  2365 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-24 22:10:38.008  1789  5811 I A       : No previous syncToken for corpus GDD_APA_SMART_ACTION_MODELS found.
+12-24 22:10:38.009   335  6010 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10132 0}
+12-24 22:10:38.009   335  6008 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 22:10:38.009   335  6011 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 22:10:38.009   335  6012 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 22:10:38.010   335  6007 I resolv  : res_nsend: used send_dg 266 terrno: 0
+12-24 22:10:38.010   335  6012 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-24 22:10:38.010   335  6007 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-24 22:10:38.010   335  6011 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75c9bbea47d0
+12-24 22:10:38.010   335  6011 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-24 22:10:38.012   335  6008 I resolv  : res_nsend: used send_dg 170 terrno: 0
+12-24 22:10:38.013   335  6008 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-24 22:10:38.013   335  6012 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75ca4bea77f0
+12-24 22:10:38.014   335  6012 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-24 22:10:38.015  1789  2709 D TrafficStats: tagSocket(194) with statsTag=0x0, statsUid=-1
+12-24 22:10:38.016  1789  5811 D TrafficStats: tagSocket(195) with statsTag=0x0, statsUid=-1
+12-24 22:10:38.017  1789  2169 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 22:10:38.019  1789  2169 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-24 22:10:38.019  1789  2365 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-24 22:10:38.019  1789  2365 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-24 22:10:38.019  1789  5813 I A       : No previous syncToken for corpus GDD_APA_HEAD_SUGGEST found.
+12-24 22:10:38.020  1789  5813 D TrafficStats: tagSocket(196) with statsTag=0x0, statsUid=-1
+12-24 22:10:38.082  1789  2709 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-24 22:10:38.083  1789  2709 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-24 22:10:38.093  1789  5813 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-24 22:10:38.093  1789  5813 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-24 22:10:38.097  1789  2709 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-24 22:10:38.097  1789  2709 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-24 22:10:38.098  1789  2356 W A       : onTaskDone() callback not found; batchId=1
+12-24 22:10:38.098  1789  2169 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-24 22:10:38.099  1789  2328 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-24 22:10:38.099  1789  2314 I A       : Scheduling a pending sync for corpus: GDD_APA_BISTO
+12-24 22:10:38.100  1789  2356 I A       : Starting batch sync for corpora: [1004]
+12-24 22:10:38.101  1789  2324 I A       : Scheduling a pending sync for corpus: GDD_APA_SMART_ACTION_MODELS
+12-24 22:10:38.102  1789  2324 I A       : Scheduling a pending sync for corpus: GDD_APA_HEAD_SUGGEST
+12-24 22:10:38.102  1789  2365 I A       : Starting batch sync for corpora: [1015]
+12-24 22:10:38.102  1789  2365 I A       : Starting batch sync for corpora: [1014]
+12-24 22:10:38.116  1789  5813 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 22:10:38.118  1789  5813 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-24 22:10:38.118  1789  2365 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-24 22:10:38.118  1789  2365 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-24 22:10:38.119  1789  6018 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 22:10:38.120  1789  5813 I A       : The syncToken for corpus GDD_APA_SMART_ACTION_MODELS is EgkIp8XV0YftmAM=.
+12-24 22:10:38.120  1789  5813 D TrafficStats: tagSocket(194) with statsTag=0x0, statsUid=-1
+12-24 22:10:38.121  1789  2169 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-24 22:10:38.122  1789  6018 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-24 22:10:38.123  1789  2356 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-24 22:10:38.123  1789  2356 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-24 22:10:38.123  1789  2709 I A       : The syncToken for corpus GDD_APA_BISTO is Ei4I/qvV0YftmAPiPiIKIDZjNWQ2YjJjODVjZWJmOTFiZGRjMTViN2MzYTY1Njc5.
+12-24 22:10:38.124  1789  6018 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-24 22:10:38.124  1789  2356 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-24 22:10:38.124  1789  2356 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-24 22:10:38.124  1789  2709 D TrafficStats: tagSocket(195) with statsTag=0x0, statsUid=-1
+12-24 22:10:38.124  1789  2169 I A       : The syncToken for corpus GDD_APA_HEAD_SUGGEST is EgkIgLzV0YftmAM=.
+12-24 22:10:38.125  1789  2169 D TrafficStats: tagSocket(196) with statsTag=0x0, statsUid=-1
+12-24 22:10:38.175  1789  5811 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-24 22:10:38.175  1789  5811 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-24 22:10:38.181  1789  6018 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-24 22:10:38.181  1789  6018 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-24 22:10:38.183  1789  5811 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-24 22:10:38.183  1789  5811 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-24 22:10:38.184  1789  2365 I A       : Batch succeeded; batchId=2 taskId=-1000008
+12-24 22:10:38.192   521   812 W JobScheduler: Job didn't exist in JobStore: 2fd72f4 #u0a132/-1000008 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-24 22:10:38.202  1789  6017 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/ed0f96777a389bea5994e7465ec7caca366d904a
+12-24 22:10:38.202  1789  6017 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/ed0f96777a389bea5994e7465ec7caca366d904a)
+12-24 22:10:38.203  1789  2169 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/0fad69316d6cfdbe6a541a278d2f18c3560eb959
+12-24 22:10:38.203  1789  2169 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/24595/0fad69316d6cfdbe6a541a278d2f18c3560eb959)
+12-24 22:10:38.220  1789  2169 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134098
+12-24 22:10:38.220  1789  6017 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134097
+12-24 22:10:38.222  1789  5811 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/4a4841d2932d2e54913c9bdb2c19268dda35e6ed
+12-24 22:10:38.222  1789  5811 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/4a4841d2932d2e54913c9bdb2c19268dda35e6ed)
+12-24 22:10:38.223  1789  2169 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/093578cccafa7554c592b1756ecd6d0176942a9f
+12-24 22:10:38.223  1789  2169 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/093578cccafa7554c592b1756ecd6d0176942a9f)
+12-24 22:10:38.239  1789  5811 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134103
+12-24 22:10:38.244  1789  2169 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134099
+12-24 22:10:38.392  1789  6017 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/7c880c786013ae8631e40f5d800ff15a868d2929
+12-24 22:10:38.392  1789  6017 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/7c880c786013ae8631e40f5d800ff15a868d2929)
+12-24 22:10:38.423  1789  6017 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134100
+12-24 22:10:38.455  1789  2356 I A       : NGA Sync: MDD Task: MDD.CELLULAR.CHARGING.PERIODIC.TASK done.
+12-24 22:10:38.456  1789  2356 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-24 22:10:38.456  1789  2328 I A       : Refresh account policy.
+12-24 22:10:38.517   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:38.695  1789  5811 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/265b5ad4cc2df325212297efbc5c8dd52681b24a
+12-24 22:10:38.695  1789  5811 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/265b5ad4cc2df325212297efbc5c8dd52681b24a)
+12-24 22:10:38.729  1789  5811 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134101
+12-24 22:10:38.787  1789  2169 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/262d6f61914ff6e28557d9adfcb3632975ddf9d2
+12-24 22:10:38.787  1789  2169 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-smart-action-models/1129/262d6f61914ff6e28557d9adfcb3632975ddf9d2)
+12-24 22:10:38.813  1789  2169 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1798150134102
+12-24 22:10:38.870   831   831 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 22:10:39.147  1789  2356 I A       : NGA Sync: MDD Task: MDD.WIFI.CHARGING.PERIODIC.TASK done.
+12-24 22:10:39.147  1789  2356 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-24 22:10:39.147  1789  2324 I A       : Refresh account policy.
+12-24 22:10:39.281   335   335 I netd    : tetherGetStats() -> {[]} <0.62ms>
+12-24 22:10:39.284   335   335 I netd    : bandwidthSetGlobalAlert(2097152) <0.13ms>
+12-24 22:10:39.285   335   335 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.45ms>
+12-24 22:10:39.286   335   335 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.45ms>
+12-24 22:10:39.289   335   335 I netd    : bandwidthRemoveInterfaceQuota(eth0) <0.31ms>
+12-24 22:10:39.290   335   335 I netd    : bandwidthSetInterfaceQuota(eth0, 9223372036854775807) <0.25ms>
+12-24 22:10:39.291   521   830 D NetworkStatsObservers: Unregistering RequestInfo from pid/uid:521/1000(android) for DataUsageRequest [ requestId=12, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3427465 ] accessLevel:3
+12-24 22:10:39.291   521   752 D NetworkStatsObservers: Registering observer for RequestInfo from pid/uid:521/1000(android) for DataUsageRequest [ requestId=13, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[310260...], matchWifiNetworkKeys=[], metered=YES, defaultNetwork=NO, thresholdInBytes=3424232 ] accessLevel:3
+12-24 22:10:39.312   335   335 I netd    : tetherGetStats() -> {[]} <0.24ms>
+12-24 22:10:39.750   521  1687 D ConnectivityService: requestNetwork for uid/pid:10132/1789 activeRequest: null callbackRequest: 145 [NetworkRequest [ REQUEST id=145, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-24 22:10:39.752   335   335 I netd    : networkSetPermissionForNetwork(101, 0) <0.98ms>
+12-24 22:10:39.754   521   761 D ConnectivityService: NetReassign [145 : null → 101] [c 0] [a 3] [i 1]
+12-24 22:10:39.754   521   761 D ConnectivityService: reportNetworkConnectivity(100, false) by 10132
+12-24 22:10:39.755   977  2079 D NetworkMonitor/100: Forcing reevaluation for UID 10132. Dns signal count: 0
+12-24 22:10:39.756   977  6022 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-24 22:10:39.756   977  6021 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+12-24 22:10:39.757   977  6022 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-24 22:10:39.757   977  6021 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+12-24 22:10:39.758   335  6023 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-24 22:10:39.758   335  6023 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75cb8bea0630
+12-24 22:10:39.758   335  6024 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-24 22:10:39.760   335  6025 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-24 22:10:39.760   335  6025 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75cb8bea0010
+12-24 22:10:39.760   335  6024 I resolv  : res_nsend: used send_dg 256 terrno: 0
+12-24 22:10:39.763   335  6026 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-24 22:10:39.763   335  6026 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75cacbe9e0f0
+12-24 22:10:39.765   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.765   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.765   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.765   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.766   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.766   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.766   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.766   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.767   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.767   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.767   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.768   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.768   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.768   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.769   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.769   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.770   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.770   977  6021 D NetworkMonitor/100: PROBE_DNS www.google.com 13ms OK 142.251.153.119,142.251.154.119,142.251.150.119,142.251.152.119,142.251.151.119,142.251.155.119,142.251.157.119,142.251.156.119,2001:4860:4829:7700::,2001:4860:4827:7700::,2001:4860:482a:7700::,2001:4860:4828:7700::,2001:4860:482b:7700::,2001:4860:482c:7700::,2001:4860:482d:7700::,2001:4860:4826:7700::
+12-24 22:10:39.771   335  6027 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-24 22:10:39.771   977   977 D TrafficStats: tagSocket(6) with statsTag=0xffffffff, statsUid=-1
+12-24 22:10:39.771   335  6028 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 22:10:39.771   977  6022 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 14ms OK 142.251.150.120,2001:4860:4826:7800::
+12-24 22:10:39.771   335  6028 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75c9bbea32d0
+12-24 22:10:39.771   335  6028 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+12-24 22:10:39.772   335  6029 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 22:10:39.772   335  6030 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-24 22:10:39.772   335  6029 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75cacbe9e0f0
+12-24 22:10:39.772   335  6029 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+12-24 22:10:39.772   335  6032 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-24 22:10:39.772   335  6032 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75cb8bea0010
+12-24 22:10:39.772   335  6032 I resolv  : doQuery: rcode=0, ancount=1, return value=63
+12-24 22:10:39.773   335  6031 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-24 22:10:39.773   335  6031 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x75cb8bea0630
+12-24 22:10:39.773   335  6031 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+12-24 22:10:39.773   977  6022 D TrafficStats: tagSocket(6) with statsTag=0xffffff81, statsUid=-1
+12-24 22:10:39.773   977  6021 D TrafficStats: tagSocket(108) with statsTag=0xffffff81, statsUid=-1
+12-24 22:10:39.886   977  6022 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=114ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 24 Dec 2026 22:10:40 GMT], X-Android-Received-Millis=[1798150239885], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798150239781]}
+12-24 22:10:39.895   977  6021 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 time=124ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Thu, 24 Dec 2026 22:10:40 GMT], X-Android-Received-Millis=[1798150239894], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1798150239886]}
+12-24 22:10:39.895   977  6020 D NetworkMonitor/100: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=140ms
+12-24 22:10:39.897   521   761 D ConnectivityService: [100 WIFI] validation passed
+12-24 22:10:40.283  2891  4204 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.284  2891  2891 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.285  2891  2891 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.285  2891  2891 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-24 22:10:40.286  2891  2891 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.286  2891  2891 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.286  2891  2891 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.286  2891  2891 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #2 for com.android.voicemail.impl.ActivationTask@8815e38 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.288  2891  2891 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@8815e38 added [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.288  2891  2891 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4999 [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:40.288  2891  2891 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4999 millis [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:41.352  1789  3215 W A       : [Download] response code: 400
+12-24 22:10:44.524   831   831 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 22:10:44.736   521   604 D OomAdjuster: Not killing cached processes
+12-24 22:10:45.293  2891  4204 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@8815e38 [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:45.294  2891  2891 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-24 22:10:45.294  2891  4204 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:45.298  2891  4204 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-24 22:10:45.298  2891  4204 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-24 22:10:45.298  2891  4204 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-24 22:10:45.302  2891  6033 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-24 22:10:45.302  2891  6033 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-24 22:10:45.308  2891  6033 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-24 22:10:45.309  2891  6033 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-24 22:10:45.309  2891  4204 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:45.309  2891  4204 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:45.311  2891  4204 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:45.312  2891  4204 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-24 22:10:45.312  2891  4204 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-24 22:10:45.319  2891  6033 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-24 22:10:45.320  2891  6033 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-24 22:10:45.322  2891  4204 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:45.324  1030  1396 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-24 22:10:45.324  1030  1396 D SmsNumberUtils: destAddr is not formatted.
+12-24 22:10:45.324  1030  1396 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-24 22:10:45.327  2891  4204 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-24 22:10:45.828  2891  2891 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-24 22:10:48.871   831   831 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 22:10:51.388   521  2534 D WifiNl80211Manager: Scan result ready event
+12-24 22:10:51.388   521  2534 D WifiNative: Scan result ready event
+12-24 22:10:51.728     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-24 22:10:52.749   521  2534 D OomAdjuster: Not killing cached processes
+12-24 22:10:56.378  6036  6036 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 22:10:56.378  6036  6036 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 22:10:56.650     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 22:10:56.396   136   136 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 22:10:56.396  6036  6037 I Gralloc4: mapper 4.x is not supported
+12-24 22:10:56.843     0     0 I logd    : logdr: UID=2000 GID=2000 PID=6040 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

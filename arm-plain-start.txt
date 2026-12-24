@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.lensscan.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.lensscan.app/.MainActivity
+TotalTime: 1537
+WaitTime: 1539
+Complete
