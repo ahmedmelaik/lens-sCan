@@ -55,6 +55,15 @@ jobs:
         with:
           name: tour
           path: tour
+      # The same pictures on a branch of their own, replaced each time: some networks cannot download artifacts.
+      - name: Keep the pictures on the tour branch
+        if: always()
+        run: |
+          cd tour
+          git init -q -b tour
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Pictures from ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tour
 
   publish:
     needs: [ build, tour ]

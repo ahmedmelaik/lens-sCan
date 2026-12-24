@@ -59,7 +59,11 @@ class TourTest {
     @Test
     fun tour() {
         app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        assertNotNull(phone.wait(Until.findObject(By.text("تصوير مستند")), 20_000))
+        // The first start on a cold emulator is slow.
+        val up = phone.wait(Until.findObject(By.text("تصوير مستند")), 90_000)
+        shot("00-start")
+        phone.dumpWindowHierarchy(File(shots, "00-start.xml"))
+        assertNotNull("the home screen did not come up", up)
         shot("01-empty")
 
         fill("إيصال المشتريات", listOf("receipt.jpg"))
