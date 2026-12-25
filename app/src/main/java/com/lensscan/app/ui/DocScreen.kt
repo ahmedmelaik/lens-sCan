@@ -159,7 +159,7 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
             RoundButton(Icons.Rounded.AddAPhoto, s.t("إضافة بالكاميرا", "Add with the camera"), size = 48.dp) { nav.open("camera:$id:${if (doc.card) "card" else "doc"}") }
             RoundButton(Icons.Rounded.PhotoLibrary, s.t("إضافة من الصور", "Add from photos"), size = 48.dp, onClick = pick)
             RoundButton(Icons.Rounded.UploadFile, s.t("إضافة ملف PDF", "Add a PDF file"), size = 48.dp, onClick = pickPdf)
-            PillButton(s.t("مشاركة PDF", "Share PDF"), null, Modifier.weight(1f)) { if (doc.pages.isNotEmpty()) export = true }
+            PillButton(s.t("مشاركة وحفظ", "Share and save"), null, Modifier.weight(1f)) { if (doc.pages.isNotEmpty()) export = true }
         }
     }
     if (naming) NameDialog(doc.name, { naming = false }) { n -> Store.change(id) { it.copy(name = n) } }

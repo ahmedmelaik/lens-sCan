@@ -95,7 +95,7 @@ fun SettingsScreen(nav: Nav, notes: Notes) {
                 s.t("تبقى مستنداتك على هذا الهاتف، ولا يرسلها التطبيق إلى أي مكان. إن حذفت التطبيق حُذفت معه، فاحتفظ بنسخة احتياطية.", "Your documents stay on this phone and the app sends them nowhere. Removing the app removes them too, so keep a backup."),
                 color = Bam.Muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 16.dp),
             )
-            Text("MKT Paper Scan " + remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }, color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 24.dp))
+            Text("Naskh " + remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName }, color = Bam.Muted, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(bottom = 24.dp))
         }
     }
 }
@@ -124,7 +124,7 @@ private fun BackupPart(notes: Notes) {
     Label(s.t("النسخ الاحتياطي", "Backup"))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PillButton(s.t("حفظ نسخة", "Save a backup"), Icons.Rounded.SaveAlt, Modifier.weight(1f), busy = Backup.busy) {
-            val go = { save.launch("MKT Paper Scan ${java.time.LocalDate.now()}.zip") }
+            val go = { save.launch("Naskh ${java.time.LocalDate.now()}.zip") }
             // The file would hold a locked folder's papers in the open.
             if (Store.docs.isEmpty()) notes.say(s.t("لا مستندات لحفظها بعد", "No documents to save yet")) else if (Folders.all.any { it.locked }) gate(go) else go()
         }

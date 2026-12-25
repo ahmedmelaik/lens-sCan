@@ -100,7 +100,7 @@ object Pdf {
         put("<</Type/Pages/Count ${kids.size}/Kids[${kids.joinToString(" ") { "$it 0 R" }}]>>\nendobj\n")
         start(3)
         fun string(b: ByteArray) = "<${Lock.hex(lock?.close(b) ?: b)}>"
-        put("<</Title${string(byteArrayOf(-2, -1) + title.toByteArray(Charsets.UTF_16BE))}/Producer${string("MKT Paper Scan".toByteArray())}>>\nendobj\n")
+        put("<</Title${string(byteArrayOf(-2, -1) + title.toByteArray(Charsets.UTF_16BE))}/Producer${string("Naskh".toByteArray())}>>\nendobj\n")
 
         // A font with no shapes at all, in which every letter is half as wide as it is tall (from Tesseract, Apache 2.0).
         val plain = "/CIDSystemInfo<</Registry${string("Adobe".toByteArray())}/Ordering${string("Identity".toByteArray())}/Supplement 0>>"

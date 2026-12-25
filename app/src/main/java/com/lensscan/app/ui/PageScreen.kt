@@ -69,7 +69,6 @@ import coil.compose.AsyncImage
 import com.lensscan.app.core.Look
 import com.lensscan.app.core.Looks
 import com.lensscan.app.core.Warp
-import com.lensscan.app.data.Export
 import com.lensscan.app.data.Page
 import com.lensscan.app.data.Photos
 import com.lensscan.app.data.Store
@@ -99,11 +98,11 @@ fun lookName(l: Look, s: Strings) = when (l) {
 @Composable
 fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
     val s = LocalStrings.current
-    val context = LocalContext.current
     val doc = Store.doc(docId)
     if (doc == null || doc.pages.isEmpty()) { LaunchedEffect(Unit) { nav.leave("page:$docId") }; return }
     val pager = rememberPagerState(doc.pages.indexOfFirst { it.id == first }.coerceAtLeast(0)) { Store.doc(docId)?.pages?.size ?: 0 }
     val page = doc.pages[pager.currentPage.coerceIn(doc.pages.indices)]
+    var export by remember { mutableStateOf(false) }
     var tune by remember { mutableStateOf(false) }
     // Slider places while a finger is on them; the page itself is made again when it lifts.
     var light by remember(page.id, page.light) { mutableFloatStateOf(page.light.toFloat()) }
@@ -112,11 +111,10 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
     val once = rememberOnce()
     LaunchedEffect(pager.currentPage) { zoomed = false }
 
+    if (export) ExportSheet(doc, notes, page.id) { export = false }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
         TopRow(s.t("صفحة ${pager.currentPage + 1} من ${doc.pages.size}", "Page ${pager.currentPage + 1} of ${doc.pages.size}"), doc.name, { nav.back() }) {
-            RoundButton(Icons.Rounded.Share, s.t("مشاركة الصفحة كصورة", "Share this page as a picture"), enabled = page.ready && !once.busy) {
-                once { Export.share(context, Export.pictures(context, listOf(page), "${doc.name} ${pager.currentPage + 1}"), "image/jpeg", doc.name) }
-            }
+            RoundButton(Icons.Rounded.Share, s.t("مشاركة وحفظ", "Share and save")) { export = true }
         }
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { doc.pages.getOrNull(it)?.id ?: it }, userScrollEnabled = !zoomed) { i ->
             val p = doc.pages.getOrNull(i) ?: return@HorizontalPager

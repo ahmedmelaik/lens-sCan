@@ -162,9 +162,10 @@ class TourTest {
         tap("تم")
         shot("09-after-crop")
         phone.pressBack()
-        tap("مشاركة PDF")
+        tap("مشاركة وحفظ")
         shot("10-export")
         phone.pressBack()
+        shares(id)
 
         // The file itself, opened by Android's own reader.
         for (q in Quality.entries) for (card in listOf(false, true)) {
@@ -221,6 +222,41 @@ class TourTest {
         val again = main { Store.docs.first { it.name == "خطاب" }.pages[0].id }
         assertTrue(Store.words(again).delete())
         assertTrue("not on the screen: $missing", missing.isEmpty())
+    }
+
+    /** Some pages or all, as pictures of their own or in one, into the gallery. */
+    private fun shares(id: String) {
+        fun saved() = app.contentResolver.query(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, null, "${android.provider.MediaStore.MediaColumns.RELATIVE_PATH} LIKE ?", arrayOf("%Naskh%"), null)!!.use { it.count }
+        val before = saved()
+        tap("مشاركة وحفظ")
+        tap("صور")
+        tap("اختيار صفحات")
+        tap("صفحة 1")
+        tap("صفحة 3")
+        shot("10-some")
+        tap("كلها في صورة واحدة")
+        shot("10-joined")
+        tap("حفظ في المعرض")
+        until("one picture in the gallery", 40) { saved() == before + 1 }
+        shot("10-saved")
+        tap("مشاركة وحفظ")
+        tap("صور")
+        tap("حفظ في المعرض")
+        until("each page in the gallery", 40) { saved() == before + 4 }
+        tap("1")
+        tap("مشاركة وحفظ")
+        shot("10-one-page")
+        tap("حفظ في المعرض")
+        until("a single page in the gallery", 40) { saved() == before + 5 }
+        phone.pressBack()
+        Thread.sleep(4000)
+        val pages = main { Store.doc(id)!!.pages }
+        for ((n, card) in listOf("column" to false, "card" to true)) {
+            val f = runBlocking { Export.pictures(app, pages, n, Quality.MEDIUM, "نسخة", true, card) }
+            assertEquals(1, f.size)
+            f[0].copyTo(File(shots, "$n.jpg"), true)
+        }
+        assertEquals(2, runBlocking { Export.pictures(app, pages.take(2), "two", Quality.SMALL) }.size)
     }
 
     /** Arabic print is read in the right order, can be found from the home screen and lies in the PDF. */
@@ -294,7 +330,7 @@ class TourTest {
         until("pdf page", 60) { Store.doc(id)!!.pages.let { it.size == 1 && it[0].ready } }
         open("من ملف")
         shot("30-from-pdf")
-        tap("مشاركة PDF")
+        tap("مشاركة وحفظ")
         tap("بكلمة سر")
         shot("31-password")
         phone.pressBack()

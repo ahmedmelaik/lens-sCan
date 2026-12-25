@@ -1,4 +1,4 @@
-# MKT Paper Scan
+# Naskh
 
 Android document scanner: finds the sheet in a photo, straightens it and makes it look scanned, then exports PDF.
 

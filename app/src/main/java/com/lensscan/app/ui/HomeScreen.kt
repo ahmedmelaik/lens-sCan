@@ -108,7 +108,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
             item(span = { wide }) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Text("MKT Paper Scan", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text("Naskh", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         val dark = Bam.palette.dark
                         if (!Bam.style.glass) RoundButton(if (dark) Icons.Rounded.LightMode else Icons.Rounded.DarkMode, s.t("الوضع الليلي", "Dark mode"), tint = if (dark) Bam.Coral else Bam.Ink) { Settings.chooseMode(if (dark) "light" else "dark") }
                         RoundButton(Icons.Rounded.Settings, s.t("الإعدادات", "Settings"), tint = Bam.Ink) { nav.open("settings") }
