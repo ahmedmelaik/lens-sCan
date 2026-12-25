@@ -64,6 +64,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.lensscan.app.core.Look
@@ -218,7 +222,7 @@ private fun LookStrip(page: Page, onPick: (Look) -> Unit) {
         items(shownLooks, key = { it.name }) { l ->
             val on = page.look == l
             val shape = RoundedCornerShape(16.dp)
-            Column(Modifier.width(76.dp).clip(shape).clickable { onPick(l) }, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.width(76.dp).clip(shape).clickable(role = Role.Button) { onPick(l) }.semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth().aspectRatio(0.9f).clip(shape).background(Color.White).border(if (on) 3.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, shape)) {
                     small[l]?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(if (on) 3.dp else 1.dp).clip(RoundedCornerShape(13.dp)), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) }
                 }
@@ -231,8 +235,8 @@ private fun LookStrip(page: Page, onPick: (Look) -> Unit) {
 @Composable
 private fun Tool(icon: ImageVector, label: String, on: Boolean = false, onClick: () -> Unit) {
     // The label is part of the button too.
-    Column(Modifier.width(66.dp).clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        RoundButton(icon, label, tone = if (on) Tone.SELECTED else Tone.LIGHT, size = 48.dp, onClick = onClick)
+    Column(Modifier.width(66.dp).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onClick).semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        RoundButton(icon, null, Modifier.clearAndSetSemantics { }, tone = if (on) Tone.SELECTED else Tone.LIGHT, size = 48.dp, onClick = onClick)
         Text(label, color = Bam.Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1)
     }
 }

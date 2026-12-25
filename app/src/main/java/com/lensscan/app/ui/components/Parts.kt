@@ -35,6 +35,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -48,9 +51,10 @@ import com.lensscan.app.ui.tr
 /** Filter pill. */
 @Composable
 fun Chip(text: String, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
-    val t = if (selected) Tone.SELECTED else Tone.LIGHT
+    val on = selected
+    val t = if (on) Tone.SELECTED else Tone.LIGHT
     Row(
-        Modifier.soft(t, RoundedCornerShape(50), 4.dp).clickable(onClick = onClick).padding(horizontal = 17.dp, vertical = 11.dp),
+        Modifier.soft(t, RoundedCornerShape(50), 4.dp).clickable(role = Role.Button, onClick = onClick).semantics { this.selected = on }.padding(horizontal = 17.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
@@ -64,7 +68,7 @@ fun PillButton(text: String, icon: ImageVector?, modifier: Modifier = Modifier, 
     val tone = if (dark) Tone.INK else Tone.LIGHT
     val fg = tone.colors.fg
     Row(
-        modifier.soft(tone, RoundedCornerShape(50)).clickable(enabled = !busy, onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp),
+        modifier.soft(tone, RoundedCornerShape(50)).clickable(enabled = !busy, role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
     ) {
@@ -91,12 +95,15 @@ fun Field(value: String, hint: String, modifier: Modifier = Modifier, icon: Imag
     val shape = RoundedCornerShape(50)
     Row(modifier.fillMaxWidth().soft(if (Bam.style.glass) Tone.LIGHT else Tone.SELECTED.takeIf { Bam.style == com.lensscan.app.ui.theme.AppStyle.SOFT } ?: Tone.LIGHT, shape).padding(horizontal = 18.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) Icon(icon, null, tint = Bam.Muted, modifier = Modifier.padding(end = 10.dp).size(20.dp))
-        Box(Modifier.weight(1f)) {
-            if (value.isEmpty()) Text(hint, color = Bam.Muted, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-            BasicTextField(
-                value, onChange, Modifier.fillMaxWidth(), singleLine = true,
-                textStyle = MaterialTheme.typography.bodyLarge.copy(color = Bam.Ink), cursorBrush = SolidColor(Bam.Coral),
-            )
+        BasicTextField(
+            value, onChange, Modifier.weight(1f), singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = Bam.Ink), cursorBrush = SolidColor(Bam.Coral),
+        ) { inner ->
+            // Inside the field, so that a screen reader says what belongs here.
+            Box {
+                if (value.isEmpty()) Text(hint, color = Bam.Muted, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                inner()
+            }
         }
     }
 }

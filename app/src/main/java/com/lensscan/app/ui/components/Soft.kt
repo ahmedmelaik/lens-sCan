@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.Role
 import com.lensscan.app.ui.theme.AppStyle
 import com.lensscan.app.ui.theme.paletteFor
 import androidx.compose.ui.graphics.Color
@@ -210,7 +211,7 @@ fun RoundButton(
     onClick: () -> Unit,
 ) {
     Box(
-        modifier.size(size).soft(tone, CircleShape).clickable(enabled = enabled, onClick = onClick),
+        modifier.size(size).soft(tone, CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, label, tint = if (enabled) tint else tint.copy(alpha = 0.3f), modifier = Modifier.size(size * 0.5f)) }
 }
@@ -221,7 +222,7 @@ fun SwipeCapsule(text: String, icon: ImageVector, modifier: Modifier = Modifier,
     val soft = Bam.style == AppStyle.SOFT
     val tone = if (soft) Tone.LIGHT else Tone.DEEP
     Row(
-        modifier.fillMaxWidth().height(62.dp).soft(tone, RoundedCornerShape(50), 7.dp).clickable(onClick = onClick).padding(6.dp),
+        modifier.fillMaxWidth().height(62.dp).soft(tone, RoundedCornerShape(50), 7.dp).clickable(role = Role.Button, onClick = onClick).padding(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(50.dp).soft(if (soft) Tone.DEEP else Tone.NIGHT, CircleShape, 2.dp), contentAlignment = Alignment.Center) {

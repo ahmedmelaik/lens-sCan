@@ -38,6 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.lensscan.app.core.Vault
 import com.lensscan.app.data.Backup
@@ -173,7 +176,7 @@ private fun StyleCard(style: AppStyle, title: String, modifier: Modifier) {
         if (style.glass) Backdrop(style, Modifier.matchParentSize())
         Column(
             Modifier.then(if (style.glass) Modifier else Modifier.background(paletteFor(style, dark).cream))
-                .border(if (on) 2.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, shape).clickable { Settings.chooseStyle(style) }.padding(16.dp),
+                .border(if (on) 2.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, shape).clickable(role = Role.Button) { Settings.chooseStyle(style) }.semantics { selected = on }.padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {

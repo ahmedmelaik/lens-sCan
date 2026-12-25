@@ -63,6 +63,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lensscan.app.core.Reading
@@ -201,7 +202,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
 
 @Composable
 private fun Tile(title: String, sub: String, icon: ImageVector, color: Color, onClick: () -> Unit) {
-    Column(Modifier.height(104.dp).clip(RoundedCornerShape(26.dp)).background(color).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp)) {
+    Column(Modifier.height(104.dp).clip(RoundedCornerShape(26.dp)).background(color).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 13.dp)) {
         Icon(icon, null, tint = TileInk, modifier = Modifier.size(26.dp))
         androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
         Text(title, color = TileInk, style = MaterialTheme.typography.titleMedium, maxLines = 1)

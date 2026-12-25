@@ -40,6 +40,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -73,6 +74,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -224,11 +226,11 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
             Text(
                 if (Settings.auto) s.t("التقاط تلقائي", "Auto capture") else s.t("التقاط يدوي", "Manual capture"),
                 color = if (Settings.auto) Night else Color.White, style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clip(CircleShape).background(if (Settings.auto) Bam.Coral else Color(0xFF343A37)).clickable { Settings.chooseAuto(!Settings.auto) }.padding(horizontal = 17.dp, vertical = 11.dp),
+                modifier = Modifier.clip(CircleShape).background(if (Settings.auto) Bam.Coral else Color(0xFF343A37)).toggleable(Settings.auto, role = Role.Switch) { Settings.chooseAuto(it) }.padding(horizontal = 17.dp, vertical = 11.dp),
             )
             if (!card) Text(
                 s.t("كتاب", "Book"), color = if (book) Night else Color.White, style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clip(CircleShape).background(if (book) Bam.Coral else Color(0xFF343A37)).clickable { book = !book }.padding(horizontal = 17.dp, vertical = 11.dp),
+                modifier = Modifier.clip(CircleShape).background(if (book) Bam.Coral else Color(0xFF343A37)).toggleable(book, role = Role.Switch) { book = it }.padding(horizontal = 17.dp, vertical = 11.dp),
             )
             if (camera?.cameraInfo?.hasFlashUnit() == true) RoundButton(if (torch) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff, s.t("الإضاءة", "Light"), tone = Tone.NIGHT) {
                 torch = !torch
