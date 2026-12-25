@@ -129,6 +129,10 @@ class BenchTest {
                 while (Store.page(id, page)?.ready != true) delay(5)
             }
         }
+        val rest = System.currentTimeMillis() + 90_000
+        while (Store.docs.any { d -> d.pages.any { it.ready && Texts.of(it) == null } } && System.currentTimeMillis() < rest) Thread.sleep(200)
+        time("open a page for the list") { Photos.read(Store.out(docs[0].pages[0])!!, 500)!!.recycle() }
+        time("open its small copy") { Photos.read(Store.thumb(docs[0].pages[0])!!, 500)!!.recycle() }
         val made = Store.render(p, false, Store.PAGE)
         time("save a page") { Photos.save(made, f, 88) }
         val read = Texts::class.java.getDeclaredMethod("read", Page::class.java, Boolean::class.javaPrimitiveType).apply { isAccessible = true }

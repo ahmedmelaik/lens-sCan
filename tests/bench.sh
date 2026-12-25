@@ -17,6 +17,15 @@ for i in 1 2 3 4 5 6 7; do
   adb shell am start -W -n $P/.MainActivity | grep TotalTime | tee -a tour/start.txt
   sleep 6
 done
+# Once more as after a night on the charger, when Android has compiled what the app's profile names.
+adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE $P/androidx.profileinstaller.ProfileInstallReceiver
+adb shell cmd package compile -f -m speed-profile $P
+for i in 1 2 3 4 5 6 7; do
+  adb shell am force-stop $P; sleep 3
+  adb shell am start -W -n $P/.MainActivity | grep TotalTime | tee -a tour/start-compiled.txt
+  sleep 3
+done
+sleep 5
 adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|Java Heap|Native Heap" | head -4 | tee tour/memory.txt
 adb shell dumpsys gfxinfo $P reset > /dev/null
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 500 1700 500 500 200; sleep 1; done

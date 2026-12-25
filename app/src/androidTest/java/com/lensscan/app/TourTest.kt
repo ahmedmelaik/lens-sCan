@@ -153,7 +153,11 @@ class TourTest {
         tap("ضبط")
         shot("06-adjust")
         tap("ضبط")
+        val was = main { Store.doc(id)!!.pages[0].out }
         tap("تدوير")
+        // The turn is seen before the new page is made.
+        phone.takeScreenshot(File(shots, "07-turning.png"))
+        File(shots, "turning.txt").writeText("still the old picture: ${main { Store.doc(id)!!.pages[0].out == was }}")
         Thread.sleep(3000)
         shot("07-turned")
         main { Store.edit(id, Store.doc(id)!!.pages[0].id) { it.copy(turns = 0) } }
@@ -186,6 +190,7 @@ class TourTest {
         part("backup by hand") { backupByHand() }
         part("names") { names() }
         part("merge") { merge() }
+        part("broken") { broken() }
         home()
         // The older documents are farther down.
         open("ملف العمل")
@@ -557,6 +562,15 @@ class TourTest {
         main { undo!!() }
         assertEquals(before, main { Store.docs.map { it.id }.toSet() })
         assertEquals(2, main { Store.doc(a)!!.pages.size })
+    }
+
+    /** A page whose photo cannot be read must not wait for ever, and the user is told. */
+    private fun broken() {
+        val id = main { Store.create("صفحة تالفة").also { d -> Store.change(d) { it.copy(pages = listOf(com.lensscan.app.data.Page("missing", com.lensscan.app.core.Quad.FULL))) }; Store.editAll(d) { it } } }
+        until("giving up", 20) { Store.broken(Store.doc(id)!!.pages[0]) }
+        assertNotNull(phone.wait(Until.findObject(By.textContains("تعذّر تجهيز")), 5000))
+        shot("90-broken")
+        main { Store.delete(id) }
     }
 
     private fun single(doc: String) = Store.doc(doc)!!.pages.map { listOf(it.id) }

@@ -1,6 +1,6 @@
 name: Review
 
-# Lint, the unit tests and a stopwatch run for work that is not released yet. Publishes nothing.
+# Lint, the unit tests, a stopwatch run and the walk for work that is not released yet. Publishes nothing.
 on:
   push:
     branches: [ "review" ]
@@ -9,6 +9,27 @@ permissions:
   contents: write
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon --continue testReleaseUnitTest lintDebug lintRelease
+      - run: mkdir -p tour; cp app/build/reports/lint-results-debug.* tour/
+        if: always()
+      - name: Keep the results on a branch of their own
+        if: always()
+        run: |
+          mkdir -p tour; cd tour
+          git init -q -b lint
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m "Results from ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lint
+
   measure:
     runs-on: ubuntu-latest
     steps:
@@ -23,8 +44,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - run: ./gradlew --no-daemon testReleaseUnitTest assembleDebug assembleDebugAndroidTest assembleRelease
-      - run: mkdir -p tour; ./gradlew --no-daemon lintDebug; cp app/build/reports/lint-results-debug.* tour/ || true
+      - run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -34,11 +54,49 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: false
           script: bash tests/bench.sh
-      - name: Keep the numbers on the bench branch
+      - name: Keep the results on a branch of their own
         if: always()
         run: |
-          cd tour
+          mkdir -p tour; cd tour
           git init -q -b bench
           git add .
-          git -c user.name=ci -c user.email=ci@localhost commit -qm "Numbers from ${{ github.sha }}"
+          git -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m "Results from ${{ github.sha }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" bench
+
+  # The same walk as before a release, on the usual Android and on the newest one.
+  walk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [ 34, 36 ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - run: ./gradlew --no-daemon assembleDebug assembleDebugAndroidTest assembleRelease
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
+          disable-animations: true
+          script: bash tests/tour.sh
+      - name: Keep the results on a branch of their own
+        if: always()
+        run: |
+          mkdir -p tour; cd tour
+          git init -q -b walk-${{ matrix.api }}
+          git add .
+          git -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty -m "Results from ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" walk-${{ matrix.api }}
