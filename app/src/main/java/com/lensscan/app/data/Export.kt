@@ -22,7 +22,15 @@ import com.lensscan.app.core.Word
 import java.io.ByteArrayOutputStream
 import java.io.File
 import kotlin.math.sqrt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
 /** How much the pictures in the file are squeezed. */
@@ -40,11 +48,28 @@ object Export {
     /** Null when a page could not be read. */
     suspend fun pdf(context: Context, doc: Doc, name: String, quality: Quality, size: PaperSize, card: Boolean, password: String? = null, water: String? = null): File? = withContext(Dispatchers.IO) {
         runCatching {
-            val to = File(folder(context), fileName(name) + ".pdf")
-            val pics = doc.pages.map { p -> pic(Store.out(p)!!, Texts.of(p)?.words.orEmpty(), quality, water) }
-            to.outputStream().buffered().use { Pdf.write(Pdf.lay(pics, size, card), name, it, password) }
-            to
+            coroutineScope {
+                val to = File(folder(context), fileName(name) + ".pdf")
+                val pics = doc.pages.map { p -> pic(Store.out(p)!!, Texts.of(p)?.words.orEmpty(), quality, water) }
+                val ahead = Ahead(this, pics.map { it.jpeg })
+                val now = pics.mapIndexed { i, p -> Pdf.Pic(p.w, p.h, p.words) { ahead.take(i) } }
+                to.outputStream().buffered().use { Pdf.write(Pdf.lay(now, size, card), name, it, password) }
+                to
+            }
         }.getOrNull()
+    }
+
+    /** How many pages are worked on at once. Each needs some 30 megabytes, so a small phone does one after the other. */
+    private val hands = if (Runtime.getRuntime().maxMemory() < 256_000_000) 1 else (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 3)
+
+    /** Makes pictures a little ahead of the one that is written, never all of a long document. They are taken in order. */
+    private class Ahead(private val scope: CoroutineScope, private val make: List<() -> ByteArray>) {
+        private val work = arrayOfNulls<Deferred<ByteArray>>(make.size)
+
+        fun take(i: Int): ByteArray {
+            for (n in i until minOf(i + hands, make.size)) if (work[n] == null) work[n] = scope.async(Dispatchers.Default) { make[n]() }
+            return runBlocking { work[i]!!.await() }.also { work[i] = null }
+        }
     }
 
     private fun pic(file: File, words: List<Word>, q: Quality, water: String?): Pdf.Pic {
@@ -57,7 +82,8 @@ object Export {
         val w = Math.round(o.outWidth * s).coerceAtLeast(1)
         val h = Math.round(o.outHeight * s).coerceAtLeast(1)
         return Pdf.Pic(w, h, words) {
-            val b = Bitmap.createScaledBitmap(BitmapFactory.decodeFile(file.path), w, h, true).let { if (water == null) it else Photos.watermark(it, water) }
+            val full = BitmapFactory.decodeFile(file.path)
+            val b = Bitmap.createScaledBitmap(full, w, h, true).also { if (it !== full) full.recycle() }.let { if (water == null) it else Photos.watermark(it, water) }
             ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, if (q == Quality.BEST) 90 else q.jpeg, it) }.toByteArray()
         }
     }
@@ -80,12 +106,19 @@ object Export {
                 Photos.save(if (water == null) one else Photos.watermark(one, water), to, jpeg(quality))
                 return@runCatching listOf(to)
             }
-            from.mapIndexed { i, f ->
-                val to = File(dir, fileName(name) + (if (pages.size > 1) "-${i + 1}" else "") + ".jpg")
-                if (quality == Quality.BEST && water == null) return@mapIndexed f.copyTo(to, true)
-                val b = Photos.read(f, if (quality == Quality.BEST) Store.PAGE else quality.side)!!
-                Photos.save(if (water == null) b else Photos.watermark(b, water), to, jpeg(quality))
-                to
+            val gate = Semaphore(hands)
+            coroutineScope {
+                from.mapIndexed { i, f ->
+                    async(Dispatchers.Default) {
+                        gate.withPermit {
+                            val to = File(dir, fileName(name) + (if (pages.size > 1) "-${i + 1}" else "") + ".jpg")
+                            if (quality == Quality.BEST && water == null) return@withPermit f.copyTo(to, true)
+                            val b = Photos.read(f, if (quality == Quality.BEST) Store.PAGE else quality.side)!!
+                            Photos.save(if (water == null) b else Photos.watermark(b, water), to, jpeg(quality))
+                            to
+                        }
+                    }
+                }.awaitAll()
             }
         }.getOrDefault(emptyList())
     }
