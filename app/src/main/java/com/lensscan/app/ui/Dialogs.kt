@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.SaveAlt
@@ -37,6 +38,7 @@ import androidx.compose.ui.window.Dialog
 import com.lensscan.app.core.PaperSize
 import com.lensscan.app.data.Doc
 import com.lensscan.app.data.Export
+import com.lensscan.app.data.Folders
 import com.lensscan.app.data.Quality
 import com.lensscan.app.data.Store
 import com.lensscan.app.data.Texts
@@ -79,6 +81,8 @@ fun ExportSheet(doc: Doc, notes: Notes, onClose: () -> Unit) {
     var card by rememberSaveable { mutableStateOf(doc.card) }
     var closed by rememberSaveable { mutableStateOf(false) }
     var password by rememberSaveable { mutableStateOf("") }
+    var marked by rememberSaveable { mutableStateOf(false) }
+    var water by rememberSaveable { mutableStateOf("") }
     var made by remember { mutableStateOf<File?>(null) }
     val once = rememberOnce()
     val failed = s.t("تعذّر إنشاء الملف. تأكد من وجود مساحة على الهاتف.", "The file could not be made. Check the free space on your phone.")
@@ -94,7 +98,7 @@ fun ExportSheet(doc: Doc, notes: Notes, onClose: () -> Unit) {
     val can = ready && (!closed || password.isNotEmpty())
     suspend fun file(): File? {
         Texts.ready(doc.id)
-        return Export.pdf(context, Store.doc(doc.id) ?: doc, name.ifBlank { doc.name }, quality, size, card, password.takeIf { closed })
+        return Export.pdf(context, Store.doc(doc.id) ?: doc, name.ifBlank { doc.name }, quality, size, card, password.takeIf { closed }, water.trim().takeIf { marked && it.isNotEmpty() })
     }
     ModalBottomSheet(onClose, sheetState = rememberModalBottomSheetState(true), containerColor = Bam.Paper) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 22.dp).padding(bottom = 22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -122,6 +126,12 @@ fun ExportSheet(doc: Doc, notes: Notes, onClose: () -> Unit) {
                 Field(password, s.t("كلمة السر", "Password")) { password = it.take(60) }
                 Text(s.t("لا يُفتح الملف بدونها، ولا يمكن استعادتها إن نُسيت.", "The file cannot be opened without it, and it cannot be recovered if forgotten."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
             }
+            Label(s.t("علامة مائية", "Watermark"))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Chip(s.t("بدون علامة", "No watermark"), !marked) { marked = false }
+                Chip(s.t("نص على الصفحات", "Text on the pages"), marked) { marked = true }
+            }
+            if (marked) Field(water, s.t("مثل: نسخة للبنك فقط", "Such as: copy for the bank only")) { water = it.take(60) }
             PillButton(if (ready) s.t("مشاركة PDF", "Share PDF") else s.t("تُجهَّز الصفحات…", "Preparing pages…"), Icons.Rounded.Share, Modifier.fillMaxWidth().padding(top = 8.dp), busy = once.busy || !ready) {
                 if (can) once {
                     val f = file()
@@ -139,7 +149,7 @@ fun ExportSheet(doc: Doc, notes: Notes, onClose: () -> Unit) {
                 }
                 PillButton(s.t("كصور", "As pictures"), Icons.Rounded.Image, Modifier.weight(1f), dark = false) {
                     if (ready) once {
-                        val files = Export.pictures(context, doc.pages, name.ifBlank { doc.name })
+                        val files = Export.pictures(context, doc.pages, name.ifBlank { doc.name }, water.trim().takeIf { marked && it.isNotEmpty() })
                         if (files.size == doc.pages.size) Export.share(context, files, "image/jpeg", name) else notes.say(failed)
                         onClose()
                     }
@@ -151,3 +161,23 @@ fun ExportSheet(doc: Doc, notes: Notes, onClose: () -> Unit) {
 
 @Composable
 fun Label(text: String) = Text(text, color = Bam.Ink, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+
+
+/** Lets the user choose the folder a document lies in, or make a new one for it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MoveDialog(doc: Doc, onClose: () -> Unit) {
+    var making by rememberSaveable { mutableStateOf(false) }
+    fun go(id: String) { Store.change(doc.id) { it.copy(folder = id) }; onClose() }
+    if (making) return AskDialog(tr("مجلد جديد", "New folder"), "", tr("إنشاء", "Create"), onClose) { go(Folders.add(it)) }
+    Dialog(onClose) {
+        Column(Modifier.soft(Tone.FLOAT, RoundedCornerShape(28.dp)).verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Text(tr("نقل إلى مجلد", "Move to a folder"), color = Bam.Ink, style = MaterialTheme.typography.titleLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Chip(tr("بلا مجلد", "No folder"), Folders.of(doc.folder) == null) { go("") }
+                Folders.all.forEach { f -> Chip(f.name, doc.folder == f.id, if (f.locked) Icons.Rounded.Lock else null) { go(f.id) } }
+            }
+            PillButton(tr("مجلد جديد", "New folder"), Icons.Rounded.CreateNewFolder, Modifier.fillMaxWidth(), dark = false) { making = true }
+        }
+    }
+}

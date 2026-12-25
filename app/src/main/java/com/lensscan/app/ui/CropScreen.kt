@@ -84,7 +84,7 @@ fun CropScreen(docId: String, pageId: String, nav: Nav) {
             }
             Chip(s.t("الصورة كلها", "Whole photo"), false, Icons.Rounded.CropFree) { quad = Quad.FULL }
             PillButton(s.t("تم", "Done"), Icons.Rounded.Check, Modifier.weight(1f)) {
-                Store.edit(docId, pageId) { it.copy(quad = quad) }
+                Store.edit(docId, pageId) { it.cropped(quad) }
                 nav.back()
             }
         }

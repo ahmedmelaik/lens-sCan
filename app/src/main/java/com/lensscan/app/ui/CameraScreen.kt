@@ -103,7 +103,7 @@ private val Night = Color(0xFF141816)
 
 /** The camera with the sheet's outline drawn live. It stays open for page after page; [docId] is null for a new document. */
 @Composable
-fun CameraScreen(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
+fun CameraScreen(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, notes: Notes) {
     val s = LocalStrings.current
     val context = LocalContext.current
     fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -128,7 +128,7 @@ fun CameraScreen(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
     }
 
     Box(Modifier.fillMaxSize().background(Night)) {
-        if (can) Live(docId, card, nav, notes) else Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
+        if (can) Live(docId, card, bookFirst, nav, notes) else Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
             Text(s.t("اسمح باستخدام الكاميرا لتصوير المستندات", "Allow the camera to scan documents"), color = Color.White, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             PillButton(s.t("السماح", "Allow"), Icons.Rounded.CameraAlt) {
                 // After two refusals Android no longer asks, so the app's page in the settings is the only way.
@@ -140,7 +140,7 @@ fun CameraScreen(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
 }
 
 @Composable
-private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
+private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, notes: Notes) {
     val s = LocalStrings.current
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -149,6 +149,7 @@ private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
     val once = rememberOnce()
     var doc by rememberSaveable { mutableStateOf(docId) }
     var taken by rememberSaveable { mutableIntStateOf(0) }
+    var book by rememberSaveable { mutableStateOf(bookFirst) }
     var seen by remember { mutableStateOf<Quad?>(null) }
     var torch by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf<Camera?>(null) }
@@ -175,10 +176,11 @@ private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
         }
         val id = doc ?: Store.create(newName(s, card), card).also { doc = it }
         taken++
+        val open = book && !card
         val whole = card && side(id) % 2 == 1
         // Read in the background, so the next sheet can be photographed at once.
         Jobs.launch {
-            if (Store.add(context.applicationContext, id, PhotoSource.Local(file), near) == null) notes.say(s.t("تعذّرت قراءة الصورة", "The photo could not be read"))
+            if (Store.add(context.applicationContext, id, PhotoSource.Local(file), near, open) == null) notes.say(s.t("تعذّرت قراءة الصورة", "The photo could not be read"))
             file.delete()
         }
         // Both sides are there: nothing more to photograph.
@@ -220,6 +222,10 @@ private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
                 color = if (Settings.auto) Night else Color.White, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.clip(CircleShape).background(if (Settings.auto) Bam.Coral else Color(0xFF343A37)).clickable { Settings.chooseAuto(!Settings.auto) }.padding(horizontal = 17.dp, vertical = 11.dp),
             )
+            if (!card) Text(
+                s.t("كتاب", "Book"), color = if (book) Night else Color.White, style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clip(CircleShape).background(if (book) Bam.Coral else Color(0xFF343A37)).clickable { book = !book }.padding(horizontal = 17.dp, vertical = 11.dp),
+            )
             if (camera?.cameraInfo?.hasFlashUnit() == true) RoundButton(if (torch) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff, s.t("الإضاءة", "Light"), tone = Tone.NIGHT) {
                 torch = !torch
                 camera?.cameraControl?.enableTorch(torch)
@@ -245,6 +251,7 @@ private fun Live(docId: String?, card: Boolean, nav: Nav, notes: Notes) {
                 dead -> s.t("تعذّر تشغيل الكاميرا. أغلق أي تطبيق آخر يستخدمها وحاول مرة أخرى.", "The camera did not start. Close other apps that use it and try again.")
                 card && (before + taken) % 2 == 0 -> s.t("ضع الوجه الأمامي للبطاقة داخل الإطار", "Fit the front of the card in the frame")
                 card -> s.t("اقلب البطاقة وصوّر الوجه الخلفي", "Turn the card over and photograph the back")
+                book && seen == null -> s.t("ضع الكتاب مفتوحًا داخل الإطار، وسيصير صفحتين", "Fit the open book in the frame; it becomes two pages")
                 seen == null -> s.t("ضع الورقة كلها داخل الإطار", "Fit the whole sheet in the frame")
                 Settings.auto -> s.t("ثبّت الهاتف", "Hold still")
                 else -> null

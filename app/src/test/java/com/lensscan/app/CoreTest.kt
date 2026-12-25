@@ -8,6 +8,8 @@ import com.lensscan.app.core.PaperSize
 import com.lensscan.app.core.Pdf
 import com.lensscan.app.core.Quad
 import com.lensscan.app.core.Reading
+import com.lensscan.app.core.Tip
+import com.lensscan.app.core.Trace
 import com.lensscan.app.core.Warp
 import com.lensscan.app.core.Word
 import com.lensscan.app.ui.Steady
@@ -176,5 +178,84 @@ class CoreTest {
         assertEquals(0, run(null, 10))
         assertEquals(1, run(b, 60))
         assertEquals(0, run(Finder.Hit(shapes[2], 0.6f), 60))
+    }
+
+    private fun page(w: Int, h: Int, at: (Int, Int) -> Int) = Frame(IntArray(w * h) { at(it % w, it / w) }, w, h)
+
+    private fun rgb(r: Int, g: Int, b: Int) = (255 shl 24) or (r shl 16) or (g shl 8) or b
+
+    @Test
+    fun fingersBecomePaperAndStampsStay() {
+        // A finger from the left, a square stamp of the same colour in the middle.
+        val f = page(900, 1200) { x, y -> if ((x < 110 && y in 500..590) || (x in 400..500 && y in 700..800)) rgb(205, 150, 120) else rgb(232, 228, 220) }
+        fun red(p: Int) = (p shr 16 and 255) - (p and 255)
+        val with = com.lensscan.app.core.Looks.apply(f, com.lensscan.app.core.Look.SCAN)
+        val without = com.lensscan.app.core.Looks.apply(f, com.lensscan.app.core.Look.SCAN, hands = false)
+        val finger = 545 * 900 + 50
+        val stamp = 750 * 900 + 405
+        assertTrue(red(with.px[finger]) < 6 && (with.px[finger] and 255) > 245)
+        assertTrue(red(without.px[finger]) > 30 || (without.px[finger] and 255) < 230)
+        assertEquals(without.px[stamp], with.px[stamp])
+    }
+
+    @Test
+    fun softShadowGoes() {
+        // Half dark on the right, fading over some 40 points.
+        val f = page(1000, 1400) { x, _ -> (220 - 110 * ((x - 480) / 40f).coerceIn(0f, 1f)).toInt().let { rgb(it, it, it) } }
+        val g = com.lensscan.app.core.Looks.apply(f, com.lensscan.app.core.Look.SCAN)
+        val darkest = (0 until 1000).minOf { g.px[700 * 1000 + it] and 255 }
+        assertTrue("$darkest", darkest > 225)
+    }
+
+    @Test
+    fun bookPartsAtItsFoldAndLinesGetStraight() {
+        val spread = page(1000, 700) { x, _ -> val d = kotlin.math.abs(x - 530); grey(if (d < 25) 90 + d * 5 else 225) }
+        val (l, r) = com.lensscan.app.core.Book.split(spread, Quad.FULL)
+        assertEquals(0.53f, l.x(1), 0.02f)
+        assertEquals(l.x(1), r.x(0), 0f)
+        assertEquals(1f, r.x(1), 0f)
+
+        // Lines that sink towards the right edge, as beside a spine.
+        fun sink(x: Int, y: Int) = (y - 500) * 0.0f + 22f * (x / 700f) * (x / 700f) * (x / 700f)
+        val bent = page(700, 1000) { x, y -> val v = y - sink(x, y); if (x in 60..640 && v in 80f..920f && v % 40 < 12 && (x / 7) % 3 != 0) grey(40) else grey(240) }
+        fun low(f: Frame, x: Int) = (0 until f.h).first { y -> (0..20).any { f.px[y * f.w + x + it] and 255 < 120 } }
+        assertTrue(low(bent, 600) - low(bent, 80) > 10)
+        val flat = com.lensscan.app.core.Book.flat(bent)
+        assertTrue("${low(flat, 600)} ${low(flat, 80)}", kotlin.math.abs(low(flat, 600) - low(flat, 80)) <= 3)
+        val white = page(700, 1000) { _, _ -> grey(240) }
+        assertTrue(com.lensscan.app.core.Book.flat(white) === white)
+    }
+
+    @Test
+    fun hiddenWordsAreGoneAndBoxesFollowThePage() {
+        val words = listOf(Word("الرقم", 90f, 0.6f, 0.1f, 0.7f, 0.13f, 0), Word("29801011234567", 90f, 0.3f, 0.1f, 0.55f, 0.13f, 0), Word("باق", 90f, 0.6f, 0.5f, 0.7f, 0.53f, 1))
+        val box = Trace(Tip.HIDE, 0, 0f, 0.7f, listOf(0.56f, 0.135f, 0.29f, 0.09f))
+        assertEquals(listOf("الرقم", "باق"), Trace.left(words, listOf(box)).map { it.text })
+        val rub = Trace(Tip.ERASER, 0, 0.05f, 0.7f, listOf(0.55f, 0.515f, 0.75f, 0.515f))
+        assertEquals(listOf("الرقم", "29801011234567"), Trace.left(words, listOf(rub)).map { it.text })
+        assertEquals(words.size, Trace.left(words, listOf(rub.copy(tip = Tip.MARKER))).size)
+        val round = (1..4).fold(box) { t, _ -> t.turned() }
+        round.pts.zip(box.pts).forEach { (a, b) -> assertEquals(b, a, 1e-5f) }
+        // After a tighter crop the box still covers the same spot of the photo.
+        val to = Quad(listOf(0.1f, 0.05f, 0.9f, 0.08f, 0.95f, 0.9f, 0.05f, 0.95f))
+        val new = box.moved(Quad.FULL, to)
+        val (l, t, r, b) = new.box
+        for ((u, v) in listOf(0.3f to 0.1f, 0.55f to 0.13f)) { val (x, y) = Warp.back(to, u, v); assertTrue(x in l..r && y in t..b) }
+    }
+
+    @Test
+    fun wordFileJoinsLinesAndKeepsDirection() {
+        fun line(n: Int, t: Float, from: Float, vararg s: String) = s.mapIndexed { i, x -> Word(x, 90f, 0.8f - i * (0.8f - from) / s.size, t, 0.9f - i * (0.8f - from) / s.size, t + 0.02f, n) }
+        val page = line(0, 0.1f, 0.05f, "يلتزم", "الطرف", "الأول", "بتسليم", "<الأجهزة>") + line(1, 0.13f, 0.5f, "بحالة", "جيدة") + line(2, 0.2f, 0.4f, "المدير", "Smith")
+        val out = ByteArrayOutputStream().also { com.lensscan.app.core.Docx.write(listOf(page, emptyList(), page), "عنوان & اختبار", it) }.toByteArray()
+        java.io.File(System.getProperty("java.io.tmpdir"), "try.docx").writeBytes(out)
+        val pars = com.lensscan.app.core.Docx.paragraphs(page)
+        assertEquals(listOf(2, 1), pars.map { it.lines.size })
+        assertTrue(pars.all { it.arabic })
+        val z = java.util.zip.ZipInputStream(out.inputStream())
+        var body = ""
+        while (true) { val e = z.nextEntry ?: break; if (e.name == "word/document.xml") body = z.readBytes().decodeToString() }
+        assertTrue("&lt;الأجهزة&gt;" in body && "<w:bidi/>" in body)
+        assertEquals(1, Regex("w:type=\"page\"").findAll(body).count())
     }
 }

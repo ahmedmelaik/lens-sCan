@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.lensscan.app.data.Folders
 import com.lensscan.app.data.Jobs
 import com.lensscan.app.data.PdfIn
 import com.lensscan.app.data.PhotoSource
@@ -50,12 +51,12 @@ import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.soft
 import com.lensscan.app.ui.theme.Backdrop
 import com.lensscan.app.ui.theme.Bam
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /** Where the user is. Addresses are plain text ("doc:id", "page:id:page"), so Android can keep them when it closes the app. */
 class Nav(start: List<String>) {
@@ -155,18 +156,23 @@ fun Root(incoming: MutableState<List<Uri>>) {
             AnimatedContent(nav.stack.last(), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { at ->
                 val p = at.split(':')
                 when (p[0]) {
-                    "camera" -> CameraScreen(p[1].ifEmpty { null }, p[2] == "card", nav, notes)
+                    "camera" -> CameraScreen(p[1].ifEmpty { null }, p[2] == "card", p[2] == "book", nav, notes)
                     "doc" -> DocScreen(p[1], nav, notes, picker { bring(it, p[1]) }, pdfPicker { bringPdf(it, p[1]) })
                     "page" -> PageScreen(p[1], p[2], nav, notes)
                     "crop" -> CropScreen(p[1], p[2], nav)
                     "text" -> TextScreen(p[1], p[2], nav, notes)
                     "sign" -> SignScreen(p[1], p[2], nav, notes)
+                    "draw" -> DrawScreen(p[1], p[2], nav)
                     "marks" -> MarksScreen(nav, notes)
-                    "settings" -> SettingsScreen(nav)
+                    "settings" -> SettingsScreen(nav, notes)
                     // The list keeps its place while a document is open.
                     else -> kept.SaveableStateProvider("home") { HomeScreen(nav, notes, picker { bring(it, null) }, pdfPicker { bringPdf(it, null) }) }
                 }
             }
+            // Addresses of a document's screens carry its id second.
+            val doc = nav.stack.last().split(':').getOrNull(1).orEmpty()
+            Private(Folders.open.isNotEmpty() || Store.doc(doc)?.let { Folders.isLocked(it) } == true)
+            if (doc.isNotEmpty()) LockCover(doc, nav, notes)
             locked?.let { (uri, doc) -> AskDialog(s.t("كلمة سر الملف", "The file's password"), "", s.t("فتح", "Open"), { locked = null }) { bringPdf(uri, doc, it) } }
             NoteBar(notes, Modifier.align(Alignment.BottomCenter))
         }

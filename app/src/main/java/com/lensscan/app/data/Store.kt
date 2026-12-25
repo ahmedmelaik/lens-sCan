@@ -7,10 +7,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.lensscan.app.core.Book
+import com.lensscan.app.core.Frame
 import com.lensscan.app.core.Look
 import com.lensscan.app.core.Looks
 import com.lensscan.app.core.Quad
+import com.lensscan.app.core.Tip
+import com.lensscan.app.core.Trace
 import com.lensscan.app.core.Warp
+import com.lensscan.app.ui.AppLang
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,7 +37,10 @@ data class Mark(val file: String, val x: Float, val y: Float, val size: Float, v
     fun turned() = copy(x = 1 - y, y = x, angle = (angle + 90) % 360)
 }
 
-/** One scanned page. [out] is the finished picture's file name and [made] the choices it was made with. */
+/**
+ * One scanned page. [out] is the finished picture's file name and [made] the choices it was made with.
+ * [hands]: fingers at the edges are painted over. [bend]: the lines of a book page are straightened.
+ */
 data class Page(
     val id: String,
     val quad: Quad,
@@ -43,16 +51,33 @@ data class Page(
     val out: String = "",
     val made: String = "",
     val marks: List<Mark> = emptyList(),
+    val hands: Boolean = false,
+    val bend: Boolean = false,
+    val traces: List<Trace> = emptyList(),
 ) {
-    val wish: String get() = "$place|$look|$light|$contrast" + if (marks.isEmpty()) "" else "|$marks"
+    /** Newer choices are named only where they are used, so that older pages are not all made again. */
+    val wish: String by lazy { "$place|$look|$light|$contrast" + (if (marks.isEmpty()) "" else "|$marks") + (if (hands) "|hands" else "") + if (traces.isEmpty()) "" else "|" + Trace.key(traces) }
 
     /** What the words on the page depend on. */
-    val place: String get() = "${quad.pts}|$turns"
+    val place: String get() = "${quad.pts}|$turns" + if (bend) "|bend" else ""
     val ready: Boolean get() = made == wish
+
+    fun turned() = copy(turns = (turns + 1) % 4, marks = marks.map { it.turned() }, traces = traces.map { it.turned() })
+
+    /** New corners for the sheet. What was drawn stays over the same words. */
+    fun cropped(to: Quad): Page {
+        if (to == quad || (marks.isEmpty() && traces.isEmpty())) return copy(quad = to)
+        val still = List((4 - turns) % 4) { }.fold(this) { p, _ -> p.turned() }
+        val new = still.copy(
+            quad = to, traces = still.traces.map { it.moved(quad, to) },
+            marks = still.marks.map { m -> Warp.point(quad, 1, 1, m.x, m.y).let { Warp.back(to, it.first, it.second) }.let { m.copy(x = it.first.coerceIn(0f, 1f), y = it.second.coerceIn(0f, 1f)) } },
+        )
+        return List(turns) { }.fold(new) { p, _ -> p.turned() }
+    }
 }
 
-/** [card]: both sides of a card, put on one sheet when exported. */
-data class Doc(val id: String, val name: String, val time: Long, val card: Boolean, val pages: List<Page>)
+/** [card]: both sides of a card, put on one sheet when exported. [folder] is a [Folder]'s id, or empty. */
+data class Doc(val id: String, val name: String, val time: Long, val card: Boolean, val pages: List<Page>, val folder: String = "")
 
 /** The user's documents: pictures and one index file in the app's private folder. Change them on the main thread only. */
 object Store {
@@ -109,35 +134,83 @@ object Store {
     fun out(p: Page): File? = if (p.out.isEmpty()) null else File(dir, p.out)
 
     fun create(name: String, card: Boolean = false): String {
-        val d = Doc(UUID.randomUUID().toString(), name, System.currentTimeMillis(), card, emptyList())
+        val d = Doc(UUID.randomUUID().toString(), name, System.currentTimeMillis(), card, emptyList(), Folders.forNew())
         docs = listOf(d) + docs
         save()
         return d.id
     }
 
-    /** Reads one photo into the document and finds its sheet. [near] is where the camera last saw the sheet. Returns the page, or null when the file is no picture. */
-    suspend fun add(context: Context, doc: String, from: PhotoSource, near: Quad? = null): String? {
+    /**
+     * Reads one photo into the document and finds its sheet. [near] is where the camera last saw the sheet. With [book]
+     * the sheet is an open book and becomes two pages. Returns the (first) page, or null when the file is no picture.
+     */
+    suspend fun add(context: Context, doc: String, from: PhotoSource, near: Quad? = null, book: Boolean = false): String? {
         busy++
         try {
             val id = UUID.randomUUID().toString()
-            val quad = withContext(Dispatchers.Default) {
+            val other = UUID.randomUUID().toString()
+            val quads = withContext(Dispatchers.Default) {
                 one.withLock {
                     runCatching {
                         val bmp = Photos.read(context, from, PHOTO) ?: return@runCatching null
                         val q = Photos.find(bmp) ?: near ?: Quad.FULL
                         Photos.save(bmp, photo(id), 92)
+                        if (book) photo(id).copyTo(photo(other))
+                        val both = if (book) halves(Photos.frame(bmp), q) else listOf(q)
                         bmp.recycle()
-                        q
+                        both
                     }.getOrNull()
                 }
             } ?: return null
-            change(doc) { it.copy(pages = it.pages + Page(id, quad, look = Settings.look)) }
+            // A face in a card's own photo must not be taken for a hand.
+            change(doc) { d -> d.copy(pages = d.pages + quads.zip(listOf(id, other)) { q, i -> Page(i, q, look = Settings.look, hands = !d.card, bend = book) }) }
             make(doc, id)
+            if (book) make(doc, other)
             return id
         } finally {
             busy--
         }
     }
+
+    /** An open book's two pages in reading order: the right one first in Arabic. */
+    private fun halves(photo: Frame, quad: Quad): List<Quad> = Book.split(photo, quad).toList().let { if (Settings.lang == AppLang.AR) it.reversed() else it }
+
+    /** Makes two pages of one that shows an open book. Returns a way back, or null when it could not be done. */
+    suspend fun split(doc: String, page: String): (() -> Unit)? {
+        val p = page(doc, page) ?: return null
+        val id = UUID.randomUUID().toString()
+        // The same sheet named from the corner that is now at the top left.
+        val quad = Quad(List(8) { p.quad.pts[(it + 8 - 2 * p.turns) % 8] })
+        val both = withContext(Dispatchers.Default) {
+            runCatching {
+                photo(page).copyTo(photo(id))
+                one.withLock { val b = Photos.read(photo(page), PHOTO)!!; halves(Photos.frame(b), quad).also { b.recycle() } }
+            }.getOrNull()
+        } ?: return null
+        val parts = both.zip(listOf(page, id)) { q, i -> p.copy(id = i, quad = q, turns = 0, bend = true, out = if (i == page) p.out else "", made = "") }
+        change(doc) { d -> d.copy(pages = d.pages.flatMap { if (it.id == page) parts else listOf(it) }) }
+        parts.forEach { make(doc, it.id) }
+        return {
+            change(doc) { d -> d.copy(pages = d.pages.filter { it.id != id }.map { if (it.id == page) p.copy(out = it.out, made = "") else it }) }
+            make(doc, page)
+        }
+    }
+
+    /** Adds documents from a backup whose files already lie in [files]. Those that are here already stay as they are. Returns how many came. */
+    fun restore(all: List<Doc>): Int {
+        val here = docs.map { it.id }.toSet()
+        val new = all.filter { it.id !in here }
+        docs = (docs + new).sortedByDescending { it.time }
+        save()
+        new.forEach { d -> d.pages.forEach { make(d.id, it.id) } }
+        return new.size
+    }
+
+    /** Where the pages' files are. */
+    val files: File get() = dir
+
+    /** The files of a page that cannot be made again. */
+    fun kept(p: Page): List<String> = listOf(photoName(p.id), wordsName(p.id)) + p.marks.map { it.file }
 
     /** Puts the pages of a PDF file at the end of the document, each as a picture. Returns how many the file has. */
     suspend fun addPdf(doc: String, pdf: PdfIn): Int {
@@ -163,7 +236,8 @@ object Store {
         val bmp = Photos.read(photo(p.id), if (side < PAGE) side * 2 else PHOTO)!!
         val f = Photos.frame(bmp)
         bmp.recycle()
-        return Photos.bitmap(Looks.apply(Warp.rotate(Warp.flatten(f, p.quad, side, card), p.turns), look, light, contrast))
+        val flat = Warp.flatten(f, p.quad, side, card).let { if (p.bend) Book.flat(it) else it }
+        return Photos.bitmap(Looks.apply(Warp.rotate(flat, p.turns), look, light, contrast, p.hands))
     }
 
     fun change(doc: String, by: (Doc) -> Doc) {
@@ -216,7 +290,7 @@ object Store {
                 val ok = withContext(Dispatchers.Default) {
                     runCatching {
                         val clean = render(p, card, PAGE)
-                        Photos.save(if (p.marks.isEmpty()) clean else Photos.stamp(clean, p.marks), File(dir, name), 88)
+                        Photos.save(if (p.marks.isEmpty() && p.traces.isEmpty()) clean else Photos.finish(clean, p), File(dir, name), 88)
                     }.isSuccess
                 }
                 if (!ok) return@launch
@@ -247,24 +321,35 @@ object Store {
         }
     }
 
-    private fun write(all: List<Doc>): String = JSONArray(all.map { d ->
-        JSONObject().put("id", d.id).put("name", d.name).put("time", d.time).put("card", d.card).put("pages", JSONArray(d.pages.map { p ->
+    fun write(all: List<Doc>): String = JSONArray(all.map { d ->
+        JSONObject().put("id", d.id).put("name", d.name).put("time", d.time).put("card", d.card).put("folder", d.folder).put("pages", JSONArray(d.pages.map { p ->
             JSONObject().put("id", p.id).put("quad", JSONArray(p.quad.pts.map { it.toDouble() })).put("turns", p.turns).put("look", p.look.name)
                 .put("light", p.light).put("contrast", p.contrast).put("out", p.out).put("made", p.made)
                 .put("marks", JSONArray(p.marks.map { JSONObject().put("file", it.file).put("x", it.x.toDouble()).put("y", it.y.toDouble()).put("size", it.size.toDouble()).put("angle", it.angle.toDouble()) }))
+                .put("hands", p.hands).put("bend", p.bend).put("traces", JSONArray(p.traces.map(::write)))
         }))
     }).toString()
 
-    private fun parse(text: String): List<Doc> = objects(JSONArray(text)).map { d ->
+    private fun write(t: Trace) = JSONObject().put("tip", t.tip.name).put("color", t.color).put("size", t.size.toDouble()).put("ratio", t.ratio.toDouble()).put("pts", JSONArray(t.pts.map { it.toDouble() }))
+
+    fun parse(text: String): List<Doc> = objects(JSONArray(text)).map { d ->
         Doc(d.getString("id"), d.getString("name"), d.getLong("time"), d.optBoolean("card"), objects(d.getJSONArray("pages")).map { p ->
             val q = p.getJSONArray("quad")
             Page(
                 p.getString("id"), Quad(List(8) { q.getDouble(it).toFloat() }), p.optInt("turns"),
                 Look.entries.firstOrNull { it.name == p.optString("look") } ?: Look.SCAN,
                 p.optInt("light"), p.optInt("contrast"), p.optString("out"), p.optString("made"),
-                p.optJSONArray("marks")?.let { a -> objects(a).map(::mark) }.orEmpty(),
+                p.optJSONArray("marks")?.let { a -> objects(a).map(::mark) }.orEmpty(), p.optBoolean("hands"), p.optBoolean("bend"),
+                p.optJSONArray("traces")?.let { a -> objects(a).map(::trace) }.orEmpty(),
             )
-        })
+        }, d.optString("folder"))
+    }
+
+    private fun trace(o: JSONObject): Trace {
+        val a = o.getJSONArray("pts")
+        // A box that this version does not know the kind of must hide rather than show.
+        val tip = Tip.entries.firstOrNull { it.name == o.getString("tip") } ?: Tip.HIDE
+        return Trace(tip, o.getInt("color"), o.getDouble("size").toFloat(), o.getDouble("ratio").toFloat(), List(a.length()) { a.getDouble(it).toFloat() })
     }
 
     private fun mark(o: JSONObject): Mark {

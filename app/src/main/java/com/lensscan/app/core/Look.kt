@@ -36,9 +36,10 @@ object Looks {
     private val bw = ramp(0.60, 0.82, 1.0)
     private val gentle = ramp(0.03, 1.0, 1.0)
 
-    /** [light] and [contrast] run -50..50. */
-    fun apply(src: Frame, look: Look, light: Int = 0, contrast: Int = 0): Frame {
-        val done = if (look == Look.PHOTO) src else clean(src, look)
+    /** [light] and [contrast] run -50..50. With [hands] fingers at the edges turn into paper, except in the plain photo. */
+    fun apply(src: Frame, look: Look, light: Int = 0, contrast: Int = 0, hands: Boolean = true): Frame {
+        val mask = if (hands && look != Look.PHOTO) Hands.find(src) else null
+        val done = if (look == Look.PHOTO) src else clean(src, look, mask)
         val sharp = when (look) {
             Look.SCAN -> sharpen(done, 0.7f)
             Look.GRAY -> sharpen(done, 0.6f)
@@ -46,6 +47,18 @@ object Looks {
             else -> done
         }
         if (look != Look.PHOTO && look != Look.SOFT) tidy(sharp)
+        mask?.let { m ->
+            rows(sharp.h) { y ->
+                for (x in 0 until sharp.w) {
+                    val a = m.at(x, y)
+                    if (a == 0) continue
+                    val i = y * sharp.w + x
+                    val p = sharp.px[i]
+                    fun c(v: Int) = v + (255 - v) * a / 255
+                    sharp.px[i] = argb(c(p shr 16 and 255), c(p shr 8 and 255), c(p and 255))
+                }
+            }
+        }
         return adjust(sharp, light, contrast)
     }
 
@@ -89,10 +102,20 @@ object Looks {
     private fun argb(r: Int, g: Int, b: Int) = (255 shl 24) or (r shl 16) or (g shl 8) or b
 
     /** Divides every point by the colour of the paper around it, which takes away shadows and yellow light. */
-    private fun clean(f: Frame, look: Look): Frame {
+    private fun clean(f: Frame, look: Look, hands: Hands.Mask?): Frame {
         val w = f.w
         val h = f.h
-        val paper = Paper(f)
+        val paper = Paper(f, hands)
+        val lum = FloatArray(w * h)
+        rows(h) { y ->
+            val bg = FloatArray(3)
+            for (x in 0 until w) {
+                val p = f.px[y * w + x]
+                paper.at(x, y, bg)
+                lum[y * w + x] = min(1f, (p shr 16 and 255) / (bg[0] + 1) * 0.3f + (p shr 8 and 255) / (bg[1] + 1) * 0.59f + (p and 255) / (bg[2] + 1) * 0.11f)
+            }
+        }
+        val shade = Shade(lum, w, h).takeIf { it.any }
         val out = IntArray(w * h)
         rows(h) { y ->
             val bg = FloatArray(3)
@@ -100,6 +123,7 @@ object Looks {
                 val i = y * w + x
                 val p = f.px[i]
                 paper.at(x, y, bg)
+                if (shade != null) { val s = shade.at(x, y); bg[0] *= s; bg[1] *= s; bg[2] *= s }
                 val r = (p shr 16 and 255) / (bg[0] + 1)
                 val g = (p shr 8 and 255) / (bg[1] + 1)
                 val b = (p and 255) / (bg[2] + 1)
@@ -163,7 +187,7 @@ object Looks {
     }
 
     /** Colour of the empty paper over the page: a bright value for each tile, spread over dark tiles and smoothed. */
-    private class Paper(f: Frame) {
+    private class Paper(f: Frame, private val hands: Hands.Mask?) {
         private val t = max(6, (max(f.w, f.h) / 48f).roundToInt())
         private val gw = (f.w + t - 1) / t
         private val gh = (f.h + t - 1) / t
@@ -179,11 +203,13 @@ object Looks {
                     hist.fill(0)
                     var n = 0
                     for (y in gy * t until min(f.h, gy * t + t) step step) for (x in gx * t until min(f.w, gx * t + t) step step) {
+                        // The colour of a finger says nothing about the paper beside it.
+                        if (hands != null && hands.at(x, y) > 0) continue
                         hist[f.px[y * f.w + x] shr shift and 255]++
                         n++
                     }
                     var k = n * 0.2f
-                    var v = 255
+                    var v = if (n == 0) 0 else 255
                     while (v > 0) { k -= hist[v]; if (k <= 0) break; v-- }
                     first[gy * gw + gx] = v.toFloat()
                 }

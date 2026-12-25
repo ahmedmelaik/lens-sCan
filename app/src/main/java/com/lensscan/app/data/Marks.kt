@@ -22,6 +22,8 @@ object Marks {
     var all by mutableStateOf<List<File>>(emptyList())
         private set
 
+    val files: File get() = dir
+
     fun load(context: Context) {
         dir = File(context.filesDir, "marks").apply { mkdirs() }
         all = dir.listFiles().orEmpty().filter { it.extension == "png" }.sortedByDescending { it.name }

@@ -7,9 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,16 +26,19 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BorderColor
 import androidx.compose.material.icons.rounded.Crop
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.RotateRight
-import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VerticalSplit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,15 +73,16 @@ import com.lensscan.app.data.Export
 import com.lensscan.app.data.Page
 import com.lensscan.app.data.Photos
 import com.lensscan.app.data.Store
+import com.lensscan.app.ui.components.Chip
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.ThinSlider
 import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
 import com.lensscan.app.ui.components.soft
 import com.lensscan.app.ui.theme.Bam
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
 
 /** The order they are offered in: the ones for documents first. */
 val shownLooks = listOf(Look.SCAN, Look.INK, Look.BW, Look.GRAY, Look.SOFT, Look.PHOTO)
@@ -125,17 +128,33 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
                 val done = { Store.edit(docId, page.id) { it.copy(light = light.roundToInt(), contrast = contrast.roundToInt()) } }
                 Slide(s.t("الإضاءة", "Light"), light, { light = it }, done)
                 Slide(s.t("التباين", "Contrast"), contrast, { contrast = it }, done)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), Arrangement.spacedBy(10.dp)) {
+                    if (page.look != Look.PHOTO) Chip(s.t("إزالة الأصابع", "Remove fingers"), page.hands) { Store.edit(docId, page.id) { it.copy(hands = !it.hands) } }
+                    Chip(s.t("فرد انحناء الكتاب", "Flatten book curve"), page.bend) {
+                        if (page.marks.isNotEmpty() || page.traces.isNotEmpty()) notes.say(s.t("أزل الكتابة والتوقيع من الصفحة أولًا", "First remove the writing and signatures from the page"))
+                        else Store.edit(docId, page.id) { it.copy(bend = !it.bend) }
+                    }
+                }
             }
         }
         LookStrip(page) { l -> Store.edit(docId, page.id) { it.copy(look = l) } }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(2.dp)) {
             Tool(Icons.Rounded.Crop, s.t("قص", "Crop")) { nav.via("page:$docId:${page.id}", "crop:$docId:${page.id}") }
-            Tool(Icons.Rounded.RotateRight, s.t("تدوير", "Rotate")) { Store.edit(docId, page.id) { p -> p.copy(turns = (p.turns + 1) % 4, marks = p.marks.map { it.turned() }) } }
+            Tool(Icons.Rounded.RotateRight, s.t("تدوير", "Rotate")) { Store.edit(docId, page.id) { it.turned() } }
             Tool(Icons.Rounded.TextFields, s.t("النص", "Text")) { nav.via("page:$docId:${page.id}", "text:$docId:${page.id}") }
             Tool(Icons.Rounded.Draw, s.t("توقيع", "Sign")) { nav.via("page:$docId:${page.id}", "sign:$docId:${page.id}") }
+            Tool(Icons.Rounded.BorderColor, s.t("كتابة", "Write")) { nav.via("page:$docId:${page.id}", "draw:$docId:${page.id}") }
             Tool(Icons.Rounded.Tune, s.t("ضبط", "Adjust"), tune) { tune = !tune }
+            if (!doc.card) Tool(Icons.Rounded.VerticalSplit, s.t("تقسيم", "Split")) {
+                // What was drawn belongs to one sheet, and halving that could uncover something hidden.
+                if (page.marks.isNotEmpty() || page.traces.isNotEmpty()) notes.say(s.t("أزل الكتابة والتوقيع من الصفحة أولًا", "First remove the writing and signatures from the page"))
+                else once {
+                    val undo = Store.split(docId, page.id)
+                    if (undo == null) notes.say(s.t("تعذّر تقسيم الصفحة", "The page could not be split")) else notes.say(s.t("صارت الصفحة صفحتين", "Now two pages"), s.t("تراجع", "Undo"), undo)
+                }
+            }
             if (doc.pages.size > 1) Tool(Icons.Rounded.DoneAll, s.t("للكل", "For all")) {
-                Store.editAll(docId) { it.copy(look = page.look, light = page.light, contrast = page.contrast) }
+                Store.editAll(docId) { it.copy(look = page.look, light = page.light, contrast = page.contrast, hands = page.hands) }
                 notes.say(s.t("طُبّق الفلتر على كل الصفحات", "The filter is now on every page"))
             }
             Tool(Icons.Rounded.Delete, s.t("حذف", "Delete")) {
@@ -188,12 +207,12 @@ private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, onZoo
 @Composable
 private fun LookStrip(page: Page, onPick: (Look) -> Unit) {
     val s = LocalStrings.current
-    val small by produceState<Map<Look, Bitmap>>(emptyMap(), page.id, page.quad, page.turns) {
+    val small by produceState<Map<Look, Bitmap>>(emptyMap(), page.id, page.quad, page.turns, page.hands) {
         value = withContext(Dispatchers.Default) {
             runCatching {
                 val f = Photos.frame(Photos.read(Store.photo(page.id), 900)!!)
                 val flat = Warp.rotate(Warp.flatten(f, page.quad, 360), page.turns)
-                Look.entries.associateWith { Photos.bitmap(Looks.apply(flat, it)) }
+                Look.entries.associateWith { Photos.bitmap(Looks.apply(flat, it, hands = page.hands)) }
             }.getOrDefault(emptyMap())
         }
     }

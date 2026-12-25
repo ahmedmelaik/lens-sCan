@@ -12,6 +12,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import com.lensscan.app.data.Folders
 import com.lensscan.app.data.Marks
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
@@ -23,6 +24,7 @@ class LensScanApp : Application() {
     override fun onCreate() {
         super.onCreate()
         Settings.load(this)
+        Folders.load(this)
         Store.load(this)
         Marks.load(this)
         Texts.load(this)
@@ -47,6 +49,10 @@ class MainActivity : ComponentActivity() {
             LensScanTheme(Settings.lang, dark, Settings.style) { Root(incoming) }
         }
     }
+
+    override fun onStop() { super.onStop(); Folders.left() }
+
+    override fun onStart() { super.onStart(); Folders.back() }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

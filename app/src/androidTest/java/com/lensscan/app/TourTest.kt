@@ -10,7 +10,9 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.lensscan.app.core.PaperSize
+import com.lensscan.app.data.Backup
 import com.lensscan.app.data.Export
+import com.lensscan.app.data.Folders
 import com.lensscan.app.data.Marks
 import com.lensscan.app.data.PdfIn
 import com.lensscan.app.data.PhotoSource
@@ -55,6 +57,18 @@ class TourTest {
         phone.swipe(phone.displayWidth / 2, (h * from).toInt(), phone.displayWidth / 2, (h * to).toInt(), 30)
         phone.waitForIdle()
         Thread.sleep(800)
+    }
+
+    private fun reach(text: String) { repeat(6) { if (phone.wait(Until.hasObject(By.text(text)), 1500)) return; scroll(0.7f, 0.4f) } }
+
+    /** Moves the row of tools along until the one with this name can be seen. */
+    private fun tool(text: String) {
+        repeat(4) {
+            if (phone.wait(Until.hasObject(By.text(text)), 1500)) return@repeat
+            val y = (phone.displayHeight * 0.925f).toInt()
+            phone.swipe((phone.displayWidth * 0.2f).toInt(), y, (phone.displayWidth * 0.75f).toInt(), y, 25)
+        }
+        tap(text)
     }
 
     private fun <T> main(block: () -> T): T { var r: Result<T>? = null; ins.runOnMainSync { r = runCatching(block) }; return r!!.getOrThrow() }
@@ -134,8 +148,11 @@ class TourTest {
         pdfs()
         cards()
         phone.pressBack()
+        book()
+        folders()
+        backup()
         // The older documents are farther down.
-        scroll(0.75f, 0.3f)
+        reach("ملف العمل")
         tap("ملف العمل")
 
         // Undo brings a deleted document back.
@@ -261,5 +278,107 @@ class TourTest {
         fill("بطاقتي", listOf("table.jpg", "note.jpg"), true)
         tap("بطاقتي")
         shot("33-card")
+    }
+
+    /** An open book becomes two flat pages; one of them is written on, and what is hidden there is gone from its text too. */
+    private fun book() {
+        fill("ورقة بيد وظل", listOf("hands.jpg")).let { id -> Store.out(main { Store.doc(id)!!.pages[0] })!!.copyTo(File(shots, "hands.jpg"), true) }
+        val id = fill("صفحات الكتاب", listOf("book.jpg"))
+        reach("صفحات الكتاب")
+        tap("صفحات الكتاب")
+        tap("1")
+        tool("تقسيم")
+        until("splitting", 60) { Store.doc(id)!!.pages.let { p -> p.size == 2 && p.all { it.ready } } }
+        shot("40-split")
+        for (i in 0..1) Store.out(main { Store.doc(id)!!.pages[i] })!!.copyTo(File(shots, "book-$i.jpg"), true)
+        until("reading the book", 200) { Store.doc(id)!!.pages.all { Texts.of(it) != null } }
+        val before = main { Texts.of(Store.doc(id)!!.pages[0])!!.words.size }
+        assertTrue("words in the book: $before", before > 40)
+        tool("ضبط")
+        shot("41-adjust")
+        tap("ضبط")
+        tool("كتابة")
+        shot("42-draw")
+        val w = phone.displayWidth
+        val h = phone.displayHeight
+        phone.swipe((w * 0.75f).toInt(), (h * 0.3f).toInt(), (w * 0.35f).toInt(), (h * 0.3f).toInt(), 30)
+        tap("إخفاء")
+        phone.swipe((w * 0.3f).toInt(), (h * 0.4f).toInt(), (w * 0.75f).toInt(), (h * 0.47f).toInt(), 30)
+        shot("43-drawn")
+        tap("تم")
+        val hit = main { Store.doc(id)!!.pages.indexOfFirst { it.traces.isNotEmpty() } }
+        assertTrue("nothing was drawn", hit >= 0)
+        assertEquals(2, main { Store.doc(id)!!.pages[hit].traces.size })
+        until("drawing", 60) { Store.doc(id)!!.pages[hit].ready }
+        shot("44-hidden")
+        val after = main { Texts.of(Store.doc(id)!!.pages[hit])!! }
+        File(shots, "hidden.txt").writeText("$before words before, ${after.words.size} after\n${after.text}")
+        assertTrue("$before -> ${after.words.size}", after.words.size < before)
+        val d = main { Store.doc(id)!! }
+        runBlocking { Export.word(app, d.pages, "كتاب") }!!.copyTo(File(shots, "book.docx"), true)
+        runBlocking { Export.pdf(app, d, "كتاب", Quality.BEST, PaperSize.A4, false, null, "نسخة للبنك فقط") }!!.copyTo(File(shots, "book.pdf"), true)
+        tool("النص")
+        shot("45-text-word")
+        repeat(3) { phone.pressBack(); phone.waitForIdle() }
+        repeat(4) { scroll(0.4f, 0.8f) }
+    }
+
+    /** A folder is made, locked with the phone's own lock, closed and opened again. */
+    private fun folders() {
+        phone.executeShellCommand("locksettings set-pin 1234")
+        val id = main { Store.docs.first { it.name == "ورقة بيد وظل" }.id }
+        reach("مجلد جديد")
+        shot("50-chips")
+        tap("مجلد جديد")
+        phone.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000).text = "أوراق خاصة"
+        tap("إنشاء")
+        assertEquals(1, main { Folders.all.size })
+        main { Store.change(id) { it.copy(folder = Folders.all[0].id) } }
+        shot("51-folder")
+        tap("قفل المجلد بالبصمة")
+        pin()
+        until("locking", 20) { Folders.all[0].locked && Folders.open.size == 1 }
+        // As after a minute away.
+        main { Folders.current = ""; Folders.close() }
+        shot("52-locked")
+        assertTrue(!phone.hasObject(By.text("ورقة بيد وظل")))
+        tap("أوراق خاصة")
+        pin()
+        until("unlocking", 20) { Folders.open.size == 1 }
+        assertTrue(phone.wait(Until.hasObject(By.text("ورقة بيد وظل")), 5000))
+        tap("ورقة بيد وظل")
+        main { Folders.close() }
+        phone.waitForIdle()
+        assertTrue("cover over an open document", phone.wait(Until.hasObject(By.text("هذا المجلد مقفل")), 5000))
+        phone.pressBack()
+        shot("53-closed-folder")
+        main { Folders.lock(Folders.all[0].id, false); Folders.current = "" }
+        phone.executeShellCommand("locksettings clear --old 1234")
+    }
+
+    private fun pin() {
+        Thread.sleep(2500)
+        phone.executeShellCommand("input text 1234")
+        Thread.sleep(800)
+        phone.executeShellCommand("input keyevent 66")
+        phone.waitForIdle()
+    }
+
+    /** Everything goes to one file, one document is wiped from the phone, and comes back whole. */
+    private fun backup() {
+        val zip = File(app.cacheDir, "all.zip")
+        assertTrue(runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { Backup.save(app, Uri.fromFile(zip)) } })
+        val d = main { Store.docs.first { it.name == "صفحات الكتاب" } }
+        main { Store.delete(d.id) }
+        d.pages.forEach { p -> Store.kept(p).forEach { File(Store.files, it).delete() } }
+        val r = runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { Backup.load(app, Uri.fromFile(zip)) } }
+        assertEquals(1, r?.first)
+        until("restoring", 60) { Store.doc(d.id)!!.pages.let { p -> p.size == 2 && p.all { it.ready } } }
+        val back = main { Store.doc(d.id)!! }
+        assertEquals(d.pages.map { it.traces }, back.pages.map { it.traces })
+        until("restored words", 20) { back.pages.all { Texts.of(it) != null } }
+        val bad = File(app.cacheDir, "bad.zip").apply { writeText("no zip") }
+        assertEquals(null, runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { Backup.load(app, Uri.fromFile(bad)) } })
+        File(shots, "backup.txt").writeText("${zip.length()} bytes for ${main { Store.docs.size }} documents")
     }
 }

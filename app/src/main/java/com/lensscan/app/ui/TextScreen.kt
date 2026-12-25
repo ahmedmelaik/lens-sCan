@@ -19,6 +19,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -53,6 +54,7 @@ fun TextScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
     val doc = Store.doc(docId)
     val page = Store.page(docId, pageId)
     if (doc == null || page == null) { LaunchedEffect(Unit) { nav.leave("text:$docId") }; return }
+    val once = rememberOnce()
     var whole by rememberSaveable { mutableStateOf(false) }
     val pages = if (whole) doc.pages else listOf(page)
     LaunchedEffect(pages.map { it.id + it.place }) { pages.asReversed().forEach { Texts.ask(it) } }
@@ -77,13 +79,19 @@ fun TextScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
         }
         if (text.isNotEmpty()) {
             Hint(s.t("راجع الأرقام والأسماء قبل استخدامها، فقد تقع أخطاء في القراءة", "Check numbers and names before using them; reading can go wrong"), Modifier.fillMaxWidth().padding(horizontal = 24.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
                 PillButton(s.t("نسخ الكل", "Copy all"), Icons.Rounded.ContentCopy, Modifier.weight(1f)) {
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(doc.name, text))
                     // Newer phones show a message of their own.
                     if (Build.VERSION.SDK_INT < 33) notes.say(s.t("نُسخ النص", "Text copied"))
                 }
                 PillButton(s.t("مشاركة", "Share"), Icons.Rounded.Share, Modifier.weight(1f), dark = false) { Export.shareText(context, text, doc.name) }
+            }
+            PillButton(s.t("ملف Word", "Word file"), Icons.Rounded.Description, Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 14.dp), dark = false, busy = once.busy || null in read) {
+                once {
+                    val f = Export.word(context, pages, doc.name)
+                    if (f != null) Export.share(context, listOf(f), Export.WORD, doc.name) else notes.say(s.t("تعذّر إنشاء الملف", "The file could not be made"))
+                }
             }
         }
     }

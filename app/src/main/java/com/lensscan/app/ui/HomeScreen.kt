@@ -5,6 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,19 +24,24 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Badge
+import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DocumentScanner
 import androidx.compose.material.icons.rounded.Draw
-import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -58,15 +64,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.lensscan.app.core.Reading
 import com.lensscan.app.data.Doc
+import com.lensscan.app.data.Folders
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
 import com.lensscan.app.data.Texts
+import com.lensscan.app.ui.components.Chip
 import com.lensscan.app.ui.components.Field
 import com.lensscan.app.ui.components.Hint
 import com.lensscan.app.ui.components.PagePicture
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.ScanArt
 import com.lensscan.app.ui.components.SwipeCapsule
+import com.lensscan.app.ui.components.bleed
 import com.lensscan.app.ui.theme.Bam
 
 private val TileSun = Color(0xFFF5D27A)
@@ -80,7 +89,14 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
     val s = LocalStrings.current
     var find by rememberSaveable { mutableStateOf("") }
     var naming by remember { mutableStateOf<Doc?>(null) }
-    val all = Store.docs
+    var moving by remember { mutableStateOf<Doc?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    var retitle by remember { mutableStateOf(false) }
+    val gate = rememberGate(notes)
+    val folder = Folders.of(Folders.current)
+    val shut = folder != null && Folders.shut(folder.id)
+    // Papers of a locked folder show only inside it.
+    val all = Store.docs.filter { if (folder != null) it.folder == folder.id && !shut else !Folders.isLocked(it) }
     val shown = if (find.isBlank()) all else Reading.fold(find.trim()).let { f -> all.filter { Reading.fold(it.name).contains(f) || Texts.has(it, f) } }
     val wide = GridItemSpan(2)
     Box(Modifier.fillMaxSize()) {
@@ -106,7 +122,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
             item { Tile(s.t("بطاقة", "ID card"), s.t("الوجهان في ورقة", "Both sides, one sheet"), Icons.Rounded.Badge, TileLilac) { nav.open("camera::card") } }
             item { Tile(s.t("ملف PDF", "PDF file"), s.t("افتحه وعدّل صفحاته", "Open it, change its pages"), Icons.Rounded.UploadFile, TileMint, pickPdf) }
             item { Tile(s.t("توقيعاتي", "Signatures"), s.t("التوقيعات والأختام", "Signatures and stamps"), Icons.Rounded.Draw, TileRose) { nav.open("marks") } }
-            if (all.isEmpty()) item(span = { wide }) {
+            if (Store.docs.isEmpty() && Folders.all.isEmpty()) item(span = { wide }) {
                 Column(Modifier.fillMaxWidth().padding(top = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     ScanArt()
                     Text(s.t("لا مستندات بعد", "No documents yet"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 14.dp))
@@ -115,18 +131,41 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
             } else {
                 item(span = { wide }) {
                     Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(s.t("مستنداتي", "My documents"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                        Text(s.docs(all.size), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+                        Text(folder?.name ?: s.t("مستنداتي", "My documents"), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        if (folder == null) Text(if (all.isEmpty()) "" else s.docs(all.size), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+                        else if (!shut) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            RoundButton(if (folder.locked) Icons.Rounded.LockOpen else Icons.Rounded.Lock, if (folder.locked) s.t("إلغاء قفل المجلد", "Remove the lock") else s.t("قفل المجلد بالبصمة", "Lock with fingerprint")) {
+                                if (folder.locked) { Folders.lock(folder.id, false); notes.say(s.t("أُزيل القفل", "Lock removed")) }
+                                else gate { Folders.lock(folder.id, true); notes.say(s.t("يُقفل المجلد عند إغلاق التطبيق أو تركه دقيقة", "The folder locks when the app is closed or left for a minute")) }
+                            }
+                            RoundButton(Icons.Rounded.Edit, s.t("تغيير اسم المجلد", "Rename folder")) { retitle = true }
+                            RoundButton(Icons.Rounded.Delete, s.t("حذف المجلد", "Delete folder")) {
+                                notes.say(s.t("حُذف المجلد وبقيت مستنداته", "Folder deleted; its documents stay"), s.t("تراجع", "Undo"), Folders.remove(folder.id))
+                            }
+                        }
                     }
                 }
+                item(span = { wide }) {
+                    Row(Modifier.bleed(20.dp).horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 6.dp), Arrangement.spacedBy(10.dp)) {
+                        Chip(s.t("الكل", "All"), folder == null) { Folders.current = "" }
+                        Folders.all.forEach { f ->
+                            Chip(f.name, folder?.id == f.id, if (f.locked) Icons.Rounded.Lock else Icons.Rounded.Folder) {
+                                if (Folders.shut(f.id)) gate { Folders.unlock(f.id); Folders.current = f.id } else Folders.current = f.id
+                            }
+                        }
+                        Chip(s.t("مجلد جديد", "New folder"), false, Icons.Rounded.CreateNewFolder) { adding = true }
+                    }
+                }
+                if (shut) item(span = { wide }) { Locked(Modifier.fillMaxWidth()) { gate { Folders.unlock(folder!!.id) } } }
                 if (all.size > 1) item(span = { wide }) { Field(find, s.t("ابحث بالاسم أو بكلمة في الصفحات", "Search names and page text"), icon = Icons.Rounded.Search) { find = it } }
                 items(shown, key = { it.id }) { d ->
-                    DocCard(d, Modifier.animateItem(), onOpen = { nav.open("doc:${d.id}") }, onName = { naming = d }) {
+                    DocCard(d, Modifier.animateItem(), onOpen = { nav.open("doc:${d.id}") }, onName = { naming = d }, onMove = { moving = d }) {
                         val undo = Store.delete(d.id)
                         notes.say(s.t("حُذف المستند", "Document deleted"), s.t("تراجع", "Undo"), undo)
                     }
                 }
-                if (shown.isEmpty()) item(span = { wide }) { Hint(s.t("لا نتيجة في الأسماء ولا في الصفحات", "Nothing found in names or pages"), Modifier.fillMaxWidth().padding(24.dp)) }
+                if (all.isEmpty() && !shut) item(span = { wide }) { Hint(if (folder != null) s.t("المجلد فارغ. صوّر مستندًا الآن، أو انقل إليه بالضغط مطولًا على مستند.", "This folder is empty. Scan something now, or long-press a document to move it here.") else s.t("كل مستنداتك في المجلدات", "All your documents are in folders"), Modifier.fillMaxWidth().padding(24.dp)) }
+                if (shown.isEmpty() && all.isNotEmpty()) item(span = { wide }) { Hint(s.t("لا نتيجة في الأسماء ولا في الصفحات", "Nothing found in names or pages"), Modifier.fillMaxWidth().padding(24.dp)) }
             }
         }
         SwipeCapsule(
@@ -134,6 +173,9 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
             Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 20.dp, vertical = 16.dp),
         ) { nav.open("camera::doc") }
     }
+    moving?.let { d -> MoveDialog(d) { moving = null } }
+    if (adding) AskDialog(s.t("مجلد جديد", "New folder"), "", s.t("إنشاء", "Create"), { adding = false }) { Folders.current = Folders.add(it) }
+    if (retitle && folder != null) AskDialog(s.t("اسم المجلد", "Folder name"), folder.name, s.t("حفظ", "Save"), { retitle = false }) { Folders.rename(folder.id, it) }
     naming?.let { d -> NameDialog(d.name, { naming = null }) { n -> Store.change(d.id) { it.copy(name = n) } } }
 }
 
@@ -149,7 +191,7 @@ private fun Tile(title: String, sub: String, icon: ImageVector, color: Color, on
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DocCard(d: Doc, modifier: Modifier, onOpen: () -> Unit, onName: () -> Unit, onDelete: () -> Unit) {
+private fun DocCard(d: Doc, modifier: Modifier, onOpen: () -> Unit, onName: () -> Unit, onMove: () -> Unit, onDelete: () -> Unit) {
     val s = LocalStrings.current
     var menu by remember { mutableStateOf(false) }
     Column(modifier.clip(RoundedCornerShape(18.dp)).combinedClickable(onLongClick = { menu = true }, onLongClickLabel = s.t("خيارات", "Options"), onClick = onOpen).padding(6.dp)) {
@@ -159,6 +201,7 @@ private fun DocCard(d: Doc, modifier: Modifier, onOpen: () -> Unit, onName: () -
             PagePicture(d.pages.firstOrNull(), Modifier.fillMaxSize().shadow(6.dp, RoundedCornerShape(12.dp)), 12.dp)
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(s.t("تغيير الاسم", "Rename")) }, { menu = false; onName() }, leadingIcon = { Icon(Icons.Rounded.Edit, null) })
+                DropdownMenuItem({ Text(s.t("نقل إلى مجلد", "Move to a folder")) }, { menu = false; onMove() }, leadingIcon = { Icon(Icons.Rounded.Folder, null) })
                 DropdownMenuItem({ Text(s.t("حذف", "Delete")) }, { menu = false; onDelete() }, leadingIcon = { Icon(Icons.Rounded.Delete, null) })
             }
         }

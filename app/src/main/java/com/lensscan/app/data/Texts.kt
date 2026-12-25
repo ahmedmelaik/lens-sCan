@@ -10,6 +10,7 @@ import com.googlecode.tesseract.android.TessBaseAPI
 import com.googlecode.tesseract.android.TessBaseAPI.PageIteratorLevel
 import com.lensscan.app.core.Look
 import com.lensscan.app.core.Reading
+import com.lensscan.app.core.Trace
 import com.lensscan.app.core.Word
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,8 +64,29 @@ object Texts {
         }
     }
 
-    /** Null while the page has not been read as it is now. */
-    fun of(p: Page): PageText? = all[p.id]?.takeIf { it.place == p.place }
+    /** Takes in the words that came with a backup. */
+    fun restored(pages: List<Page>) {
+        scope.launch {
+            val came = withContext(Dispatchers.IO) { pages.mapNotNull { p -> runCatching { p.id to parse(Store.words(p.id).readText()) }.getOrNull() }.toMap() }
+            all = came + all
+            wake()
+        }
+    }
+
+    /** What is left of a page's words after some were hidden or rubbed out. */
+    private val left = object : LinkedHashMap<String, Pair<PageText, PageText>>() {
+        override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Pair<PageText, PageText>>?) = size > 200
+    }
+
+    /** Null while the page has not been read as it is now. Words the user hid are not in it. */
+    fun of(p: Page): PageText? {
+        val t = all[p.id]?.takeIf { it.place == p.place } ?: return null
+        if (p.traces.isEmpty()) return t
+        synchronized(left) {
+            left[p.id + p.wish]?.let { if (it.first === t) return it.second }
+            return PageText(t.place, Trace.left(t.words, p.traces)).also { left[p.id + p.wish] = t to it }
+        }
+    }
 
     fun has(d: Doc, folded: String) = d.pages.any { p -> of(p)?.folded?.contains(folded) == true }
 

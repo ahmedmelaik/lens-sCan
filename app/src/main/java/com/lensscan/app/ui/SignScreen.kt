@@ -76,7 +76,7 @@ fun SignScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
     if (page == null) { LaunchedEffect(Unit) { nav.leave("sign:$docId") }; return }
     val card = Store.doc(docId)?.card == true
     val scope = rememberCoroutineScope()
-    val clean by produceState<Bitmap?>(null, pageId) { value = withContext(Dispatchers.Default) { runCatching { Store.render(page, card, 1500) }.getOrNull() } }
+    val clean by produceState<Bitmap?>(null, pageId) { value = withContext(Dispatchers.Default) { runCatching { Photos.finish(Store.render(page, card, 1500), page.copy(marks = emptyList())) }.getOrNull() } }
     var marks by remember { mutableStateOf(page.marks) }
     var held by remember { mutableIntStateOf(page.marks.lastIndex) }
     val pics = remember { mutableStateMapOf<String, Bitmap>() }

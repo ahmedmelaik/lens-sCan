@@ -61,6 +61,24 @@ object Warp {
         return Frame(out, w, h)
     }
 
+    /** Where the point ([u], [v]) of the flat sheet, 0..1, lies in the photo of [w] x [h], also 0..1. */
+    fun point(quad: Quad, w: Int, h: Int, u: Float, v: Float): Pair<Float, Float> {
+        val m = homography(Array(4) { doubleArrayOf(quad.x(it).toDouble() * w, quad.y(it).toDouble() * h) })
+        val z = 1 / (m[6] * u + m[7] * v + 1)
+        return ((m[0] * u + m[1] * v + m[2]) * z / w).toFloat() to ((m[3] * u + m[4] * v + m[5]) * z / h).toFloat()
+    }
+
+    /** The other way round: from a point of the photo to the flat sheet. Both 0..1. */
+    fun back(quad: Quad, x: Float, y: Float): Pair<Float, Float> {
+        val m = homography(Array(4) { doubleArrayOf(quad.x(it).toDouble(), quad.y(it).toDouble()) })
+        val a = m[0] - x * m[6]
+        val b = m[1] - x * m[7]
+        val c = m[3] - y * m[6]
+        val d = m[4] - y * m[7]
+        val det = (a * d - b * c).let { if (abs(it) < 1e-9) 1e-9 else it }
+        return (((x - m[2]) * d - b * (y - m[5])) / det).toFloat() to ((a * (y - m[5]) - c * (x - m[2])) / det).toFloat()
+    }
+
     /** Quarter turns clockwise. */
     fun rotate(f: Frame, turns: Int): Frame {
         val t = ((turns % 4) + 4) % 4
