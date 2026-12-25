@@ -1,0 +1,8 @@
+
+com.lensscan.app.BenchTest:.
+
+Time: 6.595
+
+OK (1 test)
+
+

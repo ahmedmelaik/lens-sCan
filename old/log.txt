@@ -1,0 +1,60 @@
+12-25 08:48:03.423  7026  7026 W om.lensscan.app: Unexpected CPU variant for x86: x86_64.
+12-25 08:48:03.423  7026  7026 W om.lensscan.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 08:48:03.602  7026  7026 E om.lensscan.app: Not starting debugger since process cannot load the jdwp agent.
+12-25 08:48:03.690   901   949 W Looper  : Slow dispatch took 41ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@cd77a65 m=0
+12-25 08:48:05.412   541   560 W system_server: Failed to determine oat file name for dex location /data/app/~~eD5-bvrvmT9M4xOlgHjQjw==/com.lensscan.app-LHtbdHyeXyNn2xociD7c2w==/base.apk: Dalvik cache directory does not exist
+12-25 08:48:05.412   541   560 W ziparchive: Unable to open '/data/app/~~eD5-bvrvmT9M4xOlgHjQjw==/com.lensscan.app-LHtbdHyeXyNn2xociD7c2w==/base.dm': No such file or directory
+12-25 08:48:06.120   541  2043 W InputManager-JNI: Input channel object 'a4f5080 Splash Screen com.lensscan.app (client)' was disposed without first being removed with the input manager!
+12-25 08:48:06.849  7026  7026 I Choreographer: Skipped 163 frames!  The application may be doing too much work on its main thread.
+12-25 08:48:08.515   541  2761 W ActivityTaskManager: Force removing ActivityRecord{8ff8d26 u0 com.lensscan.app/.MainActivity t20 f}}: app died, no saved state
+12-25 08:48:08.613   541   564 W WindowManager: Failed to deliver inset control state change to w=Window{320b61 u0 com.lensscan.app/com.lensscan.app.MainActivity}
+12-25 08:48:08.613   541   564 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-25 08:48:08.613   541   564 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-25 08:48:08.613   541   564 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-25 08:48:08.613   541   564 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-25 08:48:08.613   541   564 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-25 08:48:08.649   541   813 W InputManager-JNI: Input channel object '320b61 com.lensscan.app/com.lensscan.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:48:08.818   541   564 W WindowManager: Failed to deliver inset control state change to w=Window{320b61 u0 com.lensscan.app/com.lensscan.app.MainActivity EXITING}
+12-25 08:48:09.059   541  2595 W WindowManager: Exception thrown during dispatchAppVisibility Window{320b61 u0 com.lensscan.app/com.lensscan.app.MainActivity EXITING}
+12-25 08:48:11.691  7079  7079 W om.lensscan.app: Unexpected CPU variant for x86: x86_64.
+12-25 08:48:11.691  7079  7079 W om.lensscan.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 08:48:11.837  7079  7079 E om.lensscan.app: Not starting debugger since process cannot load the jdwp agent.
+12-25 08:48:13.497   541   560 W system_server: Failed to determine oat file name for dex location /data/app/~~eD5-bvrvmT9M4xOlgHjQjw==/com.lensscan.app-LHtbdHyeXyNn2xociD7c2w==/base.apk: Dalvik cache directory does not exist
+12-25 08:48:13.498   541   560 W ziparchive: Unable to open '/data/app/~~eD5-bvrvmT9M4xOlgHjQjw==/com.lensscan.app-LHtbdHyeXyNn2xociD7c2w==/base.dm': No such file or directory
+12-25 08:48:14.079   541   614 W InputManager-JNI: Input channel object 'd1e3eb8 Splash Screen com.lensscan.app (client)' was disposed without first being removed with the input manager!
+12-25 08:48:15.009  7079  7079 I Choreographer: Skipped 165 frames!  The application may be doing too much work on its main thread.
+12-25 08:48:16.567   541  2595 W ActivityTaskManager: Force removing ActivityRecord{d162b1e u0 com.lensscan.app/.MainActivity t21 f}}: app died, no saved state
+12-25 08:48:16.623   541   564 W WindowManager: Failed to deliver inset control state change to w=Window{23f5239 u0 com.lensscan.app/com.lensscan.app.MainActivity}
+12-25 08:48:16.623   541   564 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-25 08:48:16.623   541   564 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-25 08:48:16.623   541   564 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-25 08:48:16.623   541   564 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-25 08:48:16.623   541   564 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-25 08:48:16.628   541   890 W InputManager-JNI: Input channel object '23f5239 com.lensscan.app/com.lensscan.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:48:17.035   541   564 W WindowManager: Failed to deliver inset control state change to w=Window{23f5239 u0 com.lensscan.app/com.lensscan.app.MainActivity EXITING}
+12-25 08:48:17.257   541  2594 W WindowManager: Exception thrown during dispatchAppVisibility Window{23f5239 u0 com.lensscan.app/com.lensscan.app.MainActivity EXITING}
+12-25 08:48:19.756  7148  7148 W om.lensscan.app: Unexpected CPU variant for x86: x86_64.
+12-25 08:48:19.756  7148  7148 W om.lensscan.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 08:48:19.953  7148  7148 E om.lensscan.app: Not starting debugger since process cannot load the jdwp agent.
+12-25 08:48:20.054   901   949 W Looper  : Slow dispatch took 39ms wmshell.anim h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@cd77a65 m=0
+12-25 08:48:21.522   541   560 W system_server: Failed to determine oat file name for dex location /data/app/~~eD5-bvrvmT9M4xOlgHjQjw==/com.lensscan.app-LHtbdHyeXyNn2xociD7c2w==/base.apk: Dalvik cache directory does not exist
+12-25 08:48:21.522   541   560 W ziparchive: Unable to open '/data/app/~~eD5-bvrvmT9M4xOlgHjQjw==/com.lensscan.app-LHtbdHyeXyNn2xociD7c2w==/base.dm': No such file or directory
+12-25 08:48:22.086   541  2761 W InputManager-JNI: Input channel object '85bf77f Splash Screen com.lensscan.app (client)' was disposed without first being removed with the input manager!
+12-25 08:48:22.955  7148  7148 I Choreographer: Skipped 164 frames!  The application may be doing too much work on its main thread.
+12-25 08:48:24.569   541  2761 W ActivityTaskManager: Force removing ActivityRecord{ac00152 u0 com.lensscan.app/.MainActivity t22 f}}: app died, no saved state
+12-25 08:48:24.635   541   564 W WindowManager: Failed to deliver inset control state change to w=Window{b6dda14 u0 com.lensscan.app/com.lensscan.app.MainActivity}
+12-25 08:48:24.635   541   564 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1337)
+12-25 08:48:24.635   541   564 W WindowManager: 	at android.view.Choreographer$CallbackRecord.run(Choreographer.java:1348)
+12-25 08:48:24.635   541   564 W WindowManager: 	at android.view.Choreographer.doCallbacks(Choreographer.java:952)
+12-25 08:48:24.635   541   564 W WindowManager: 	at android.view.Choreographer.doFrame(Choreographer.java:878)
+12-25 08:48:24.635   541   564 W WindowManager: 	at android.view.Choreographer$FrameDisplayEventReceiver.run(Choreographer.java:1322)
+12-25 08:48:24.643   541   813 W InputManager-JNI: Input channel object 'b6dda14 com.lensscan.app/com.lensscan.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-25 08:48:24.746   541   564 W WindowManager: Failed to deliver inset control state change to w=Window{b6dda14 u0 com.lensscan.app/com.lensscan.app.MainActivity EXITING}
+12-25 08:48:24.987   541   890 W WindowManager: Exception thrown during dispatchAppVisibility Window{b6dda14 u0 com.lensscan.app/com.lensscan.app.MainActivity EXITING}
+12-25 08:48:27.691  7201  7201 W om.lensscan.app: Unexpected CPU variant for x86: x86_64.
+12-25 08:48:27.691  7201  7201 W om.lensscan.app: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 08:48:27.853  7201  7201 E om.lensscan.app: Not starting debugger since process cannot load the jdwp agent.
+12-25 08:48:29.502   541   560 W system_server: Failed to determine oat file name for dex location /data/app/~~eD5-bvrvmT9M4xOlgHjQjw==/com.lensscan.app-LHtbdHyeXyNn2xociD7c2w==/base.apk: Dalvik cache directory does not exist
+12-25 08:48:29.502   541   560 W ziparchive: Unable to open '/data/app/~~eD5-bvrvmT9M4xOlgHjQjw==/com.lensscan.app-LHtbdHyeXyNn2xociD7c2w==/base.dm': No such file or directory
+12-25 08:48:30.049   541   890 W InputManager-JNI: Input channel object '3403917 Splash Screen com.lensscan.app (client)' was disposed without first being removed with the input manager!
+12-25 08:48:30.759  7201  7201 I Choreographer: Skipped 147 frames!  The application may be doing too much work on its main thread.

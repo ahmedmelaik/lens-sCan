@@ -1,0 +1,19 @@
+200 documents, 306291 characters
+write the list                     first    732.9 ms, middle    518.8 ms
+read the list                      first    310.8 ms, middle    245.3 ms
+words of all pages there after               6752 ms
+main thread: rename a document     first    269.2 ms, middle      2.5 ms
+main thread: longest stop, search contract       650 ms
+main thread: longest stop, search invoicez      1237 ms
+PDF of ten pages, BEST             first   1549.3 ms, middle   1091.1 ms
+PDF of ten pages, MEDIUM           first    831.0 ms, middle    781.2 ms
+ten pictures, MEDIUM               first     95.9 ms, middle    104.5 ms
+search                             first     71.4 ms, middle     65.5 ms
+read a photo                       first     36.5 ms, middle     34.9 ms
+make a page, SCAN                  first   2536.5 ms, middle   1001.5 ms
+make a page, SOFT                  first    999.5 ms, middle   1044.8 ms
+make a page, PHOTO                 first    251.3 ms, middle    251.3 ms
+from a photo to the finished page  first   3099.8 ms, middle   1757.6 ms
+open a page for the list           first      8.6 ms, middle      7.9 ms
+save a page                        first     34.2 ms, middle     29.4 ms
+read the words                     first   2896.2 ms, middle   2747.1 ms
