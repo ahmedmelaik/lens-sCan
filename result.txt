@@ -1,0 +1,22 @@
+
+com.lensscan.app.BenchTest:.
+Error in measure(com.lensscan.app.BenchTest):
+java.lang.IndexOutOfBoundsException: Empty list doesn't contain element at index 9.
+	at kotlin.collections.EmptyList.get(Collections.kt:37)
+	at kotlin.collections.EmptyList.get(Collections.kt:25)
+	at com.lensscan.app.BenchTest.measure$lambda$16$lambda$15(BenchTest.kt:116)
+	at com.lensscan.app.BenchTest.$r8$lambda$pDDQOGIaCA81vFV1glkKLcZku_w(Unknown Source:0)
+	at com.lensscan.app.BenchTest$$ExternalSyntheticLambda6.run(D8$$SyntheticClass:0)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:524)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at android.app.Instrumentation$SyncRunnable.run(Instrumentation.java:2616)
+	at android.os.Handler.handleCallback(Handler.java:995)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:248)
+	at android.os.Looper.loop(Looper.java:338)
+	at android.app.ActivityThread.main(ActivityThread.java:9067)
+	at java.lang.reflect.Method.invoke(Native Method)
+	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:593)
+	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:932)
+
+com.lensscan.app.TourTest:
