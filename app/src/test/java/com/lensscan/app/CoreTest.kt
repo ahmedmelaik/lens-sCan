@@ -9,7 +9,9 @@ import com.lensscan.app.core.Pdf
 import com.lensscan.app.core.Quad
 import com.lensscan.app.core.Reading
 import com.lensscan.app.core.Tip
+import com.lensscan.app.core.Titles
 import com.lensscan.app.core.Trace
+import com.lensscan.app.core.Vault
 import com.lensscan.app.core.Warp
 import com.lensscan.app.core.Word
 import com.lensscan.app.ui.Steady
@@ -257,5 +259,43 @@ class CoreTest {
         while (true) { val e = z.nextEntry ?: break; if (e.name == "word/document.xml") body = z.readBytes().decodeToString() }
         assertTrue("&lt;الأجهزة&gt;" in body && "<w:bidi/>" in body)
         assertEquals(1, Regex("w:type=\"page\"").findAll(body).count())
+    }
+
+    private fun lines(vararg l: Pair<String, Float>): List<Word> {
+        var y = 0.05f
+        return l.flatMapIndexed { n, (t, h) -> t.split(' ').mapIndexed { i, w -> Word(w, 90f, 0.9f - i * 0.05f, y, 0.94f - i * 0.05f, y + h, n) }.also { y += h * 2 } }
+    }
+
+    @Test
+    fun papersGetNamesFromTheirText() {
+        fun best(vararg l: Pair<String, Float>) = Titles.ideas(lines(*l)).firstOrNull()?.takeIf { it.good }?.text
+        val small = 0.012f
+        val body = "نحيط سيادتكم علمًا بأنه قد تم استلام طلبكم رقم 4521 بتاريخ أمس" to small
+        assertEquals("شركة النور للتجارة والتوريدات", best("بسم الله الرحمن الرحيم" to small, "السادة شركة النور للتجارة والتوريدات، تحية طيبة وبعد،" to small, body, body, body))
+        assertEquals("تجديد عقد الإيجار", best("السادة شركة النور" to small, "الموضوع: تجديد عقد الإيجار" to small, body, body, body))
+        assertEquals("فاتورة ضريبية رقم 210", best("فاتورة ضريبية رقم 210" to 0.02f, body, body, body))
+        assertEquals("Rental Agreement", best("Rental Agreement" to 0.03f, "This agreement is made between the owner and the tenant today" to small, body, body))
+        assertNull(best(body, body, body))
+        assertNull(best("4521 / 15-3-2024" to 0.03f, "12500" to 0.03f, body, body))
+        assertTrue(Titles.ideas(emptyList()).isEmpty())
+    }
+
+    @Test
+    fun vaultOpensOnlyWholeAndWithItsPassword() {
+        fun shut(b: ByteArray) = ByteArrayOutputStream().also { o -> Vault.close(o, "كلمة سر 1").use { it.write(b) } }.toByteArray()
+        fun open(b: ByteArray, p: String = "كلمة سر 1") = Vault.open(b.inputStream(), p).use { it.readBytes() }
+        // Around the size of a block, where the last one is easily missed.
+        for (n in listOf(0, 1, 65535, 65536, 65537, 131072, 200_000)) { val b = ByteArray(n).also { Random(1).nextBytes(it) }; assertArrayEquals("$n", b, open(shut(b))) }
+        val b = ByteArray(200_000) { 7 }
+        val c = shut(b)
+        assertTrue(Vault.isOne(c) && !Vault.isOne("PK".toByteArray()))
+        assertTrue(runCatching { open(c, "كلمة سر 2") }.exceptionOrNull() is Vault.Wrong)
+        val block = 65536 + 16
+        val broken = listOf(
+            c.copyOf(c.size - 1), c.copyOf(Vault.HEAD + block), c.copyOf(Vault.HEAD + 2 * block), c.copyOf(Vault.HEAD), c.copyOf(5),
+            c.clone().also { it[Vault.HEAD + block + 9] = (it[Vault.HEAD + block + 9] + 1).toByte() },
+            c.copyOf(Vault.HEAD) + c.copyOfRange(Vault.HEAD + block, Vault.HEAD + 2 * block) + c.copyOfRange(Vault.HEAD, Vault.HEAD + block) + c.copyOfRange(Vault.HEAD + 2 * block, c.size),
+        )
+        broken.forEachIndexed { i, x -> assertTrue("$i", runCatching { open(x) }.exceptionOrNull() is java.io.IOException) }
     }
 }

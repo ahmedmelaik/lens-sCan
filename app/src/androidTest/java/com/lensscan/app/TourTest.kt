@@ -10,6 +10,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.lensscan.app.core.PaperSize
+import com.lensscan.app.core.Vault
 import com.lensscan.app.data.Backup
 import com.lensscan.app.data.Export
 import com.lensscan.app.data.Folders
@@ -109,8 +110,8 @@ class TourTest {
         while (!main(ok)) { assertTrue("took too long: $what", System.currentTimeMillis() < end); Thread.sleep(200) }
     }
 
-    private fun fill(name: String, photos: List<String>, card: Boolean = false): String {
-        val id = main { Store.create(name, card) }
+    private fun fill(name: String, photos: List<String>, card: Boolean = false, own: Boolean = false): String {
+        val id = main { Store.create(name, card, own) }
         for (p in photos) {
             val f = File(app.cacheDir, p)
             ins.context.assets.open(p).use { i -> f.outputStream().use { i.copyTo(it) } }
@@ -182,6 +183,9 @@ class TourTest {
         part("book") { book() }
         part("folders") { folders() }
         part("backup") { backup() }
+        part("backup by hand") { backupByHand() }
+        part("names") { names() }
+        part("merge") { merge() }
         home()
         // The older documents are farther down.
         open("ملف العمل")
@@ -446,8 +450,114 @@ class TourTest {
         val back = main { Store.doc(d.id)!! }
         assertEquals(d.pages.map { it.traces }, back.pages.map { it.traces })
         until("restored words", 20) { back.pages.all { Texts.of(it) != null } }
+        // The same with a password.
+        val shut = File(app.cacheDir, "all.naskh")
+        val start = System.currentTimeMillis()
+        assertTrue(runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { Backup.save(app, Uri.fromFile(shut), "سر طويل 9") } })
+        val took = System.currentTimeMillis() - start
+        fun load(p: String?) = runCatching { runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { Backup.load(app, Uri.fromFile(shut), p) } } }
+        assertTrue(load(null).exceptionOrNull() is Backup.Locked)
+        assertTrue(load("سر طويل 8").exceptionOrNull() is Vault.Wrong)
+        main { Store.delete(d.id) }
+        d.pages.forEach { p -> Store.kept(p).forEach { File(Store.files, it).delete() } }
+        assertEquals(1, load("سر طويل 9").getOrThrow()?.first)
+        until("restoring from the closed file", 60) { Store.doc(d.id)!!.pages.let { p -> p.size == 2 && p.all { it.ready } } }
+        File(shots, "closed.txt").writeText("$took ms, ${shut.length()} bytes, ${zip.length()} open")
+        // Cut short: nothing may come from it.
+        java.io.RandomAccessFile(shut, "rw").use { it.setLength(it.length() - 70_000) }
+        assertEquals(null, load("سر طويل 9").getOrThrow())
         val bad = File(app.cacheDir, "bad.zip").apply { writeText("no zip") }
         assertEquals(null, runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { Backup.load(app, Uri.fromFile(bad)) } })
         File(shots, "backup.txt").writeText("${zip.length()} bytes for ${main { Store.docs.size }} documents")
     }
+
+    private fun type(text: String) { fresh(); phone.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000).text = text; phone.waitForIdle() }
+
+    /** Through Android's own file screens, as the user does it. */
+    private fun backupByHand() {
+        tap("الإعدادات")
+        reach("حفظ نسخة")
+        tap("حفظ نسخة")
+        type("سر طويل 9")
+        shot("60-backup")
+        tap("حفظ")
+        val save = phone.wait(Until.findObject(By.text(java.util.regex.Pattern.compile("(?i)save"))), 10_000)
+        shot("61-picker")
+        save.click()
+        assertTrue("saved", phone.wait(Until.hasObject(By.text("حُفظت النسخة الاحتياطية")), 60_000))
+        shot("62-backup-saved")
+        tap("استرجاع")
+        val file = phone.wait(Until.findObject(By.textStartsWith("Naskh 20")), 10_000)
+        shot("63-open")
+        file.click()
+        assertTrue("asks for the password", phone.wait(Until.hasObject(By.text("كلمة سر النسخة")), 15_000))
+        type("سر طويل 9")
+        shot("64-backup-password")
+        tap("استرجاع")
+        assertTrue("restored", phone.wait(Until.hasObject(By.text("كل ما في النسخة موجود هنا بالفعل")), 60_000))
+    }
+
+    /** A new document is called after its text, until the user chooses a name. */
+    private fun names() {
+        val id = fill("مستند 25 ديسمبر", listOf("arabic.jpg"), own = true)
+        until("naming", 120) { Store.doc(id)!!.name == "شركة النور للتجارة والتوريدات" }
+        val plain = fill("مستند بلا عنوان", listOf("note.jpg"), own = true)
+        until("reading the note", 120) { Texts.of(Store.doc(plain)!!.pages[0]) != null }
+        File(shots, "names.txt").writeText(main { Store.docs.joinToString("\n") { d -> d.name + ": " + Texts.ideas(d).joinToString { "${it.text} (${it.score}, ${it.good})" } } })
+        top()
+        shot("65-named")
+        open("شركة النور للتجارة والتوريدات")
+        tap("تغيير الاسم")
+        type("اسمي")
+        shot("66-ideas")
+        tap("حفظ")
+        until("renaming", 10) { Store.doc(id)!!.let { it.name == "اسمي" && it.plain.isEmpty() } }
+        main { Store.edit(id, Store.doc(id)!!.pages[0].id) { it.copy(light = 5) } }
+        until("making again", 60) { Store.doc(id)!!.pages[0].ready }
+        assertEquals("اسمي", main { Store.doc(id)!!.name })
+    }
+
+    /** Two documents become one and come apart again; copies leave the first ones alone. */
+    private fun merge() {
+        val b = fill("الثاني", listOf("note.jpg", "letter.jpg"))
+        val a = fill("الأول", listOf("table.jpg"))
+        val pages = main { Store.doc(b)!!.pages.map { it.id } }
+        reach("الأول")
+        phone.findObject(By.text("الأول")).longClick()
+        shot("70-menu")
+        tap("دمج مع مستندات أخرى")
+        tap("الثاني")
+        shot("71-merge")
+        tap("دمج")
+        until("merging", 20) { Store.doc(b) == null && Store.doc(a)!!.pages.size == 3 }
+        assertEquals(pages, main { Store.doc(a)!!.pages.drop(1).map { it.id } })
+        shot("72-merged")
+        tap("تراجع")
+        until("undoing", 20) { Store.doc(b)?.pages?.map { it.id } == pages && Store.doc(a)!!.pages.size == 1 }
+        fun <T> on(block: suspend () -> T): T = runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { block() } }
+        assertNotNull(on { Store.merge(a, listOf(b), true) })
+        until("copying", 30) { Store.doc(a)!!.pages.let { p -> p.size == 3 && p.all { it.ready } } }
+        assertEquals(pages, main { Store.doc(b)!!.pages.map { it.id } })
+        assertTrue(main { Store.doc(a)!!.pages.all { Store.out(it)!!.exists() && Store.photo(it.id).exists() && it.id !in pages } })
+
+        home()
+        open("الأول")
+        tap("تقسيم المستند")
+        tap("صفحة 2")
+        shot("73-split")
+        val n = main { Store.docs.size }
+        tap("إنشاء مستند جديد")
+        until("splitting off", 20) { Store.docs.size == n + 1 && Store.doc(a)!!.pages.size == 2 }
+        shot("74-split-done")
+        val before = main { Store.docs.map { it.id }.toSet() }
+        val undo = on { Store.part(a, single(a), "", false) }
+        assertNotNull(undo)
+        assertEquals(null, main { Store.doc(a) })
+        assertEquals(2, main { Store.docs.count { it.id !in before } })
+        main { undo!!() }
+        assertEquals(before, main { Store.docs.map { it.id }.toSet() })
+        assertEquals(2, main { Store.doc(a)!!.pages.size })
+    }
+
+    private fun single(doc: String) = Store.doc(doc)!!.pages.map { listOf(it.id) }
 }

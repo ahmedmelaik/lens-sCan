@@ -22,6 +22,9 @@ Builds are signed with the committed key `keystore/lensscan.jks`, which anyone c
 - Writing: `core/Trace` lines and boxes are kept with the page (`Page.traces`) and drawn when its picture is made. Words under a hiding box or the eraser are left out of search, copied text, PDF and Word by `Texts.of`; never use the raw words. Cropping moves the boxes along (`Page.cropped`).
 - `Page.wish` names the newer choices only where they are used, so an update does not make every old page again.
 - `Folders`: a lock keeps documents out of the list, search and screenshots until the phone's own lock is passed (`ui/Gate`); files are not encrypted. Open folders close after a minute away.
+- Names: `core/Titles` picks a heading, subject line, kind of paper or sender from the words. While `Doc.plain` (the date name) is there, `Texts.name` renames the document after its text; a name the user gives empties `plain`.
+- `Store.merge` and `Store.part` move pages between documents, or copy them with files of their own; both return an undo.
+- `core/Vault` closes a backup with a password (`.naskh`: PBKDF2-SHA256, 600,000 rounds, then AES-256-GCM in numbered blocks). People keep these files, so never change the format without a new mark at the start.
 - `Backup`: one zip with photos, words, lists and signatures; finished pictures are made again on restoring. Documents already there are left alone.
 - `ExportSheet` shares chosen pages as a PDF or as pictures (one for each page, or joined: under one another, or a card's two sides on an A4 sheet) and saves pictures to the gallery (`Export.gallery`).
 - `core/Docx` writes the Word file; `Photos.watermark` is applied only to exported copies.
@@ -30,4 +33,4 @@ Builds are signed with the committed key `keystore/lensscan.jks`, which anyone c
 - The app has no internet permission.
 
 ## Known gaps
-Handwriting is not read. PDF files with a password open only on Android 15 or later. Pages of an opened PDF become pictures. A finger lying over print hides that print for good. Backups are not encrypted.
+Handwriting is not read. PDF files with a password open only on Android 15 or later. Pages of an opened PDF become pictures. A finger lying over print hides that print for good.

@@ -5,16 +5,18 @@ import android.net.Uri
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.lensscan.app.core.Vault
 import java.io.File
+import java.io.InputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * All documents in one zip file: the lists, each page's photo and words, and the signatures. Finished pictures are left
- * out because they can be made again. The file is not encrypted.
+ * out because they can be made again. With a password the zip lies in a [Vault].
  */
 object Backup {
     private const val DOCS = "documents.json"
@@ -26,13 +28,19 @@ object Backup {
     var busy by mutableStateOf(false)
         private set
 
+    /** The file has a password and none was given. */
+    class Locked : Exception()
+
+    /** The password for the file being chosen right now. Kept here only, so it is gone when the app is closed. */
+    var secret: String? = null
+
     /** Returns whether the whole file was written. */
-    suspend fun save(context: Context, to: Uri): Boolean {
+    suspend fun save(context: Context, to: Uri, password: String? = null): Boolean {
         val docs = Store.docs
         val folders = Folders.all
         val marks = Marks.all
         return work {
-            context.contentResolver.openOutputStream(to, "wt")!!.buffered().use { write(it, docs, folders, marks) }
+            context.contentResolver.openOutputStream(to, "wt")!!.buffered().use { o -> write(if (password == null) o else Vault.close(o, password), docs, folders, marks) }
             true
         } ?: false
     }
@@ -47,8 +55,23 @@ object Backup {
         for (m in marks) if (m.exists()) put("marks/${m.name}", m.inputStream())
     }
 
-    /** How many documents came back, and how many the file holds; null when it is no backup of ours. */
-    suspend fun load(context: Context, from: Uri): Pair<Int, Int>? {
+    /** Our file as a plain zip. */
+    private fun unlock(from: InputStream, password: String?): InputStream {
+        val s = from.buffered()
+        s.mark(Vault.HEAD)
+        val start = ByteArray(8)
+        var n = 0
+        while (n < start.size) { val k = s.read(start, n, start.size - n); if (k < 0) break; n += k }
+        s.reset()
+        if (!Vault.isOne(start)) return s
+        return Vault.open(s, password ?: throw Locked())
+    }
+
+    /**
+     * How many documents came back, and how many the file holds; null when it is no backup of ours or not whole.
+     * Throws [Locked] when it needs a password and [Vault.Wrong] when that does not fit.
+     */
+    suspend fun load(context: Context, from: Uri, password: String? = null): Pair<Int, Int>? {
         val box = File(context.filesDir, "restore")
         try {
             val (docs, folders) = work {
@@ -57,7 +80,8 @@ object Backup {
                 val marks = File(box, "marks").apply { mkdirs() }
                 var docs: String? = null
                 var folders = "[]"
-                ZipInputStream(context.contentResolver.openInputStream(from)!!.buffered()).use { z ->
+                unlock(context.contentResolver.openInputStream(from)!!, password).use { plain ->
+                    val z = ZipInputStream(plain)
                     while (true) {
                         val n = (z.nextEntry ?: break).name
                         // Only names we write ourselves, so nothing can land outside these two places.
@@ -70,6 +94,9 @@ object Backup {
                         }
                         to?.outputStream()?.use { z.copyTo(it) }
                     }
+                    // To the very end, which shows that nothing was cut off.
+                    val rest = ByteArray(1 shl 16)
+                    while (plain.read(rest) >= 0) Unit
                 }
                 val list = Store.parse(docs!!).filter { id.matches(it.id) }.map { d ->
                     d.copy(pages = d.pages.filter { id.matches(it.id) && File(pages, "${it.id}.photo.jpg").exists() }.map { p ->
@@ -102,6 +129,6 @@ object Backup {
 
     private suspend fun <T> work(block: () -> T): T? {
         busy = true
-        try { return withContext(Dispatchers.IO) { runCatching(block).getOrNull() } } finally { busy = false }
+        try { return withContext(Dispatchers.IO) { runCatching(block).onFailure { if (it is Locked || it is Vault.Wrong) throw it }.getOrNull() } } finally { busy = false }
     }
 }

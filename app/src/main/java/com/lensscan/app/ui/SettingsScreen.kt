@@ -1,5 +1,6 @@
 package com.lensscan.app.ui
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -28,12 +29,17 @@ import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.lensscan.app.core.Vault
 import com.lensscan.app.data.Backup
 import com.lensscan.app.data.Folders
 import com.lensscan.app.data.Jobs
@@ -72,6 +78,11 @@ fun SettingsScreen(nav: Nav, notes: Notes) {
                 Chip(s.t("عند الطلب", "When asked"), !Settings.read) { Settings.chooseRead(false) }
             }
             Text(s.t("تجعل البحث في محتوى الصفحات ممكنًا، ونص ملفات PDF قابلًا للنسخ. تتم كلها على الهاتف.", "Makes the pages searchable and the text in PDF files copyable. It all happens on the phone."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+            Label(s.t("أسماء المستندات الجديدة", "Names of new documents"))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Chip(s.t("من النص", "From the text"), Settings.names) { Settings.chooseNames(true) }
+                Chip(s.t("بالتاريخ", "By date"), !Settings.names) { Settings.chooseNames(false) }
+            }
             BackupPart(notes)
             Label(s.t("شكل التطبيق", "App style"))
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -106,12 +117,24 @@ private fun BackupPart(notes: Notes) {
     val s = LocalStrings.current
     val context = LocalContext.current.applicationContext
     val gate = rememberGate(notes)
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { to ->
-        if (to != null) Jobs.launch { notes.say(if (Backup.save(context, to)) s.t("حُفظت النسخة الاحتياطية", "Backup saved") else s.t("تعذّر حفظ النسخة. تأكد من وجود مساحة كافية.", "The backup could not be saved. Check the free space.")) }
+    var asking by rememberSaveable { mutableStateOf(false) }
+    // A backup waiting for its password.
+    var locked by remember { mutableStateOf<Uri?>(null) }
+    fun keep(to: Uri, password: String?) = Jobs.launch { notes.say(if (Backup.save(context, to, password)) s.t("حُفظت النسخة الاحتياطية", "Backup saved") else s.t("تعذّر حفظ النسخة. تأكد من وجود مساحة كافية.", "The backup could not be saved. Check the free space.")) }
+    val open = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { if (it != null) keep(it, null) }
+    val shut = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { to ->
+        val p = Backup.secret
+        Backup.secret = null
+        // Android may have closed the app meanwhile. Never write an open file in place of a closed one.
+        if (to != null) if (p != null) keep(to, p) else notes.say(s.t("لم تُحفظ النسخة. حاول مرة أخرى.", "The backup was not saved. Please try again."))
     }
-    val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { from ->
-        if (from != null) Jobs.launch {
-            val r = Backup.load(context, from)
+    fun bring(from: Uri, password: String? = null) {
+        Jobs.launch {
+            val r = try { Backup.load(context, from, password) } catch (_: Backup.Locked) { locked = from; return@launch } catch (_: Vault.Wrong) {
+                notes.say(s.t("كلمة السر غير صحيحة", "Wrong password"))
+                locked = from
+                return@launch
+            }
             notes.say(
                 when {
                     r == null -> s.t("هذا الملف ليس نسخة احتياطية سليمة", "This file is not a sound backup")
@@ -121,16 +144,23 @@ private fun BackupPart(notes: Notes) {
             )
         }
     }
+    val load = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { if (it != null) bring(it) }
+    if (asking) BackupDialog({ asking = false }) { p ->
+        Backup.secret = p
+        val name = "Naskh ${java.time.LocalDate.now()}"
+        if (p == null) open.launch("$name.zip") else shut.launch("$name.naskh")
+    }
+    locked?.let { u -> AskDialog(s.t("كلمة سر النسخة", "The backup's password"), "", s.t("استرجاع", "Restore"), { locked = null }) { bring(u, it) } }
     Label(s.t("النسخ الاحتياطي", "Backup"))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         PillButton(s.t("حفظ نسخة", "Save a backup"), Icons.Rounded.SaveAlt, Modifier.weight(1f), busy = Backup.busy) {
-            val go = { save.launch("Naskh ${java.time.LocalDate.now()}.zip") }
-            // The file would hold a locked folder's papers in the open.
+            val go = { asking = true }
+            // The file will hold a locked folder's papers too.
             if (Store.docs.isEmpty()) notes.say(s.t("لا مستندات لحفظها بعد", "No documents to save yet")) else if (Folders.all.any { it.locked }) gate(go) else go()
         }
-        PillButton(s.t("استرجاع", "Restore"), Icons.Rounded.SettingsBackupRestore, Modifier.weight(1f), dark = false, busy = Backup.busy) { load.launch(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed")) }
+        PillButton(s.t("استرجاع", "Restore"), Icons.Rounded.SettingsBackupRestore, Modifier.weight(1f), dark = false, busy = Backup.busy) { load.launch(arrayOf("*/*")) }
     }
-    Text(s.t("ملف واحد فيه كل مستنداتك ومجلداتك وتوقيعاتك، لتنقلها إلى هاتف آخر. الملف غير مشفّر، فاحفظه في مكان آمن.", "One file with all your documents, folders and signatures, to move them to another phone. The file is not encrypted, so keep it somewhere safe."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
+    Text(s.t("ملف واحد فيه كل مستنداتك ومجلداتك وتوقيعاتك، لتنقلها إلى هاتف آخر. احمه بكلمة سر حتى لا يفتحه غيرك.", "One file with all your documents, folders and signatures, to move them to another phone. Give it a password so that nobody else can open it."), color = Bam.Muted, style = MaterialTheme.typography.bodySmall)
 }
 
 /** Small live sample of one style. */

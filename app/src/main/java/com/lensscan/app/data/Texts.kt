@@ -10,8 +10,13 @@ import com.googlecode.tesseract.android.TessBaseAPI
 import com.googlecode.tesseract.android.TessBaseAPI.PageIteratorLevel
 import com.lensscan.app.core.Look
 import com.lensscan.app.core.Reading
+import com.lensscan.app.core.Titles
 import com.lensscan.app.core.Trace
 import com.lensscan.app.core.Word
+import java.io.File
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,10 +25,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import java.io.File
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.roundToInt
 
 /** The words read from one page while it lay as [place] says. */
 class PageText(val place: String, val words: List<Word>) {
@@ -69,6 +70,7 @@ object Texts {
         scope.launch {
             val came = withContext(Dispatchers.IO) { pages.mapNotNull { p -> runCatching { p.id to parse(Store.words(p.id).readText()) }.getOrNull() }.toMap() }
             all = came + all
+            Store.docs.forEach { d -> if (d.pages.any { it.id in came }) name(d.id) }
             wake()
         }
     }
@@ -86,6 +88,22 @@ object Texts {
             left[p.id + p.wish]?.let { if (it.first === t) return it.second }
             return PageText(t.place, Trace.left(t.words, p.traces)).also { left[p.id + p.wish] = t to it }
         }
+    }
+
+    /** Names for the document out of what its pages say, best first. */
+    fun ideas(d: Doc): List<Titles.Idea> = d.pages.asSequence().take(5).map { p -> of(p)?.let { Titles.ideas(it.words) }.orEmpty() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+
+    /** Calls a document after its text, as long as the user has not named it. Without a clear heading it keeps the name with the date. */
+    fun name(doc: String) {
+        val d = Store.doc(doc) ?: return
+        if (d.plain.isEmpty() || !Settings.names) return
+        var to = d.plain
+        for (p in d.pages.take(5)) {
+            val words = (of(p) ?: return).words
+            to = Titles.ideas(words).firstOrNull()?.takeIf { it.good }?.text ?: continue
+            break
+        }
+        if (to != d.name) Store.change(doc) { it.copy(name = to) }
     }
 
     fun has(d: Doc, folded: String) = d.pages.any { p -> of(p)?.folded?.contains(folded) == true }
@@ -115,6 +133,8 @@ object Texts {
                     val got = PageText(p.place, withContext(Dispatchers.Default) { runCatching { guarded(p, d.card) }.getOrDefault(emptyList()) })
                     withContext(Dispatchers.IO) { runCatching { Store.words(p.id).writeText(write(got)) } }
                     all = all + (p.id to got)
+                    // The page may have moved to another document meanwhile.
+                    Store.docs.firstOrNull { x -> x.pages.any { it.id == p.id } }?.let { name(it.id) }
                 }
             } finally {
                 working = false

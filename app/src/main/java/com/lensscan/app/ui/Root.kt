@@ -106,7 +106,7 @@ fun Root(incoming: MutableState<List<Uri>>) {
     fun bring(uris: List<Uri>, doc: String?) {
         if (uris.isEmpty()) return
         Jobs.launch {
-            val id = doc ?: Store.create(newName(s))
+            val id = doc ?: Store.create(newName(s), own = true)
             val fresh = "doc:$id"
             if (nav.stack.last() != fresh) nav.open(fresh)
             var bad = 0

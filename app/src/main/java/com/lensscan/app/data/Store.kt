@@ -76,8 +76,11 @@ data class Page(
     }
 }
 
-/** [card]: both sides of a card, put on one sheet when exported. [folder] is a [Folder]'s id, or empty. */
-data class Doc(val id: String, val name: String, val time: Long, val card: Boolean, val pages: List<Page>, val folder: String = "")
+/**
+ * [card]: both sides of a card, put on one sheet when exported. [folder] is a [Folder]'s id, or empty.
+ * [plain] is the name the app gave at first; while it is there, the app may name the document after its text. Empty once the user chose a name.
+ */
+data class Doc(val id: String, val name: String, val time: Long, val card: Boolean, val pages: List<Page>, val folder: String = "", val plain: String = "")
 
 /** The user's documents: pictures and one index file in the app's private folder. Change them on the main thread only. */
 object Store {
@@ -133,8 +136,9 @@ object Store {
 
     fun out(p: Page): File? = if (p.out.isEmpty()) null else File(dir, p.out)
 
-    fun create(name: String, card: Boolean = false): String {
-        val d = Doc(UUID.randomUUID().toString(), name, System.currentTimeMillis(), card, emptyList(), Folders.forNew())
+    /** [own]: the name is the app's, not the user's, and may be replaced by one from the text. */
+    fun create(name: String, card: Boolean = false, own: Boolean = false): String {
+        val d = Doc(UUID.randomUUID().toString(), name, System.currentTimeMillis(), card, emptyList(), Folders.forNew(), if (own) name else "")
         docs = listOf(d) + docs
         save()
         return d.id
@@ -193,6 +197,73 @@ object Store {
         return {
             change(doc) { d -> d.copy(pages = d.pages.filter { it.id != id }.map { if (it.id == page) p.copy(out = it.out, made = "") else it }) }
             make(doc, page)
+        }
+    }
+
+    fun rename(doc: String, name: String) = change(doc) { it.copy(name = name, plain = "") }
+
+    /** The same pages once more, with files of their own. */
+    private suspend fun copies(pages: List<Page>): List<Page> = withContext(Dispatchers.IO) {
+        pages.map { p ->
+            val id = UUID.randomUUID().toString()
+            photo(p.id).copyTo(photo(id))
+            words(p.id).let { if (it.exists()) it.copyTo(words(id)) }
+            val out = out(p)?.takeIf { p.ready && it.exists() }
+            val name = "$id.${System.nanoTime()}.jpg"
+            out?.copyTo(File(dir, name))
+            p.copy(id = id, out = if (out == null) "" else name, made = if (out == null) "" else p.made)
+        }
+    }
+
+    /** What pages need after coming to another document. */
+    private fun settle(docs: List<Doc>, copied: List<Page>) {
+        save()
+        docs.forEach { d -> d.pages.forEach { if (!it.ready) make(d.id, it.id) } }
+        if (copied.isEmpty()) docs.forEach { Texts.name(it.id) } else Texts.restored(copied)
+    }
+
+    /** The document as it was, with what has been done to its pages since. */
+    private fun back(d: Doc): Doc { val now = docs.flatMap { it.pages }.associateBy { it.id }; return d.copy(pages = d.pages.map { now[it.id] ?: it }) }
+
+    /** Puts the pages of [others] at the end of [into]; with [keep] copies of them. Returns a way back, or null when it could not be done. */
+    suspend fun merge(into: String, others: List<String>, keep: Boolean): (() -> Unit)? {
+        val from = others.mapNotNull(::doc)
+        val add = from.flatMap { it.pages }.let { if (keep) runCatching { copies(it) }.getOrNull() ?: return null else it }
+        val before = doc(into) ?: return null
+        val new = before.copy(pages = before.pages + add, card = before.card && from.all { it.card })
+        docs = docs.filter { keep || it.id !in others }.map { if (it.id == into) new else it }
+        settle(listOf(new), if (keep) add else emptyList())
+        return {
+            val ids = add.map { it.id }.toSet()
+            val again = if (keep) emptyList() else from.map(::back)
+            docs = (docs.map { d -> if (d.id == into) d.copy(pages = d.pages.filter { it.id !in ids }, card = before.card) else d } + again).sortedByDescending { it.time }
+            settle(again, emptyList())
+        }
+    }
+
+    /**
+     * Makes a new document of each group of pages; with [keep] of copies, and the old document stays as it is. An empty
+     * [name] leaves the naming to the app. Returns a way back, or null when it could not be done.
+     */
+    suspend fun part(doc: String, groups: List<List<String>>, name: String, keep: Boolean): (() -> Unit)? {
+        val pages = doc(doc)?.pages ?: return null
+        val lists = groups.map { g -> pages.filter { it.id in g } }.filter { it.isNotEmpty() }
+        val own = if (keep) runCatching { lists.map { copies(it) } }.getOrNull() ?: return null else lists
+        val before = doc(doc) ?: return null
+        val time = System.currentTimeMillis()
+        val new = own.mapIndexed { i, l ->
+            val n = before.name + " (${i + 1})"
+            Doc(UUID.randomUUID().toString(), name.ifBlank { n }, time - i, before.card, l, before.folder, if (name.isBlank()) n else "")
+        }
+        val gone = if (keep) emptySet() else own.flatten().map { it.id }.toSet()
+        val rest = before.pages.filter { it.id !in gone }
+        docs = new + docs.mapNotNull { if (it.id != doc) it else if (rest.isEmpty()) null else it.copy(pages = rest) }
+        settle(new, if (keep) own.flatten() else emptyList())
+        return {
+            val old = back(before)
+            val ids = new.map { it.id }.toSet()
+            docs = (docs.filter { it.id !in ids && it.id != doc } + if (keep) doc(doc) ?: old else old).sortedByDescending { it.time }
+            settle(listOf(old), emptyList())
         }
     }
 
@@ -298,6 +369,7 @@ object Store {
                 change(doc) { d -> d.copy(pages = d.pages.map { if (it.id == page) it.copy(out = name, made = p.wish) else it }) }
                 if (old.isNotEmpty()) File(dir, old).delete()
             }
+            Texts.name(doc)
             Texts.wake()
             // Changed again meanwhile.
             if (page(doc, page)?.ready == false) make(doc, page)
@@ -322,7 +394,7 @@ object Store {
     }
 
     fun write(all: List<Doc>): String = JSONArray(all.map { d ->
-        JSONObject().put("id", d.id).put("name", d.name).put("time", d.time).put("card", d.card).put("folder", d.folder).put("pages", JSONArray(d.pages.map { p ->
+        JSONObject().put("id", d.id).put("name", d.name).put("time", d.time).put("card", d.card).put("folder", d.folder).put("plain", d.plain).put("pages", JSONArray(d.pages.map { p ->
             JSONObject().put("id", p.id).put("quad", JSONArray(p.quad.pts.map { it.toDouble() })).put("turns", p.turns).put("look", p.look.name)
                 .put("light", p.light).put("contrast", p.contrast).put("out", p.out).put("made", p.made)
                 .put("marks", JSONArray(p.marks.map { JSONObject().put("file", it.file).put("x", it.x.toDouble()).put("y", it.y.toDouble()).put("size", it.size.toDouble()).put("angle", it.angle.toDouble()) }))
@@ -342,7 +414,7 @@ object Store {
                 p.optJSONArray("marks")?.let { a -> objects(a).map(::mark) }.orEmpty(), p.optBoolean("hands"), p.optBoolean("bend"),
                 p.optJSONArray("traces")?.let { a -> objects(a).map(::trace) }.orEmpty(),
             )
-        }, d.optString("folder"))
+        }, d.optString("folder"), d.optString("plain"))
     }
 
     private fun trace(o: JSONObject): Trace {

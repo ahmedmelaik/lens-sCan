@@ -31,6 +31,10 @@ object Settings {
     var read by mutableStateOf(true)
         private set
 
+    /** Call new documents after their text. */
+    var names by mutableStateOf(true)
+        private set
+
     fun load(context: Context) {
         prefs = context.getSharedPreferences("app", Context.MODE_PRIVATE)
         lang = pick(prefs.getString("lang", null), AppLang.AR)
@@ -39,6 +43,7 @@ object Settings {
         look = pick(prefs.getString("look", null), Look.SCAN)
         auto = prefs.getBoolean("auto", true)
         read = prefs.getBoolean("read", true)
+        names = prefs.getBoolean("names", true)
     }
 
     private inline fun <reified T : Enum<T>> pick(name: String?, or: T): T = enumValues<T>().firstOrNull { it.name == name } ?: or
@@ -52,6 +57,8 @@ object Settings {
     fun chooseLook(v: Look) { look = v; prefs.edit { putString("look", v.name) } }
 
     fun chooseAuto(v: Boolean) { auto = v; prefs.edit { putBoolean("auto", v) } }
+
+    fun chooseNames(v: Boolean) { names = v; prefs.edit { putBoolean("names", v) } }
 
     fun chooseRead(v: Boolean) { read = v; prefs.edit { putBoolean("read", v) }; if (v) Texts.wake() }
 }

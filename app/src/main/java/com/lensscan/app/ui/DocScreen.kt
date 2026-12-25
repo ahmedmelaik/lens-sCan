@@ -1,18 +1,23 @@
 package com.lensscan.app.ui
 
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -22,6 +27,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddAPhoto
+import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PhotoLibrary
@@ -36,6 +42,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -43,20 +50,14 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
-import androidx.compose.foundation.background
-import android.graphics.BitmapFactory
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.absoluteOffset
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.AbsoluteAlignment
+import coil.compose.AsyncImage
 import com.lensscan.app.core.PaperSize
 import com.lensscan.app.core.Pdf
-import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
 import com.lensscan.app.data.Doc
 import com.lensscan.app.data.Store
 import com.lensscan.app.ui.components.Hint
@@ -75,6 +76,7 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
     val doc = Store.doc(id)
     if (doc == null) { LaunchedEffect(Unit) { nav.leave("doc:$id") }; return }
     var naming by remember { mutableStateOf(false) }
+    var part by remember { mutableStateOf(false) }
     var export by remember { mutableStateOf(false) }
     val grid = rememberLazyGridState()
     val scope = rememberCoroutineScope()
@@ -86,6 +88,7 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
     Box(Modifier.fillMaxSize().statusBarsPadding()) {
         Column {
             TopRow(doc.name, s.pages(doc.pages.size), { nav.back() }, { naming = true }) {
+                if (doc.pages.size > 1) RoundButton(Icons.Rounded.ContentCut, s.t("تقسيم المستند", "Split the document")) { part = true }
                 RoundButton(Icons.Rounded.Edit, s.t("تغيير الاسم", "Rename")) { naming = true }
                 RoundButton(Icons.Rounded.Delete, s.t("حذف المستند", "Delete document")) {
                     nav.back()
@@ -162,7 +165,8 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
             PillButton(s.t("مشاركة وحفظ", "Share and save"), null, Modifier.weight(1f)) { if (doc.pages.isNotEmpty()) export = true }
         }
     }
-    if (naming) NameDialog(doc.name, { naming = false }) { n -> Store.change(id) { it.copy(name = n) } }
+    if (naming) NameDialog(doc) { naming = false }
+    if (part) PartSheet(doc, notes, { nav.leave("doc:$id") }) { part = false }
     if (export) ExportSheet(doc, notes) { export = false }
 }
 

@@ -174,7 +174,7 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
             notes.say(s.t("لم تُلتقط الصورة، حاول مرة أخرى", "The photo was not taken; try again"))
             return@shot
         }
-        val id = doc ?: Store.create(newName(s, card), card).also { doc = it }
+        val id = doc ?: Store.create(newName(s, card), card, !card).also { doc = it }
         taken++
         val open = book && !card
         val whole = card && side(id) % 2 == 1

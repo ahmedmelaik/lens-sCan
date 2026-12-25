@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.MergeType
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -89,6 +90,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
     val s = LocalStrings.current
     var find by rememberSaveable { mutableStateOf("") }
     var naming by remember { mutableStateOf<Doc?>(null) }
+    var merging by remember { mutableStateOf<Doc?>(null) }
     var moving by remember { mutableStateOf<Doc?>(null) }
     var adding by remember { mutableStateOf(false) }
     var retitle by remember { mutableStateOf(false) }
@@ -159,7 +161,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
                 if (shut) item(span = { wide }) { Locked(Modifier.fillMaxWidth()) { gate { Folders.unlock(folder!!.id) } } }
                 if (all.size > 3 || find.isNotEmpty()) item(span = { wide }) { Field(find, s.t("ابحث بالاسم أو بكلمة في الصفحات", "Search names and page text"), icon = Icons.Rounded.Search) { find = it } }
                 items(shown, key = { it.id }) { d ->
-                    DocCard(d, Modifier.animateItem(), onOpen = { nav.open("doc:${d.id}") }, onName = { naming = d }, onMove = { moving = d }) {
+                    DocCard(d, Modifier.animateItem(), onOpen = { nav.open("doc:${d.id}") }, onName = { naming = d }, onMove = { moving = d }, onMerge = { merging = d }.takeIf { all.size > 1 }) {
                         val undo = Store.delete(d.id)
                         notes.say(s.t("حُذف المستند", "Document deleted"), s.t("تراجع", "Undo"), undo)
                     }
@@ -176,7 +178,8 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
     moving?.let { d -> MoveDialog(d) { moving = null } }
     if (adding) AskDialog(s.t("مجلد جديد", "New folder"), "", s.t("إنشاء", "Create"), { adding = false }) { Folders.current = Folders.add(it) }
     if (retitle && folder != null) AskDialog(s.t("اسم المجلد", "Folder name"), folder.name, s.t("حفظ", "Save"), { retitle = false }) { Folders.rename(folder.id, it) }
-    naming?.let { d -> NameDialog(d.name, { naming = null }) { n -> Store.change(d.id) { it.copy(name = n) } } }
+    naming?.let { d -> NameDialog(d) { naming = null } }
+    merging?.let { d -> MergeSheet(d, all.filter { it.id != d.id && it.pages.isNotEmpty() }, notes) { merging = null } }
 }
 
 @Composable
@@ -191,7 +194,7 @@ private fun Tile(title: String, sub: String, icon: ImageVector, color: Color, on
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DocCard(d: Doc, modifier: Modifier, onOpen: () -> Unit, onName: () -> Unit, onMove: () -> Unit, onDelete: () -> Unit) {
+private fun DocCard(d: Doc, modifier: Modifier, onOpen: () -> Unit, onName: () -> Unit, onMove: () -> Unit, onMerge: (() -> Unit)?, onDelete: () -> Unit) {
     val s = LocalStrings.current
     var menu by remember { mutableStateOf(false) }
     Column(modifier.clip(RoundedCornerShape(18.dp)).combinedClickable(onLongClick = { menu = true }, onLongClickLabel = s.t("خيارات", "Options"), onClick = onOpen).padding(6.dp)) {
@@ -202,6 +205,7 @@ private fun DocCard(d: Doc, modifier: Modifier, onOpen: () -> Unit, onName: () -
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(s.t("تغيير الاسم", "Rename")) }, { menu = false; onName() }, leadingIcon = { Icon(Icons.Rounded.Edit, null) })
                 DropdownMenuItem({ Text(s.t("نقل إلى مجلد", "Move to a folder")) }, { menu = false; onMove() }, leadingIcon = { Icon(Icons.Rounded.Folder, null) })
+                if (onMerge != null) DropdownMenuItem({ Text(s.t("دمج مع مستندات أخرى", "Merge with others")) }, { menu = false; onMerge() }, leadingIcon = { Icon(Icons.Rounded.MergeType, null) })
                 DropdownMenuItem({ Text(s.t("حذف", "Delete")) }, { menu = false; onDelete() }, leadingIcon = { Icon(Icons.Rounded.Delete, null) })
             }
         }
