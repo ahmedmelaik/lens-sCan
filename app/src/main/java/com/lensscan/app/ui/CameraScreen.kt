@@ -52,6 +52,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -150,14 +152,16 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
     var doc by rememberSaveable { mutableStateOf(docId) }
     var taken by rememberSaveable { mutableIntStateOf(0) }
     var book by rememberSaveable { mutableStateOf(bookFirst) }
-    var seen by remember { mutableStateOf<Quad?>(null) }
+    // Changes many times a second, so only [Outline] and [Tip] look at it while drawing.
+    val sight = remember { mutableStateOf<Quad?>(null) }
+    var seen by sight
     var torch by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf<Camera?>(null) }
     var dead by remember { mutableStateOf(false) }
     val steady = remember { Steady() }
     val flash = remember { Animatable(0f) }
     val view = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FIT_CENTER; implementationMode = PreviewView.ImplementationMode.COMPATIBLE } }
-    val shape = ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy(AspectRatio.RATIO_4_3, AspectRatioStrategy.FALLBACK_RULE_AUTO))
+    val shape = remember { ResolutionSelector.Builder().setAspectRatioStrategy(AspectRatioStrategy(AspectRatio.RATIO_4_3, AspectRatioStrategy.FALLBACK_RULE_AUTO)) }
     val capture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY).setJpegQuality(95).setResolutionSelector(shape.build()).build() }
 
     val before = remember { docId?.let { Store.doc(it) }?.pages?.size ?: 0 }
@@ -234,29 +238,10 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(Modifier.aspectRatio(3f / 4f).clip(RoundedCornerShape(22.dp))) {
                 AndroidView({ view }, Modifier.fillMaxSize())
-                val q = seen
-                if (q != null) Canvas(Modifier.fillMaxSize()) {
-                    val p = Path().apply { for (i in 0..3) Offset(q.x(i) * size.width, q.y(i) * size.height).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) }; close() }
-                    drawPath(p, Bam.Coral.copy(alpha = 0.22f))
-                    drawPath(p, Bam.Coral, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
-                }
-                if (q == null && card) Canvas(Modifier.fillMaxSize()) {
-                    val w = size.width * (CardFrame.x(1) - CardFrame.x(0))
-                    val h = size.height * (CardFrame.y(2) - CardFrame.y(0))
-                    drawRoundRect(Color.White, Offset((size.width - w) / 2, (size.height - h) / 2), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), Stroke(3.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(12.dp.toPx(), 9.dp.toPx()))))
-                }
-                if (flash.value > 0f) Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = flash.value)))
+                Outline(sight, card)
+                Canvas(Modifier.fillMaxSize()) { if (flash.value > 0f) drawRect(Color.White, alpha = flash.value) }
             }
-            val tip = when {
-                dead -> s.t("تعذّر تشغيل الكاميرا. أغلق أي تطبيق آخر يستخدمها وحاول مرة أخرى.", "The camera did not start. Close other apps that use it and try again.")
-                card && (before + taken) % 2 == 0 -> s.t("ضع الوجه الأمامي للبطاقة داخل الإطار", "Fit the front of the card in the frame")
-                card -> s.t("اقلب البطاقة وصوّر الوجه الخلفي", "Turn the card over and photograph the back")
-                book && seen == null -> s.t("ضع الكتاب مفتوحًا داخل الإطار، وسيصير صفحتين", "Fit the open book in the frame; it becomes two pages")
-                seen == null -> s.t("ضع الورقة كلها داخل الإطار", "Fit the whole sheet in the frame")
-                Settings.auto -> s.t("ثبّت الهاتف", "Hold still")
-                else -> null
-            }
-            if (tip != null) Text(tip, color = Color.White, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.BottomCenter).padding(18.dp).clip(RoundedCornerShape(20.dp)).background(Night.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp))
+            Tip(sight, dead, card, front = (before + taken) % 2 == 0, book, Modifier.align(Alignment.BottomCenter))
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
@@ -278,6 +263,38 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
             }
         }
     }
+}
+
+/** The found sheet's edges, or the frame a card should be put in. */
+@Composable
+private fun Outline(sight: State<Quad?>, card: Boolean) = Canvas(Modifier.fillMaxSize()) {
+    val q = sight.value
+    if (q != null) {
+        val p = Path().apply { for (i in 0..3) Offset(q.x(i) * size.width, q.y(i) * size.height).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) }; close() }
+        drawPath(p, Bam.Coral.copy(alpha = 0.22f))
+        drawPath(p, Bam.Coral, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
+    } else if (card) {
+        val w = size.width * (CardFrame.x(1) - CardFrame.x(0))
+        val h = size.height * (CardFrame.y(2) - CardFrame.y(0))
+        drawRoundRect(Color.White, Offset((size.width - w) / 2, (size.height - h) / 2), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(14.dp.toPx()), Stroke(3.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(12.dp.toPx(), 9.dp.toPx()))))
+    }
+}
+
+/** What to do now, in a few words. [front]: the card's first side comes next. */
+@Composable
+private fun Tip(sight: State<Quad?>, dead: Boolean, card: Boolean, front: Boolean, book: Boolean, modifier: Modifier) {
+    val s = LocalStrings.current
+    val none by remember { derivedStateOf { sight.value == null } }
+    val tip = when {
+        dead -> s.t("تعذّر تشغيل الكاميرا. أغلق أي تطبيق آخر يستخدمها وحاول مرة أخرى.", "The camera did not start. Close other apps that use it and try again.")
+        card && front -> s.t("ضع الوجه الأمامي للبطاقة داخل الإطار", "Fit the front of the card in the frame")
+        card -> s.t("اقلب البطاقة وصوّر الوجه الخلفي", "Turn the card over and photograph the back")
+        book && none -> s.t("ضع الكتاب مفتوحًا داخل الإطار، وسيصير صفحتين", "Fit the open book in the frame; it becomes two pages")
+        none -> s.t("ضع الورقة كلها داخل الإطار", "Fit the whole sheet in the frame")
+        Settings.auto -> s.t("ثبّت الهاتف", "Hold still")
+        else -> null
+    }
+    if (tip != null) Text(tip, color = Color.White, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = modifier.padding(18.dp).clip(RoundedCornerShape(20.dp)).background(Night.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp))
 }
 
 /** Where a card is expected: the middle of a 3:4 photo, in the card's own shape. */
