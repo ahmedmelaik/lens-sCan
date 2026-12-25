@@ -102,6 +102,10 @@ object Store {
     var docs by mutableStateOf<List<Doc>>(emptyList())
         private set
 
+    /** Pages that could not be made, as they were asked for ([Page.wish]). They are tried again on [again] and at the next start. */
+    var failed by mutableStateOf<Map<String, String>>(emptyMap())
+        private set
+
     /** Photos and files being read right now. */
     var busy by mutableIntStateOf(0)
         private set
@@ -317,9 +321,9 @@ object Store {
         }
     }
 
-    /** The page straightened, before marks. [side] is its long side. */
-    fun render(p: Page, card: Boolean, side: Int, look: Look = p.look, light: Int = p.light, contrast: Int = p.contrast): Bitmap {
-        val bmp = Photos.read(photo(p.id), if (side < PAGE) side * 2 else PHOTO)!!
+    /** The page straightened, before marks. [side] is its long side and [from] that of the photo it is made of. */
+    fun render(p: Page, card: Boolean, side: Int, look: Look = p.look, light: Int = p.light, contrast: Int = p.contrast, from: Int = if (side < PAGE) side * 2 else PHOTO): Bitmap {
+        val bmp = Photos.read(photo(p.id), from)!!
         val f = Photos.frame(bmp)
         bmp.recycle()
         val flat = Warp.flatten(f, p.quad, side, card).let { if (p.bend) Book.flat(it) else it }
@@ -374,12 +378,15 @@ object Store {
                 if (p.ready) return@launch
                 val name = "$page.${System.nanoTime()}.jpg"
                 val ok = withContext(Dispatchers.Default) {
-                    runCatching {
-                        val clean = render(p, card, PAGE)
+                    fun at(side: Int, from: Int) = runCatching {
+                        val clean = render(p, card, side, from = from)
                         Photos.save(if (p.marks.isEmpty() && p.traces.isEmpty()) clean else Photos.finish(clean, p), File(dir, name), 88)
-                    }.isSuccess
+                    }
+                    // A phone with little memory still gets the page, with fewer points.
+                    at(PAGE, PHOTO).let { if (it.exceptionOrNull() is OutOfMemoryError) at(1600, 2000) else it }.isSuccess
                 }
-                if (!ok) return@launch
+                if (!ok) { File(dir, name).delete(); failed = failed + (page to p.wish); return@launch }
+                failed = failed - page
                 val old = page(doc, page)?.out.orEmpty()
                 change(doc) { d -> d.copy(pages = d.pages.map { if (it.id == page) it.copy(out = name, made = p.wish) else it }) }
                 if (old.isNotEmpty()) File(dir, old).delete()
@@ -389,6 +396,14 @@ object Store {
             // Changed again meanwhile.
             if (page(doc, page)?.ready == false) make(doc, page)
         }
+    }
+
+    fun broken(p: Page) = failed[p.id] == p.wish
+
+    fun again() {
+        val ids = failed.keys
+        failed = emptyMap()
+        docs.forEach { d -> d.pages.forEach { if (it.id in ids) make(d.id, it.id) } }
     }
 
     private var saving = false

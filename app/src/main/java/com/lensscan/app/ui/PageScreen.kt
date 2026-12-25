@@ -197,7 +197,7 @@ private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, onZoo
             Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale; translationX = move.x; translationY = move.y },
             contentScale = ContentScale.Fit, colorFilter = filter,
         )
-        if (!p.ready) Box(Modifier.size(52.dp).soft(Tone.FLOAT, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), color = Bam.Coral, strokeWidth = 2.5.dp) }
+        if (!p.ready && !Store.broken(p)) Box(Modifier.size(52.dp).soft(Tone.FLOAT, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), color = Bam.Coral, strokeWidth = 2.5.dp) }
     }
 }
 

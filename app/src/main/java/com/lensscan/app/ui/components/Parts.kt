@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.BrokenImage
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -106,7 +107,8 @@ fun PagePicture(page: Page?, modifier: Modifier = Modifier, radius: Dp = 14.dp, 
     Box(modifier.clip(RoundedCornerShape(radius)).background(Color.White), contentAlignment = Alignment.Center) {
         val f = page?.let { Store.out(it) }
         if (f != null) AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = scale, alignment = Alignment.TopCenter)
-        if (page != null && !page.ready) CircularProgressIndicator(Modifier.size(26.dp), color = Bam.Coral, strokeWidth = 2.5.dp)
+        if (page != null && Store.broken(page)) Icon(Icons.Rounded.BrokenImage, tr("تعذّر تجهيز الصفحة", "The page could not be made"), Modifier.size(26.dp), Bam.Coral)
+        else if (page != null && !page.ready) CircularProgressIndicator(Modifier.size(26.dp), color = Bam.Coral, strokeWidth = 2.5.dp)
     }
 }
 

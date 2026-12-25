@@ -145,6 +145,10 @@ fun Root(incoming: MutableState<List<Uri>>) {
         }
     }
 
+    LaunchedEffect(Store.failed) {
+        if (Store.failed.isNotEmpty()) notes.say(s.t("تعذّر تجهيز بعض الصفحات. أغلق التطبيقات الأخرى وحاول مرة أخرى.", "Some pages could not be made. Close other apps and try again."), s.t("إعادة", "Retry")) { Store.again() }
+    }
+
     CompositionLocalProvider(
         LocalStrings provides s,
         LocalLayoutDirection provides if (s.isAr) LayoutDirection.Rtl else LayoutDirection.Ltr,
