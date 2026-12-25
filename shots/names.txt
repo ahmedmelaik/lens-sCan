@@ -1,0 +1,10 @@
+مستند بلا عنوان: Where Value meets Values (0.935, false)
+شركة النور للتجارة والتوريدات: شركة النور للتجارة والتوريدات (2.8475006, true)
+صفحات الكتاب: شركة النور للتجارة والتوريدات (1.774168, true)
+ورقة بيد وظل: 
+بطاقتي: CONNECTOR COURSES (2.9658194, true), STAT 94 (2.466271, true)
+من ملف: شركة النور للتجارة والتوريدات (1.7943847, true)
+خطاب: شركة النور للتجارة والتوريدات (2.8475006, true)
+ملف العمل: CONNECTOR COURSES (2.9661746, true), STAT 94 (2.4346542, true), Hall (1.5091953, true)
+استمارة: FORM IS NEEDED (3.0914845, true), NOTICE OF CHANGE OF ADDRESS (2.1833334, true), FOR EACH DRIVER OR VEHICLE OWNER (1.0789062, false)
+إيصال المشتريات: WHOLE (3.9041667, true), FOODS (3.8066666, true)

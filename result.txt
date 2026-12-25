@@ -1,0 +1,8 @@
+
+com.lensscan.app.TourTest:.
+
+Time: 996.349
+
+OK (1 test)
+
+
