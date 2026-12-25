@@ -1,0 +1,3 @@
+# The app is small, so all of its own code is compiled when it is installed instead of while it is first used.
+HSPLcom/lensscan/app/**->**(**)**
+Lcom/lensscan/app/**;
