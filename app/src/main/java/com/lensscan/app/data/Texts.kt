@@ -3,6 +3,7 @@ package com.lensscan.app.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.util.JsonReader
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -14,6 +15,7 @@ import com.lensscan.app.core.Titles
 import com.lensscan.app.core.Trace
 import com.lensscan.app.core.Word
 import java.io.File
+import java.lang.ref.SoftReference
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -26,9 +28,14 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The words read from one page while it lay as [place] says. */
-class PageText(val place: String, val words: List<Word>) {
-    val text: String by lazy { Reading.text(words) }
+/** The words read from one page while it lay as [place] says. They are fetched when needed and let go when memory runs short; not for the main thread. */
+class PageText(val place: String, private val from: () -> List<Word>) {
+    @Volatile private var held: SoftReference<List<Word>>? = null
+
+    val words: List<Word> get() = held?.get() ?: runCatching(from).getOrDefault(emptyList()).also { held = SoftReference(it) }
+    val text: String get() = Reading.text(words)
+
+    /** What the search looks at; small enough to stay. */
     val folded: String by lazy { Reading.fold(text) }
 }
 
@@ -61,7 +68,7 @@ object Texts {
             all = withContext(Dispatchers.IO) {
                 runCatching { unpack(app) }
                 runCatching { if (open.exists()) { stopped.appendText(open.readText() + "\n"); open.delete() } }
-                pages.mapNotNull { p -> runCatching { p.id to parse(Store.words(p.id).readText()) }.getOrNull() }.toMap()
+                pages.mapNotNull { p -> kept(p.id)?.let { p.id to it } }.toMap()
             } + all
             working = false
             wake()
@@ -71,7 +78,7 @@ object Texts {
     /** Takes in the words that came with a backup. */
     fun restored(pages: List<Page>) {
         scope.launch {
-            val came = withContext(Dispatchers.IO) { pages.mapNotNull { p -> runCatching { p.id to parse(Store.words(p.id).readText()) }.getOrNull() }.toMap() }
+            val came = withContext(Dispatchers.IO) { pages.mapNotNull { p -> kept(p.id)?.let { p.id to it } }.toMap() }
             all = came + all
             Store.docs.forEach { d -> if (d.pages.any { it.id in came }) name(d.id) }
             wake()
@@ -89,7 +96,7 @@ object Texts {
         if (p.traces.isEmpty()) return t
         synchronized(left) {
             left[p.id + p.wish]?.let { if (it.first === t) return it.second }
-            return PageText(t.place, Trace.left(t.words, p.traces)).also { left[p.id + p.wish] = t to it }
+            return PageText(t.place) { Trace.left(t.words, p.traces) }.also { left[p.id + p.wish] = t to it }
         }
     }
 
@@ -100,13 +107,16 @@ object Texts {
     fun name(doc: String) {
         val d = Store.doc(doc) ?: return
         if (d.plain.isEmpty() || !Settings.names) return
-        var to = d.plain
-        for (p in d.pages.take(5)) {
-            val words = (of(p) ?: return).words
-            to = Titles.ideas(words).firstOrNull()?.takeIf { it.good }?.text ?: continue
-            break
+        val read = d.pages.take(5).map { of(it) }
+        scope.launch {
+            val to = withContext(Dispatchers.Default) {
+                for (t in read) return@withContext Titles.ideas((t ?: return@withContext null).words).firstOrNull()?.takeIf { it.good }?.text ?: continue
+                d.plain
+            } ?: return@launch
+            // Unless the user named it or its pages changed meanwhile.
+            val now = Store.doc(doc) ?: return@launch
+            if (now.plain == d.plain && now.name != to && now.pages.take(5).map { it.id } == d.pages.take(5).map { it.id }) Store.change(doc) { it.copy(name = to) }
         }
-        if (to != d.name) Store.change(doc) { it.copy(name = to) }
     }
 
     fun has(d: Doc, folded: String) = d.pages.any { p -> of(p)?.folded?.contains(folded) == true }
@@ -133,8 +143,8 @@ object Texts {
                     val (d, p) = left.firstOrNull { it.second.id in asked } ?: left.firstOrNull().takeIf { Settings.read } ?: break
                     asked = asked - p.id
                     // A page that cannot be read counts as one without words, or it would be tried again and again.
-                    val got = PageText(p.place, withContext(Dispatchers.Default) { runCatching { guarded(p, d.card) }.getOrDefault(emptyList()) })
-                    withContext(Dispatchers.IO) { runCatching { Store.words(p.id).writeText(write(got)) } }
+                    val words = withContext(Dispatchers.Default) { runCatching { guarded(p, d.card) }.getOrDefault(emptyList()) }
+                    val got = withContext(Dispatchers.IO) { runCatching { Store.words(p.id).writeText(write(p.place, words)); kept(p.id) }.getOrNull() } ?: PageText(p.place) { words }
                     all = all + (p.id to got)
                     // The page may have moved to another document meanwhile.
                     Store.docs.firstOrNull { x -> x.pages.any { it.id == p.id } }?.let { name(it.id) }
@@ -227,17 +237,27 @@ object Texts {
         }
     }
 
-    private fun write(t: PageText) = JSONObject().put("place", t.place).put("words", JSONArray(t.words.map { w ->
+    /** A page's text whose words stay in their file until someone asks for them. Null when there is none. */
+    private fun kept(page: String): PageText? {
+        val f = Store.words(page)
+        if (!f.exists()) return null
+        return runCatching {
+            // The place comes first, so the rest need not be read.
+            val place = JsonReader(f.bufferedReader()).use { r -> r.beginObject(); if (r.nextName() == "place") r.nextString() else JSONObject(f.readText()).getString("place") }
+            PageText(place) { parse(f.readText()) }
+        }.getOrNull()
+    }
+
+    private fun write(place: String, words: List<Word>) = JSONObject().put("place", place).put("words", JSONArray(words.map { w ->
         JSONArray().put(w.text).put(w.sure.toDouble()).put(w.l.toDouble()).put(w.t.toDouble()).put(w.r.toDouble()).put(w.b.toDouble()).put(w.line)
     })).toString()
 
-    private fun parse(s: String): PageText {
-        val o = JSONObject(s)
-        val a = o.getJSONArray("words")
-        return PageText(o.getString("place"), List(a.length()) { i ->
+    private fun parse(s: String): List<Word> {
+        val a = JSONObject(s).getJSONArray("words")
+        return List(a.length()) { i ->
             val w = a.getJSONArray(i)
             fun f(n: Int) = w.getDouble(n).toFloat()
             Word(w.getString(0), f(1), f(2), f(3), f(4), f(5), w.getInt(6))
-        })
+        }
     }
 }

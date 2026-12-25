@@ -49,6 +49,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -82,9 +83,14 @@ import com.lensscan.app.ui.components.bleed
 import com.lensscan.app.ui.components.soft
 import com.lensscan.app.ui.theme.Bam
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
-fun NameDialog(doc: Doc, onClose: () -> Unit) = AskDialog(tr("اسم المستند", "Document name"), doc.name, tr("حفظ", "Save"), onClose, Texts.ideas(doc).map { it.text }) { Store.rename(doc.id, it) }
+fun NameDialog(doc: Doc, onClose: () -> Unit) {
+    val ideas by produceState(emptyList<String>(), doc.id) { value = withContext(Dispatchers.Default) { Texts.ideas(doc).map { it.text } } }
+    AskDialog(tr("اسم المستند", "Document name"), doc.name, tr("حفظ", "Save"), onClose, ideas) { Store.rename(doc.id, it) }
+}
 
 /** Asks for one line of text. [ideas] can be taken with a tap. */
 @OptIn(ExperimentalLayoutApi::class)
