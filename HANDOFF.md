@@ -5,7 +5,9 @@
 Android document scanner in the look of Pickbook (`ahmedmelaik/bambook`). The owner writes in Egyptian Arabic; the UI is Modern Standard Arabic first (RTL) with English, each string inline as `tr("عربي","English")`.
 
 ## Build
-Kotlin 2.0.21, AGP 8.7.3, SDK 35, min 26. Every push to `main` runs the unit tests, builds the release APK, walks through the app on an emulator (`TourTest`, pictures in the `tour` artifact) and only then replaces `Naskh.apk` on the `latest` release. Raise `versionCode` for each release.
+Kotlin 2.0.21, AGP 8.10.1, SDK 36, min 26. Every push to `main` runs the unit tests and lint, builds the release APK, walks through the app on an emulator (`TourTest`, pictures in the `tour` artifact) and only then replaces `Naskh.apk` on the `latest` release. Raise `versionCode` for each release.
+
+A push to the branch `review` publishes nothing. It runs the checks, the walk on Android 14 and 16, and `tests/bench.sh`, which times this version and the one on `main` with 200 documents on the same machine. Results land on the branches `lint`, `bench`, `walk-34` and `walk-36`. Compare only numbers of one run: the machines differ by a third.
 
 ### Signing
 Builds are signed with the committed key `keystore/lensscan.jks`, which anyone can read. When the repository secret `SIGNING_KEY` is set, `tests/newkey.sh` moves the app to that private key: the old key vouches for the new one, so phones with Android 9 or later update without losing documents (the emulator walk tries this with a throwaway key). Android 8 stays on the old key. Once a build signed this way is out, the secret must never be lost or removed: without it no update installs.
@@ -20,6 +22,8 @@ Builds are signed with the committed key `keystore/lensscan.jks`, which anyone c
 - Cleaning extras: `core/Shade` removes what a hard-edged shadow leaves (soft borders are shadow, sharp ones print), `core/Hands` paints over skin-coloured shapes that come in from an edge (`Page.hands`, off for cards because of the portrait).
 - Books: `core/Book` finds the fold, gives two quads over the same photo, and straightens bent lines by comparing narrow upright strips (`Page.bend`).
 - Writing: `core/Trace` lines and boxes are kept with the page (`Page.traces`) and drawn when its picture is made. Words under a hiding box or the eraser are left out of search, copied text, PDF and Word by `Texts.of`; never use the raw words. Cropping moves the boxes along (`Page.cropped`).
+- Speed: the main thread only changes lists in memory. `Store.save` and `Store.load` work in the background (`Store.ready` lets the screens in), `PageText.words` come from the disk when asked for, so never call them in composition. `Store.thumb` is the small copy for lists. `Store.flat` keeps the sheet cut out last, because its words and other filters start from it.
+- `Store.failed`: pages that could not be made even at a smaller size; `Root` tells the user and offers to try again.
 - `Page.wish` names the newer choices only where they are used, so an update does not make every old page again.
 - `Folders`: a lock keeps documents out of the list, search and screenshots until the phone's own lock is passed (`ui/Gate`); files are not encrypted. Open folders close after a minute away.
 - Names: `core/Titles` picks a heading, subject line, kind of paper or sender from the words. While `Doc.plain` (the date name) is there, `Texts.name` renames the document after its text; a name the user gives empties `plain`.
