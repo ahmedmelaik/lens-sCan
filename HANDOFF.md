@@ -17,9 +17,16 @@ Builds are signed with the committed key `keystore/lensscan.jks`, which anyone c
   Do not use the library's `-openmp` variant: its ARM build stopped the app in the middle of reading on the emulator. The reader is native code, so `Texts` notes the page it is working on; a page that stopped the app twice is skipped.
 - `Marks` keeps signatures and stamps; a page gets copies (`Page.marks`), drawn when its picture is made. `core/Ink` lifts ink off a photo.
 - `PdfIn` opens PDF files with Android's reader and turns pages into pictures. `core/Lock` is the password protection (AES-256, revision 6).
+- Cleaning extras: `core/Shade` removes what a hard-edged shadow leaves (soft borders are shadow, sharp ones print), `core/Hands` paints over skin-coloured shapes that come in from an edge (`Page.hands`, off for cards because of the portrait).
+- Books: `core/Book` finds the fold, gives two quads over the same photo, and straightens bent lines by comparing narrow upright strips (`Page.bend`).
+- Writing: `core/Trace` lines and boxes are kept with the page (`Page.traces`) and drawn when its picture is made. Words under a hiding box or the eraser are left out of search, copied text, PDF and Word by `Texts.of`; never use the raw words. Cropping moves the boxes along (`Page.cropped`).
+- `Page.wish` names the newer choices only where they are used, so an update does not make every old page again.
+- `Folders`: a lock keeps documents out of the list, search and screenshots until the phone's own lock is passed (`ui/Gate`); files are not encrypted. Open folders close after a minute away.
+- `Backup`: one zip with photos, words, lists and signatures; finished pictures are made again on restoring. Documents already there are left alone.
+- `core/Docx` writes the Word file; `Photos.watermark` is applied only to exported copies.
 - `ui/`: `Root` (navigation as a list of plain addresses), one file per screen. `theme/` and `components/Soft.kt` come from Pickbook.
 - `CameraScreen`: CameraX; `Steady` decides when auto capture fires and never takes the same sheet twice.
 - The app has no internet permission.
 
 ## Known gaps
-Handwriting is not read. PDF files with a password open only on Android 15 or later. Pages of an opened PDF become pictures.
+Handwriting is not read. PDF files with a password open only on Android 15 or later. Pages of an opened PDF become pictures. A finger lying over print hides that print for good. Backups are not encrypted.

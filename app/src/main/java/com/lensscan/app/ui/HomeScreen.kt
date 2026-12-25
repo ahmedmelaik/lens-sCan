@@ -157,7 +157,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
                     }
                 }
                 if (shut) item(span = { wide }) { Locked(Modifier.fillMaxWidth()) { gate { Folders.unlock(folder!!.id) } } }
-                if (all.size > 1) item(span = { wide }) { Field(find, s.t("ابحث بالاسم أو بكلمة في الصفحات", "Search names and page text"), icon = Icons.Rounded.Search) { find = it } }
+                if (all.size > 3 || find.isNotEmpty()) item(span = { wide }) { Field(find, s.t("ابحث بالاسم أو بكلمة في الصفحات", "Search names and page text"), icon = Icons.Rounded.Search) { find = it } }
                 items(shown, key = { it.id }) { d ->
                     DocCard(d, Modifier.animateItem(), onOpen = { nav.open("doc:${d.id}") }, onName = { naming = d }, onMove = { moving = d }) {
                         val undo = Store.delete(d.id)

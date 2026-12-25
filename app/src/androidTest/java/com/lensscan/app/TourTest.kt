@@ -59,7 +59,18 @@ class TourTest {
         Thread.sleep(800)
     }
 
-    private fun reach(text: String) { repeat(6) { if (phone.wait(Until.hasObject(By.text(text)), 1500)) return; scroll(0.7f, 0.4f) } }
+    /** Scrolls the home screen until the text lies clear of the button at the bottom. */
+    private fun reach(text: String) {
+        repeat(7) {
+            val o = phone.wait(Until.findObject(By.text(text)), 1500)
+            if (o != null && o.visibleCenter.y < phone.displayHeight * 0.84f) return
+            scroll(0.7f, 0.45f)
+        }
+    }
+
+    private fun open(name: String) { reach(name); tap(name) }
+
+    private fun top() = repeat(5) { scroll(0.4f, 0.8f) }
 
     /** Moves the row of tools along until the one with this name can be seen. */
     private fun tool(text: String) {
@@ -108,7 +119,7 @@ class TourTest {
         assertTrue("sheet found in every photo", main { Store.doc(id)!!.pages.all { it.quad != com.lensscan.app.core.Quad.FULL } })
         shot("02-home")
 
-        tap("ملف العمل")
+        open("ملف العمل")
         shot("03-document")
         val first = phone.wait(Until.findObject(By.text("1")), 5000)
         first.click()
@@ -152,8 +163,7 @@ class TourTest {
         folders()
         backup()
         // The older documents are farther down.
-        reach("ملف العمل")
-        tap("ملف العمل")
+        open("ملف العمل")
 
         // Undo brings a deleted document back.
         tap("حذف المستند")
@@ -175,7 +185,7 @@ class TourTest {
         tap("تم")
         shot("13-new-document")
         phone.pressBack()
-        repeat(3) { scroll(0.4f, 0.8f) }
+        top()
 
         tap("الإعدادات")
         shot("14-settings")
@@ -204,6 +214,7 @@ class TourTest {
         for (w in listOf("شركة النور", "الشركة", "4521", "15/3/2024", "12500")) assertTrue("$w in: $text", w in text)
         runBlocking { Export.pdf(app, main { Store.doc(id)!! }, "خطاب", Quality.MEDIUM, PaperSize.A4, false) }!!.copyTo(File(shots, "words.pdf"), true)
         phone.pressBack()
+        top()
         shot("20-home")
         val f = phone.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000)
         f.click()
@@ -211,7 +222,7 @@ class TourTest {
         phone.pressBack()
         shot("21-search")
         phone.findObject(By.clazz("android.widget.EditText")).text = ""
-        tap("خطاب")
+        open("خطاب")
         tap("1")
         shot("22-tools")
         tap("النص")
@@ -243,6 +254,8 @@ class TourTest {
         assertEquals(1, main { Marks.all.size })
         phone.pressBack()
         phone.pressBack()
+        phone.waitForIdle()
+        top()
         tap("توقيعاتي")
         shot("29-marks")
         phone.pressBack()
@@ -260,7 +273,7 @@ class TourTest {
         val n = runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { PdfIn.open(app, Uri.fromFile(open)).use { Store.addPdf(id, it) } } }
         assertEquals(1, n)
         until("pdf page", 60) { Store.doc(id)!!.pages.let { it.size == 1 && it[0].ready } }
-        tap("من ملف")
+        open("من ملف")
         shot("30-from-pdf")
         tap("مشاركة PDF")
         tap("بكلمة سر")
@@ -271,12 +284,13 @@ class TourTest {
 
     private fun cards() {
         phone.executeShellCommand("pm grant ${app.packageName} android.permission.CAMERA")
+        top()
         tap("بطاقة")
         Thread.sleep(5000)
         shot("32-card-camera")
         phone.pressBack()
         fill("بطاقتي", listOf("table.jpg", "note.jpg"), true)
-        tap("بطاقتي")
+        open("بطاقتي")
         shot("33-card")
     }
 
@@ -284,8 +298,7 @@ class TourTest {
     private fun book() {
         fill("ورقة بيد وظل", listOf("hands.jpg")).let { id -> Store.out(main { Store.doc(id)!!.pages[0] })!!.copyTo(File(shots, "hands.jpg"), true) }
         val id = fill("صفحات الكتاب", listOf("book.jpg"))
-        reach("صفحات الكتاب")
-        tap("صفحات الكتاب")
+        open("صفحات الكتاب")
         tap("1")
         tool("تقسيم")
         until("splitting", 60) { Store.doc(id)!!.pages.let { p -> p.size == 2 && p.all { it.ready } } }
@@ -320,7 +333,7 @@ class TourTest {
         tool("النص")
         shot("45-text-word")
         repeat(3) { phone.pressBack(); phone.waitForIdle() }
-        repeat(4) { scroll(0.4f, 0.8f) }
+        top()
     }
 
     /** A folder is made, locked with the phone's own lock, closed and opened again. */
@@ -345,8 +358,9 @@ class TourTest {
         tap("أوراق خاصة")
         pin()
         until("unlocking", 20) { Folders.open.size == 1 }
-        assertTrue(phone.wait(Until.hasObject(By.text("ورقة بيد وظل")), 5000))
-        tap("ورقة بيد وظل")
+        reach("ورقة بيد وظل")
+        assertTrue(phone.hasObject(By.text("ورقة بيد وظل")))
+        open("ورقة بيد وظل")
         main { Folders.close() }
         phone.waitForIdle()
         assertTrue("cover over an open document", phone.wait(Until.hasObject(By.text("هذا المجلد مقفل")), 5000))
