@@ -49,6 +49,9 @@ object Texts {
 
     private var all by mutableStateOf<Map<String, PageText>>(emptyMap())
 
+    /** Another object whenever a page's words came or changed. */
+    val state: Any get() = all
+
     fun load(context: Context) {
         val app = context.applicationContext
         home = File(app.noBackupFilesDir, "reader")

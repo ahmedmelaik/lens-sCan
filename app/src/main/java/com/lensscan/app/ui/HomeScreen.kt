@@ -49,11 +49,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -78,6 +80,11 @@ import com.lensscan.app.ui.components.ScanArt
 import com.lensscan.app.ui.components.SwipeCapsule
 import com.lensscan.app.ui.components.bleed
 import com.lensscan.app.ui.theme.Bam
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 
 private val TileSun = Color(0xFFF5D27A)
 private val TileLilac = Color(0xFFC9BEF5)
@@ -99,7 +106,17 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
     val shut = folder != null && Folders.shut(folder.id)
     // Papers of a locked folder show only inside it.
     val all = Store.docs.filter { if (folder != null) it.folder == folder.id && !shut else !Folders.isLocked(it) }
-    val shown = if (find.isBlank()) all else Reading.fold(find.trim()).let { f -> all.filter { Reading.fold(it.name).contains(f) || Texts.has(it, f) } }
+    // Looked for in the background, once the typing pauses. Until then the last result stays.
+    var hits by remember { mutableStateOf<Set<String>?>(null) }
+    LaunchedEffect(find.trim(), all) {
+        if (find.isBlank()) { hits = null; return@LaunchedEffect }
+        delay(200)
+        val f = Reading.fold(find.trim())
+        snapshotFlow { Texts.state }.collectLatest {
+            hits = withContext(Dispatchers.Default) { all.filter { ensureActive(); Reading.fold(it.name).contains(f) || Texts.has(it, f) }.map { it.id }.toSet() }
+        }
+    }
+    val shown = hits?.takeIf { find.isNotBlank() }?.let { h -> all.filter { it.id in h } } ?: all
     val wide = GridItemSpan(2)
     Box(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
