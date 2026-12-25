@@ -144,7 +144,7 @@ object Texts {
                     asked = asked - p.id
                     // A page that cannot be read counts as one without words, or it would be tried again and again.
                     val words = withContext(Dispatchers.Default) { runCatching { guarded(p, d.card) }.getOrDefault(emptyList()) }
-                    val got = withContext(Dispatchers.IO) { runCatching { Store.words(p.id).writeText(write(p.place, words)); kept(p.id) }.getOrNull() } ?: PageText(p.place) { words }
+                    val got = withContext(Dispatchers.IO) { runCatching { keep(p.id, write(p.place, words)); kept(p.id) }.getOrNull() } ?: PageText(p.place) { words }
                     all = all + (p.id to got)
                     // The page may have moved to another document meanwhile.
                     Store.docs.firstOrNull { x -> x.pages.any { it.id == p.id } }?.let { name(it.id) }
@@ -246,6 +246,14 @@ object Texts {
             val place = JsonReader(f.bufferedReader()).use { r -> r.beginObject(); if (r.nextName() == "place") r.nextString() else JSONObject(f.readText()).getString("place") }
             PageText(place) { parse(f.readText()) }
         }.getOrNull()
+    }
+
+    /** Whole or not at all, should the app be stopped in the middle. */
+    private fun keep(page: String, text: String) {
+        val to = Store.words(page)
+        val part = File(to.path + ".part")
+        part.writeText(text)
+        check(part.renameTo(to))
     }
 
     private fun write(place: String, words: List<Word>) = JSONObject().put("place", place).put("words", JSONArray(words.map { w ->
