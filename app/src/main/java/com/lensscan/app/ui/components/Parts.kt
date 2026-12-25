@@ -1,5 +1,10 @@
 package com.lensscan.app.ui.components
 
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -113,7 +118,20 @@ fun Field(value: String, hint: String, modifier: Modifier = Modifier, icon: Imag
     }
 }
 
-/** The finished page, or a quiet wheel while it is being made. */
+/** Where a new page will be: pale lines of writing that slowly come and go. */
+@Composable
+private fun Lines() {
+    val a = rememberInfiniteTransition(label = "lines").animateFloat(0.35f, 0.9f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "lines")
+    Canvas(Modifier.fillMaxSize()) {
+        val s = size.width * 0.05f
+        for (i in 0..7) {
+            val y = size.height * (0.14f + i * 0.105f)
+            drawLine(Color(0xFFDDDAD3), Offset(size.width * (if (i == 0) 0.45f else 0.14f), y), Offset(size.width * (if (i == 7) 0.5f else 0.86f), y), s, StrokeCap.Round, alpha = a.value)
+        }
+    }
+}
+
+/** The finished page, the shape of one while the first is being made, or a quiet wheel over the old one. */
 @Composable
 fun PagePicture(page: Page?, modifier: Modifier = Modifier, radius: Dp = 14.dp, scale: ContentScale = ContentScale.Crop) {
     // On a tablet or a phone held sideways the small copy would look soft.
@@ -122,6 +140,7 @@ fun PagePicture(page: Page?, modifier: Modifier = Modifier, radius: Dp = 14.dp, 
         val f = page?.let { if (large) Store.out(it) else Store.thumb(it) }
         if (f != null) AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = scale, alignment = Alignment.TopCenter)
         if (page != null && Store.broken(page)) Icon(Icons.Rounded.BrokenImage, tr("تعذّر تجهيز الصفحة", "The page could not be made"), Modifier.size(26.dp), Bam.Coral)
+        else if (page != null && f == null) Lines()
         else if (page != null && !page.ready) CircularProgressIndicator(Modifier.size(26.dp), color = Bam.Coral, strokeWidth = 2.5.dp)
     }
 }
