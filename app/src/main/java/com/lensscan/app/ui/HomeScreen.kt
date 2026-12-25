@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MergeType
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DarkMode
@@ -38,7 +39,6 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
-import androidx.compose.material.icons.rounded.MergeType
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
@@ -223,7 +223,7 @@ private fun DocCard(d: Doc, modifier: Modifier, onOpen: () -> Unit, onName: () -
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text(s.t("تغيير الاسم", "Rename")) }, { menu = false; onName() }, leadingIcon = { Icon(Icons.Rounded.Edit, null) })
                 DropdownMenuItem({ Text(s.t("نقل إلى مجلد", "Move to a folder")) }, { menu = false; onMove() }, leadingIcon = { Icon(Icons.Rounded.Folder, null) })
-                if (onMerge != null) DropdownMenuItem({ Text(s.t("دمج مع مستندات أخرى", "Merge with others")) }, { menu = false; onMerge() }, leadingIcon = { Icon(Icons.Rounded.MergeType, null) })
+                if (onMerge != null) DropdownMenuItem({ Text(s.t("دمج مع مستندات أخرى", "Merge with others")) }, { menu = false; onMerge() }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.MergeType, null) })
                 DropdownMenuItem({ Text(s.t("حذف", "Delete")) }, { menu = false; onDelete() }, leadingIcon = { Icon(Icons.Rounded.Delete, null) })
             }
         }

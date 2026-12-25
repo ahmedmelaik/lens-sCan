@@ -43,6 +43,10 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    lint {
+        // An error stops the release. This check misses assignments of the value after a jump to another thread.
+        disable += "ProduceStateDoesNotAssignValue"
+    }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 

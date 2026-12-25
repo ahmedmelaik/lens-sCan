@@ -18,8 +18,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      # Nothing is published when a test fails.
-      - run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+      # Nothing is published when a test fails or lint finds an error.
+      - run: ./gradlew --no-daemon testReleaseUnitTest lintRelease assembleRelease
       - run: cp app/build/outputs/apk/release/app-release.apk Naskh.apk
       # With the private key in the secret SIGNING_KEY the app moves over to it; without it nothing changes. See HANDOFF.md.
       - name: Sign with the private key

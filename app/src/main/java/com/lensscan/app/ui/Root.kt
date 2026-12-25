@@ -155,7 +155,7 @@ fun Root(incoming: MutableState<List<Uri>>) {
         LocalContentColor provides Bam.Ink,
     ) {
         Box(Modifier.fillMaxSize().background(Bam.Cream)) {
-            if (Bam.style.glass) Backdrop(Bam.style)
+            if (Bam.style.glass) Backdrop(Bam.style, Modifier.fillMaxSize())
             BackHandler(nav.stack.size > 1) { nav.back() }
             AnimatedContent(nav.stack.last(), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { at ->
                 val p = at.split(':')

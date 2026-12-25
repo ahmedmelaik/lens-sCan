@@ -78,6 +78,7 @@ import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
 import com.lensscan.app.ui.theme.Bam
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -255,7 +256,7 @@ private fun Cutter(from: Uri, notes: Notes, onMade: (File) -> Unit, onClose: () 
         PillButton(s.t("حفظ", "Save"), Icons.Rounded.Check, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), busy = once.busy) {
             photo?.let { b ->
                 once {
-                    val ink = runCatching { Marks.lift(b, quad) }.getOrNull()
+                    val ink = try { Marks.lift(b, quad) } catch (e: CancellationException) { throw e } catch (_: Throwable) { null }
                     if (ink == null) notes.say(s.t("لم يظهر حبر واضح داخل الإطار", "No clear ink inside the frame")) else onMade(Marks.add(ink))
                 }
             }

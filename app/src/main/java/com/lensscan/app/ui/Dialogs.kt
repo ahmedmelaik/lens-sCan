@@ -31,12 +31,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MergeType
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.MergeType
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Share
@@ -294,7 +294,7 @@ fun MergeSheet(doc: Doc, others: List<Doc>, notes: Notes, onClose: () -> Unit) {
             }
             Column(Modifier.padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 KeepChips(keep) { keep = it }
-                PillButton(if (chosen.isEmpty()) s.t("اختر مستندًا أو أكثر", "Choose one or more") else s.t("دمج", "Merge"), Icons.Rounded.MergeType, Modifier.fillMaxWidth(), dark = chosen.isNotEmpty()) {
+                PillButton(if (chosen.isEmpty()) s.t("اختر مستندًا أو أكثر", "Choose one or more") else s.t("دمج", "Merge"), Icons.AutoMirrored.Rounded.MergeType, Modifier.fillMaxWidth(), dark = chosen.isNotEmpty()) {
                     if (chosen.isEmpty()) return@PillButton
                     // Not bound to the sheet, which closes at once.
                     Jobs.launch {

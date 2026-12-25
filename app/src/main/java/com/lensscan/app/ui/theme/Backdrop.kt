@@ -1,7 +1,6 @@
 package com.lensscan.app.ui.theme
 
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -12,7 +11,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 
 /** What is behind every screen in the glass styles: a calm dark colour with a faint light from the top corner, and nothing else. */
 @Composable
-fun Backdrop(style: AppStyle, modifier: Modifier = Modifier.fillMaxSize()) {
+fun Backdrop(style: AppStyle, modifier: Modifier = Modifier) {
     val aurora = style == AppStyle.AURORA
     // Still, and kept in its own layer: drawn once for the screen's size, never again while you scroll or move.
     Spacer(

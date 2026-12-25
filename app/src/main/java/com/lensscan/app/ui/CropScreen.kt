@@ -6,7 +6,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -97,9 +97,9 @@ fun QuadEditor(photo: Bitmap?, quad: Quad, modifier: Modifier = Modifier, onQuad
     val now by rememberUpdatedState(quad)
     // 0..3 are corners, 4..7 the middles of the sides after them.
     var grip by remember { mutableIntStateOf(-1) }
-    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+    Box(modifier, contentAlignment = Alignment.Center) {
         val b = photo
-        if (b == null) { CircularProgressIndicator(color = Bam.Coral); return@BoxWithConstraints }
+        if (b == null) { CircularProgressIndicator(color = Bam.Coral); return@Box }
         val img = remember(b) { b.asImageBitmap() }
         val accent = Bam.Coral
         fun box(size: Size, margin: Float): Rect {

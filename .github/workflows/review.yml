@@ -24,7 +24,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - run: ./gradlew --no-daemon testReleaseUnitTest assembleDebug assembleDebugAndroidTest assembleRelease
-      - run: mkdir -p tour; ./gradlew --no-daemon lintDebug || true; cp app/build/reports/lint-results-debug.* tour/ || true
+      - run: mkdir -p tour; ./gradlew --no-daemon lintDebug; cp app/build/reports/lint-results-debug.* tour/ || true
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
