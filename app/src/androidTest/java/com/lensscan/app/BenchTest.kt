@@ -32,7 +32,6 @@ import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
-import kotlin.system.measureNanoTime
 
 /** Not a check but a stopwatch: `seed` fills the app with 200 documents, `measure` times the slow parts. Run by tests/bench.sh. */
 @RunWith(AndroidJUnit4::class)
@@ -61,6 +60,19 @@ class BenchTest {
         File(app.filesDir, "documents.json").writeText(Store.write(docs))
     }
 
+    /** The same file times versions with and without small copies. */
+    private val thumb = Store::class.java.methods.firstOrNull { it.name == "thumb" }
+
+    /** Waits until the app has nothing left to do in the background. */
+    private fun quiet() {
+        val end = System.currentTimeMillis() + 90_000
+        fun busy() = Store.docs.any { d ->
+            d.pages.any { p -> (p.ready && Texts.of(p) == null) || (thumb != null && Store.out(p)?.exists() == true && (thumb.invoke(Store, p) as File) == Store.out(p)) }
+        }
+        while (busy() && System.currentTimeMillis() < end) Thread.sleep(200)
+        Thread.sleep(500)
+    }
+
     /** The longest time the main thread did not answer while [block] ran, in milliseconds. */
     private fun stop(block: () -> Unit): Long {
         val main = Handler(Looper.getMainLooper())
@@ -85,8 +97,9 @@ class BenchTest {
     @Test
     fun measure() {
         val out = StringBuilder()
-        fun time(name: String, n: Int = 5, block: () -> Unit) {
-            val t = List(n) { measureNanoTime(block) / 1e6 }
+        // A block that has to wait for something afterwards returns when it was really done.
+        fun time(name: String, n: Int = 5, block: () -> Any?) {
+            val t = List(n) { val start = System.nanoTime(); val end = block() as? Long; ((end ?: System.nanoTime()) - start) / 1e6 }
             out.append("%-34s first %8.1f ms, middle %8.1f ms\n".format(java.util.Locale.US, name, t[0], t.sorted()[n / 2]))
         }
         val soon = System.currentTimeMillis() + 20_000
@@ -111,9 +124,11 @@ class BenchTest {
                 out.append("main thread: longest stop, search %-9s %8d ms\n".format(java.util.Locale.US, word, stop { o.text = word; Thread.sleep(3000) }))
             }
         }.onFailure { out.append("search on the screen: $it\n") }
+        quiet()
         val ten = docs[0].copy(pages = List(10) { docs[0].pages[it % 2] })
         for (q in listOf(Quality.BEST, Quality.MEDIUM)) time("PDF of ten pages, $q", 3) { runBlocking { checkNotNull(Export.pdf(app, ten, "bench", q, PaperSize.A4, false)) } }
         time("ten pictures, MEDIUM", 3) { runBlocking { check(Export.pictures(app, ten.pages, "bench", Quality.MEDIUM).size == 10) } }
+        quiet()
         val find = Reading.fold("غير موجود")
         time("search") { docs.filter { Reading.fold(it.name).contains(find) || Texts.has(it, find) } }
         val f = File(app.cacheDir, "bench.jpg")
@@ -122,17 +137,19 @@ class BenchTest {
         f.copyTo(Store.photo("bench"), true)
         time("read a photo") { Photos.read(f, Store.PHOTO)!!.recycle() }
         for (l in listOf(Look.SCAN, Look.SOFT, Look.PHOTO)) time("make a page, $l", 3) { Store.render(p.copy(look = l, hands = true), false, Store.PAGE).recycle() }
+        var took = 0L
         time("from a photo to the finished page", 3) {
             runBlocking(Dispatchers.Main) {
                 val id = Store.create("bench")
                 val page = Store.add(app, id, PhotoSource.Local(f))!!
                 while (Store.page(id, page)?.ready != true) delay(5)
             }
+            took = System.nanoTime()
+            quiet()
+            took
         }
-        val rest = System.currentTimeMillis() + 90_000
-        while (Store.docs.any { d -> d.pages.any { it.ready && Texts.of(it) == null } } && System.currentTimeMillis() < rest) Thread.sleep(200)
-        time("open a page for the list") { Photos.read(Store.out(docs[0].pages[0])!!, 500)!!.recycle() }
-        time("open its small copy") { Photos.read(Store.thumb(docs[0].pages[0])!!, 500)!!.recycle() }
+        val page = Store.docs.first { it.name == "bench" }.pages[0]
+        time("open a page for the list") { Photos.read((thumb?.invoke(Store, page) ?: Store.out(page)) as File, 500)!!.recycle() }
         val made = Store.render(p, false, Store.PAGE)
         time("save a page") { Photos.save(made, f, 88) }
         val read = Texts::class.java.getDeclaredMethod("read", Page::class.java, Boolean::class.javaPrimitiveType).apply { isAccessible = true }

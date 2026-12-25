@@ -65,6 +65,8 @@ object Texts {
         val pages = Store.docs.flatMap { it.pages }
         working = true
         scope.launch {
+            // The first screen does not need it.
+            delay(500)
             all = withContext(Dispatchers.IO) {
                 runCatching { unpack(app) }
                 runCatching { if (open.exists()) { stopped.appendText(open.readText() + "\n"); open.delete() } }
@@ -243,7 +245,7 @@ object Texts {
         if (!f.exists()) return null
         return runCatching {
             // The place comes first, so the rest need not be read.
-            val place = JsonReader(f.bufferedReader()).use { r -> r.beginObject(); if (r.nextName() == "place") r.nextString() else JSONObject(f.readText()).getString("place") }
+            val place = JsonReader(f.reader()).use { r -> r.beginObject(); if (r.nextName() == "place") r.nextString() else JSONObject(f.readText()).getString("place") }
             PageText(place) { parse(f.readText()) }
         }.getOrNull()
     }

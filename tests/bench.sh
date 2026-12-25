@@ -1,8 +1,10 @@
 #!/bin/bash
-# Times the app with 200 documents on an emulator. The numbers only mean something next to another run of the same kind.
+# Times the app in the folder $1 (this one if left out) with 200 documents on an emulator. The numbers only mean something next to another run of the same kind.
 P=com.lensscan.app
+cd "${1:-.}" || exit 1
 R=$P.test/androidx.test.runner.AndroidJUnitRunner
 mkdir -p tour
+adb uninstall $P > /dev/null 2>&1
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w -e class $P.BenchTest#seed $R | tee tour/seed.txt
@@ -26,6 +28,10 @@ for i in 1 2 3 4 5 6 7; do
   sleep 3
 done
 sleep 5
+sleep 10
+adb root > /dev/null; sleep 3; adb wait-for-device
+# Counts what is in use, not what waits to be thrown away.
+adb shell "kill -10 \$(pidof $P)"; sleep 4
 adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|Java Heap|Native Heap" | head -4 | tee tour/memory.txt
 adb shell dumpsys gfxinfo $P reset > /dev/null
 for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 500 1700 500 500 200; sleep 1; done

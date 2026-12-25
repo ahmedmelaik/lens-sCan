@@ -19,6 +19,7 @@ import com.lensscan.app.ui.AppLang
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -135,6 +136,8 @@ object Store {
             then()
             ready = true
             docs.forEach { d -> d.pages.forEach { if (!it.ready) make(d.id, it.id) } }
+            // The first screen comes before the housekeeping.
+            delay(1500)
             if (read.isSuccess) tidy(docs)
             shrinkAll()
         }
@@ -186,6 +189,8 @@ object Store {
                 some.filter { n -> one.withLock { runCatching { Photos.read(File(dir, n), THUMB)?.let { b -> shrink(b, n).also { b.recycle() } } }.getOrNull() == true } }
             }
             small = small + done
+            // Leaves room for what the user is doing.
+            delay(200)
         }
     }
 
