@@ -81,7 +81,7 @@ class TourTest {
 
     /** Scrolls the home screen until the text lies clear of the button at the bottom. */
     private fun reach(text: String) {
-        repeat(7) {
+        repeat(16) {
             fresh()
             val o = phone.wait(Until.findObject(By.text(text)), 1500)
             if (o != null && o.visibleCenter.y < phone.displayHeight * 0.84f) return
@@ -91,7 +91,7 @@ class TourTest {
 
     private fun open(name: String) { reach(name); tap(name) }
 
-    private fun top() = repeat(5) { scroll(0.4f, 0.8f) }
+    private fun top() = repeat(8) { scroll(0.4f, 0.8f) }
 
     /** Moves the row of tools along until the one with this name can be seen. */
     private fun tool(text: String) {

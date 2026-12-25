@@ -275,6 +275,8 @@ class CoreTest {
         assertEquals("تجديد عقد الإيجار", best("السادة شركة النور" to small, "الموضوع: تجديد عقد الإيجار" to small, body, body, body))
         assertEquals("فاتورة ضريبية رقم 210", best("فاتورة ضريبية رقم 210" to 0.02f, body, body, body))
         assertEquals("Rental Agreement", best("Rental Agreement" to 0.03f, "This agreement is made between the owner and the tenant today" to small, body, body))
+        assertEquals("WHOLE FOODS", best("WHOLE" to 0.04f, "FOODS" to 0.04f, body, body, body))
+        assertNull(best(body, "أجهزة الحاسب الآلي إلى مقر" to 0.018f, body, body, body))
         assertNull(best(body, body, body))
         assertNull(best("4521 / 15-3-2024" to 0.03f, "12500" to 0.03f, body, body))
         assertTrue(Titles.ideas(emptyList()).isEmpty())
