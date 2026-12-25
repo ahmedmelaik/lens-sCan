@@ -65,6 +65,10 @@ data class Page(
     val place: String get() = "${quad.pts}|$turns" + if (bend) "|bend" else ""
     val ready: Boolean get() = made == wish
 
+    /** How the finished picture at hand lies and looks, while a newer one is being made. */
+    val madeTurns: Int? get() = made.substringAfter("]|", "").takeWhile { it.isDigit() }.toIntOrNull()
+    val madeLook: Look? get() = made.split('|').firstNotNullOfOrNull { n -> Look.entries.firstOrNull { it.name == n } }
+
     fun turned() = copy(turns = (turns + 1) % 4, marks = marks.map { it.turned() }, traces = traces.map { it.turned() })
 
     /** New corners for the sheet. What was drawn stays over the same words. */

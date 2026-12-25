@@ -44,7 +44,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -55,11 +57,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -83,6 +87,7 @@ import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
 import com.lensscan.app.ui.components.soft
 import com.lensscan.app.ui.theme.Bam
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -114,6 +119,7 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
     var zoomed by remember { mutableStateOf(false) }
     val once = rememberOnce()
     LaunchedEffect(pager.currentPage) { zoomed = false }
+    val small by smallLooks(page)
 
     if (export) ExportSheet(doc, notes, page.id) { export = false }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -123,7 +129,7 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { doc.pages.getOrNull(it)?.id ?: it }, userScrollEnabled = !zoomed) { i ->
             val p = doc.pages.getOrNull(i) ?: return@HorizontalPager
             val mine = p.id == page.id
-            Sheet(p, if (mine) light else p.light.toFloat(), if (mine) contrast else p.contrast.toFloat(), zoomed && mine) { zoomed = it }
+            Sheet(p, if (mine) light else p.light.toFloat(), if (mine) contrast else p.contrast.toFloat(), zoomed && mine, small.takeIf { mine }.orEmpty()) { zoomed = it }
         }
         AnimatedVisibility(tune) {
             Column(Modifier.padding(horizontal = 26.dp)) {
@@ -139,7 +145,7 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
                 }
             }
         }
-        LookStrip(page) { l -> Store.edit(docId, page.id) { it.copy(look = l) } }
+        LookStrip(page, small) { l -> Store.edit(docId, page.id) { it.copy(look = l) } }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(2.dp)) {
             Tool(Icons.Rounded.Crop, s.t("قص", "Crop")) { nav.via("page:$docId:${page.id}", "crop:$docId:${page.id}") }
             Tool(Icons.Rounded.RotateRight, s.t("تدوير", "Rotate")) { Store.edit(docId, page.id) { it.turned() } }
@@ -168,7 +174,7 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
 }
 
 @Composable
-private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, onZoom: (Boolean) -> Unit) {
+private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, small: Map<Look, Bitmap>, onZoom: (Boolean) -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
     var move by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(zoomed) { if (!zoomed) { scale = 1f; move = Offset.Zero } }
@@ -195,21 +201,39 @@ private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, onZoo
         val k = k1 / k0
         val add = a1 - a0 * k
         val filter = if (k == 1f && add == 0f) null else ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(k, 0f, 0f, 0f, add, 0f, k, 0f, 0f, add, 0f, 0f, k, 0f, add, 0f, 0f, 0f, 1f, 0f)))
-        // The last finished picture stays on screen until the new one is read, so nothing blinks.
+        // The last finished picture stays on screen until the new one is read, so nothing blinks. A turn shows on it at once.
+        var shown by remember(p.id) { mutableStateOf<Shown?>(null) }
+        val turn = shown?.turns?.let { (p.turns - it + 4) % 4 } ?: 0
         if (f != null) AsyncImage(
-            coil.request.ImageRequest.Builder(LocalContext.current).data(f).placeholderMemoryCacheKey(p.id).memoryCacheKey(p.id + f.name).build(), null,
-            Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale; translationX = move.x; translationY = move.y },
+            coil.request.ImageRequest.Builder(LocalContext.current).data(f).memoryCacheKey(p.id + f.name).build(), null,
+            Modifier.fillMaxSize().graphicsLayer {
+                val k = scale * if (turn % 2 == 1) shown!!.sideways(size) else 1f
+                scaleX = k; scaleY = k; translationX = move.x; translationY = move.y; rotationZ = turn * 90f
+            },
+            placeholder = shown?.pic, onSuccess = { shown = Shown(p.madeTurns, it.painter) },
             contentScale = ContentScale.Fit, colorFilter = filter,
         )
+        // Another filter shows at once too, roughly. Not over writing or hidden parts, which the small picture lacks.
+        val soon = small[p.look]?.takeIf { !p.ready && p.madeLook != p.look && turn == 0 && p.marks.isEmpty() && p.traces.isEmpty() }
+        if (soon != null) Image(soon.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale; translationX = move.x; translationY = move.y }, contentScale = ContentScale.Fit)
         if (!p.ready && !Store.broken(p)) Box(Modifier.size(52.dp).soft(Tone.FLOAT, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), color = Bam.Coral, strokeWidth = 2.5.dp) }
     }
 }
 
-/** This very page in each look. */
+/** The picture on screen and how it lies. */
+private class Shown(val turns: Int?, val pic: Painter) {
+    /** How much smaller or larger it gets when it lies on its side in [box]. */
+    fun sideways(box: Size): Float {
+        val p = pic.intrinsicSize
+        if (p == Size.Unspecified || p.width <= 0 || p.height <= 0) return 1f
+        return min(box.width / p.height, box.height / p.width) / min(box.width / p.width, box.height / p.height)
+    }
+}
+
+/** This very page in each look, small. */
 @Composable
-private fun LookStrip(page: Page, onPick: (Look) -> Unit) {
-    val s = LocalStrings.current
-    val small by produceState<Map<Look, Bitmap>>(emptyMap(), page.id, page.quad, page.turns, page.hands) {
+private fun smallLooks(page: Page): State<Map<Look, Bitmap>> = key(page.id) {
+    produceState(emptyMap(), page.quad, page.turns, page.hands) {
         value = withContext(Dispatchers.Default) {
             runCatching {
                 val f = Photos.frame(Photos.read(Store.photo(page.id), 900)!!)
@@ -218,6 +242,11 @@ private fun LookStrip(page: Page, onPick: (Look) -> Unit) {
             }.getOrDefault(emptyMap())
         }
     }
+}
+
+@Composable
+private fun LookStrip(page: Page, small: Map<Look, Bitmap>, onPick: (Look) -> Unit) {
+    val s = LocalStrings.current
     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         items(shownLooks, key = { it.name }) { l ->
             val on = page.look == l
