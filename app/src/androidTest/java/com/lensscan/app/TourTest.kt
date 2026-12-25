@@ -43,10 +43,11 @@ class TourTest {
     private fun shot(name: String) { phone.waitForIdle(); Thread.sleep(1200); phone.takeScreenshot(File(shots, "$name.png")) }
 
     private fun tap(text: String) {
+        fresh()
         phone.findObject(By.text("Wait"))?.click()
         val o = phone.wait(Until.findObject(By.text(text)), 8000) ?: phone.wait(Until.findObject(By.desc(text)), 4000)
         // Noted, and the walk goes on, so that one run shows everything that is wrong.
-        if (o == null) { missing += text; shot("missing-${missing.size}"); return }
+        if (o == null) { missing += text; shot("missing-${missing.size}"); phone.dumpWindowHierarchy(File(shots, "missing-${missing.size}.xml")); return }
         o.click()
         phone.waitForIdle()
     }
@@ -59,9 +60,28 @@ class TourTest {
         Thread.sleep(800)
     }
 
+    /** What the test sees of the screen can be old after the app changed it from inside. */
+    private fun fresh() { phone.waitForIdle(); ins.uiAutomation.serviceInfo = ins.uiAutomation.serviceInfo }
+
+    private fun part(name: String, block: () -> Unit) {
+        home()
+        runCatching(block).onFailure { missing += "$name: ${it.message} ${it.stackTrace.firstOrNull { t -> "TourTest" in t.className && t.methodName != "until" }}"; runCatching { shot("failed-$name"); phone.dumpWindowHierarchy(File(shots, "failed-$name.xml")) } }
+    }
+
+    private fun home() {
+        app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        repeat(6) {
+            fresh()
+            if (phone.wait(Until.hasObject(By.text("تصوير مستند")), 1500)) return@repeat
+            phone.pressBack()
+        }
+        top()
+    }
+
     /** Scrolls the home screen until the text lies clear of the button at the bottom. */
     private fun reach(text: String) {
         repeat(7) {
+            fresh()
             val o = phone.wait(Until.findObject(By.text(text)), 1500)
             if (o != null && o.visibleCenter.y < phone.displayHeight * 0.84f) return
             scroll(0.7f, 0.45f)
@@ -154,14 +174,14 @@ class TourTest {
             f!!.copyTo(File(shots, "$q-$card.pdf"), true)
         }
 
-        words()
-        sign()
-        pdfs()
-        cards()
-        phone.pressBack()
-        book()
-        folders()
-        backup()
+        // Each part starts at home, and one that fails does not keep the others from running.
+        part("words") { words(); sign() }
+        part("pdfs") { pdfs() }
+        part("cards") { cards() }
+        part("book") { book() }
+        part("folders") { folders() }
+        part("backup") { backup() }
+        home()
         // The older documents are farther down.
         open("ملف العمل")
 
