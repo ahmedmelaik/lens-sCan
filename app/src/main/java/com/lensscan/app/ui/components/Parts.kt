@@ -21,6 +21,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,6 +39,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -111,8 +116,10 @@ fun Field(value: String, hint: String, modifier: Modifier = Modifier, icon: Imag
 /** The finished page, or a quiet wheel while it is being made. */
 @Composable
 fun PagePicture(page: Page?, modifier: Modifier = Modifier, radius: Dp = 14.dp, scale: ContentScale = ContentScale.Crop) {
-    Box(modifier.clip(RoundedCornerShape(radius)).background(Color.White), contentAlignment = Alignment.Center) {
-        val f = page?.let { Store.out(it) }
+    // On a tablet or a phone held sideways the small copy would look soft.
+    var large by remember { mutableStateOf(false) }
+    Box(modifier.clip(RoundedCornerShape(radius)).background(Color.White).onSizeChanged { large = maxOf(it.width, it.height) > Store.THUMB * 1.3f }, contentAlignment = Alignment.Center) {
+        val f = page?.let { if (large) Store.out(it) else Store.thumb(it) }
         if (f != null) AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = scale, alignment = Alignment.TopCenter)
         if (page != null && Store.broken(page)) Icon(Icons.Rounded.BrokenImage, tr("تعذّر تجهيز الصفحة", "The page could not be made"), Modifier.size(26.dp), Bam.Coral)
         else if (page != null && !page.ready) CircularProgressIndicator(Modifier.size(26.dp), color = Bam.Coral, strokeWidth = 2.5.dp)

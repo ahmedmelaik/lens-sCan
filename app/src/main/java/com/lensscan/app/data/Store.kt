@@ -91,6 +91,9 @@ object Store {
     const val PHOTO = 3000
     const val PAGE = 2400
 
+    /** Long side of a page's small copy. */
+    const val THUMB = 800
+
     private lateinit var dir: File
     private lateinit var index: AtomicFile
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
@@ -116,24 +119,26 @@ object Store {
         dir = File(context.filesDir, "pages")
         index = AtomicFile(File(context.filesDir, "documents.json"))
         scope.launch {
-            val read = withContext(Dispatchers.IO) {
+            val (read, names) = withContext(Dispatchers.IO) {
                 dir.mkdirs()
                 runCatching { parse(String(index.readFully())) }.also {
                     // A damaged list is set aside, never overwritten.
                     if (it.isFailure && index.baseFile.exists()) runCatching { index.baseFile.copyTo(File(context.filesDir, "documents-${System.currentTimeMillis()}.bad"), true) }
-                }
+                } to dir.list().orEmpty()
             }
             docs = read.getOrDefault(emptyList())
+            small = names.filter { it.endsWith(".small") }.map { it.removeSuffix(".small") }.toSet()
             then()
             ready = true
             docs.forEach { d -> d.pages.forEach { if (!it.ready) make(d.id, it.id) } }
             if (read.isSuccess) tidy(docs)
+            shrinkAll()
         }
     }
 
     /** Deletes files that belong to no page any more. */
     private suspend fun tidy(all: List<Doc>) = withContext(Dispatchers.IO) {
-        val used = all.flatMap { d -> d.pages.flatMap { p -> listOf(photoName(p.id), wordsName(p.id), p.out) + p.marks.map { it.file } } }.toSet()
+        val used = all.flatMap { d -> d.pages.flatMap { p -> listOf(photoName(p.id), wordsName(p.id), p.out, smallName(p.out)) + p.marks.map { it.file } } }.toSet()
         dir.listFiles()?.forEach { if (it.name !in used && System.currentTimeMillis() - it.lastModified() > 86_400_000L) it.delete() }
     }
 
@@ -155,6 +160,30 @@ object Store {
     fun newMark() = "${UUID.randomUUID()}.mark.png"
 
     fun out(p: Page): File? = if (p.out.isEmpty()) null else File(dir, p.out)
+
+    /** Pages' pictures that have a small copy for the lists. */
+    private var small by mutableStateOf<Set<String>>(emptySet())
+
+    private fun smallName(out: String) = "$out.small"
+
+    /** The finished page for a list: the small copy, or the page itself while there is none. */
+    fun thumb(p: Page): File? = if (p.out in small) File(dir, smallName(p.out)) else out(p)
+
+    private fun shrink(page: Bitmap, out: String) = runCatching {
+        val k = THUMB / maxOf(page.width, page.height).toFloat()
+        Photos.save(if (k >= 1) page else Bitmap.createScaledBitmap(page, maxOf(1, (page.width * k).toInt()), maxOf(1, (page.height * k).toInt()), true), File(dir, smallName(out)), 80)
+    }.isSuccess
+
+    /** Small copies for pages that have none: those made before there were any, and copied ones. */
+    private suspend fun shrinkAll() {
+        val left = docs.flatMap { it.pages }.map { it.out }.filter { it.isNotEmpty() && it !in small }
+        for (some in left.chunked(8)) {
+            val done = withContext(Dispatchers.Default) {
+                some.filter { n -> one.withLock { runCatching { Photos.read(File(dir, n), THUMB)?.let { b -> shrink(b, n).also { b.recycle() } } }.getOrNull() == true } }
+            }
+            small = small + done
+        }
+    }
 
     /** [own]: the name is the app's, not the user's, and may be replaced by one from the text. */
     fun create(name: String, card: Boolean = false, own: Boolean = false): String {
@@ -242,7 +271,7 @@ object Store {
     private fun settle(docs: List<Doc>, copied: List<Page>) {
         save()
         docs.forEach { d -> d.pages.forEach { if (!it.ready) make(d.id, it.id) } }
-        if (copied.isEmpty()) docs.forEach { Texts.name(it.id) } else Texts.restored(copied)
+        if (copied.isEmpty()) docs.forEach { Texts.name(it.id) } else { Texts.restored(copied); scope.launch { shrinkAll() } }
     }
 
     /** The document as it was, with what has been done to its pages since. */
@@ -392,16 +421,19 @@ object Store {
                 val ok = withContext(Dispatchers.Default) {
                     fun at(side: Int, from: Int) = runCatching {
                         val clean = render(p, card, side, from = from)
-                        Photos.save(if (p.marks.isEmpty() && p.traces.isEmpty()) clean else Photos.finish(clean, p), File(dir, name), 88)
+                        val done = if (p.marks.isEmpty() && p.traces.isEmpty()) clean else Photos.finish(clean, p)
+                        Photos.save(done, File(dir, name), 88)
+                        shrink(done, name)
                     }
                     // A phone with little memory still gets the page, with fewer points.
-                    at(PAGE, PHOTO).let { if (it.exceptionOrNull() is OutOfMemoryError) at(1600, 2000) else it }.isSuccess
+                    at(PAGE, PHOTO).let { if (it.exceptionOrNull() is OutOfMemoryError) at(1600, 2000) else it }.getOrNull()
                 }
-                if (!ok) { File(dir, name).delete(); failed = failed + (page to p.wish); return@launch }
+                if (ok == null) { File(dir, name).delete(); failed = failed + (page to p.wish); return@launch }
                 failed = failed - page
+                if (ok) small = small + name
                 val old = page(doc, page)?.out.orEmpty()
                 change(doc) { d -> d.copy(pages = d.pages.map { if (it.id == page) it.copy(out = name, made = p.wish) else it }) }
-                if (old.isNotEmpty()) File(dir, old).delete()
+                if (old.isNotEmpty()) { small = small - old; File(dir, old).delete(); File(dir, smallName(old)).delete() }
             }
             Texts.name(doc)
             Texts.wake()
