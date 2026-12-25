@@ -140,6 +140,8 @@ object Texts {
                     Store.docs.firstOrNull { x -> x.pages.any { it.id == p.id } }?.let { name(it.id) }
                 }
             } finally {
+                readers.values.forEach { it.recycle() }
+                readers.clear()
                 working = false
             }
         }
@@ -179,11 +181,19 @@ object Texts {
         return Bitmap.createScaledBitmap(b, max(1, (width * k).roundToInt()), max(1, (height * k).roundToInt()), true)
     }
 
+    /** Started readers by language. Starting one takes long, so they stay until no page is left to read. */
+    private val readers = HashMap<String, TessBaseAPI>()
+
+    private fun reader(lang: String) = readers.getOrPut(lang) {
+        TessBaseAPI().also {
+            if (!it.init(home.path, lang, TessBaseAPI.OEM_LSTM_ONLY)) { it.recycle(); error("The reader did not start") }
+            it.pageSegMode = TessBaseAPI.PageSegMode.PSM_AUTO
+        }
+    }
+
     private fun words(b: Bitmap, lang: String): List<Word> {
-        val t = TessBaseAPI()
+        val t = reader(lang)
         try {
-            check(t.init(home.path, lang, TessBaseAPI.OEM_LSTM_ONLY))
-            t.pageSegMode = TessBaseAPI.PageSegMode.PSM_AUTO
             t.setImage(b)
             t.utF8Text
             val it = t.resultIterator ?: return emptyList()
@@ -200,7 +210,7 @@ object Texts {
             it.delete()
             return out
         } finally {
-            t.recycle()
+            t.clear()
         }
     }
 

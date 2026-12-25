@@ -28,6 +28,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.lang.ref.SoftReference
 import java.util.UUID
 
 /**
@@ -179,8 +180,11 @@ object Store {
                         val q = Photos.find(bmp) ?: near ?: Quad.FULL
                         Photos.save(bmp, photo(id), 92)
                         if (book) photo(id).copyTo(photo(other))
-                        val both = if (book) halves(Photos.frame(bmp), q) else listOf(q)
+                        val f = Photos.frame(bmp)
                         bmp.recycle()
+                        val both = if (book) halves(f, q) else listOf(q)
+                        // The page is made next, so the photo need not be read a second time.
+                        flat(Page(id, both[0], bend = book), doc(doc)?.card == true, PAGE, PHOTO) { f }
                         both
                     }.getOrNull()
                 }
@@ -321,12 +325,20 @@ object Store {
         }
     }
 
+    /** The sheet cut out last, for as long as there is memory for it: reading its words or choosing another filter starts from it too. */
+    @Volatile private var last: SoftReference<Pair<String, Frame>>? = null
+
+    private fun flat(p: Page, card: Boolean, side: Int, from: Int, photo: () -> Frame): Frame {
+        val key = "${p.id}|${p.quad.pts}|${p.bend}|$card|$side|$from"
+        last?.get()?.let { if (it.first == key) return it.second }
+        val f = Warp.flatten(photo(), p.quad, side, card).let { if (p.bend) Book.flat(it) else it }
+        if (side == PAGE) last = SoftReference(key to f)
+        return f
+    }
+
     /** The page straightened, before marks. [side] is its long side and [from] that of the photo it is made of. */
     fun render(p: Page, card: Boolean, side: Int, look: Look = p.look, light: Int = p.light, contrast: Int = p.contrast, from: Int = if (side < PAGE) side * 2 else PHOTO): Bitmap {
-        val bmp = Photos.read(photo(p.id), from)!!
-        val f = Photos.frame(bmp)
-        bmp.recycle()
-        val flat = Warp.flatten(f, p.quad, side, card).let { if (p.bend) Book.flat(it) else it }
+        val flat = flat(p, card, side, from) { val b = Photos.read(photo(p.id), from)!!; Photos.frame(b).also { b.recycle() } }
         return Photos.bitmap(Looks.apply(Warp.rotate(flat, p.turns), look, light, contrast, p.hands).let { if (p.bend && look != Look.PHOTO) Looks.edges(it) else it })
     }
 
