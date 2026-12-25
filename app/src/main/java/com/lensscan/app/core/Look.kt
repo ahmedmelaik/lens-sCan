@@ -36,6 +36,35 @@ object Looks {
     private val bw = ramp(0.60, 0.82, 1.0)
     private val gentle = ramp(0.03, 1.0, 1.0)
 
+    /** Whitens dark places that reach in from the edges of a book page: the fold's shadow and bits of the table beyond the paper. */
+    fun edges(f: Frame): Frame {
+        val k = max(1, max(f.w, f.h) / 600)
+        val w = (f.w + k - 1) / k
+        val h = (f.h + k - 1) / k
+        val dark = BooleanArray(w * h) {
+            var s = 0
+            var n = 0
+            for (y in it / w * k until min(f.h, it / w * k + k)) for (x in it % w * k until min(f.w, it % w * k + k)) { s += f.px[y * f.w + x] shr 8 and 255; n++ }
+            s < n * 247
+        }
+        val deep = min(w, h) / 9
+        val hit = BooleanArray(w * h)
+        val queue = IntArray(w * h)
+        var n = 0
+        fun add(x: Int, y: Int) { if (x in 0 until w && y in 0 until h && dark[y * w + x] && !hit[y * w + x] && minOf(x, y, w - 1 - x, h - 1 - y) < deep) { hit[y * w + x] = true; queue[n++] = y * w + x } }
+        for (x in 0 until w) { add(x, 0); add(x, h - 1) }
+        for (y in 0 until h) { add(0, y); add(w - 1, y) }
+        if (n == 0) return f
+        var at = 0
+        while (at < n) { val i = queue[at++]; add(i % w - 1, i / w); add(i % w + 1, i / w); add(i % w, i / w - 1); add(i % w, i / w + 1) }
+        for (q in 0 until n) {
+            val x = queue[q] % w
+            val y = queue[q] / w
+            for (yy in max(0, (y - 1) * k) until min(f.h, (y + 2) * k)) for (xx in max(0, (x - 1) * k) until min(f.w, (x + 2) * k)) f.px[yy * f.w + xx] = -1
+        }
+        return f
+    }
+
     /** [light] and [contrast] run -50..50. With [hands] fingers at the edges turn into paper, except in the plain photo. */
     fun apply(src: Frame, look: Look, light: Int = 0, contrast: Int = 0, hands: Boolean = true): Frame {
         val mask = if (hands && look != Look.PHOTO) Hands.find(src) else null

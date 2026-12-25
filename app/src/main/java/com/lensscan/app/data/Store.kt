@@ -237,7 +237,7 @@ object Store {
         val f = Photos.frame(bmp)
         bmp.recycle()
         val flat = Warp.flatten(f, p.quad, side, card).let { if (p.bend) Book.flat(it) else it }
-        return Photos.bitmap(Looks.apply(Warp.rotate(flat, p.turns), look, light, contrast, p.hands))
+        return Photos.bitmap(Looks.apply(Warp.rotate(flat, p.turns), look, light, contrast, p.hands).let { if (p.bend && look != Look.PHOTO) Looks.edges(it) else it })
     }
 
     fun change(doc: String, by: (Doc) -> Doc) {

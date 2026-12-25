@@ -22,7 +22,9 @@ object Docx {
         val left = lines.minOf { l -> l.minOf { it.l } }
         val right = lines.maxOf { l -> l.maxOf { it.r } }
         val wide = right - left
-        val usual = lines.map(::high).sorted()[lines.size / 2]
+        // Single words differ in height by their letters; whole lines of one size hardly do.
+        fun tall(l: List<Word>) = l.maxOf { it.b } - l.minOf { it.t }
+        val usual = lines.map(::tall).sorted()[lines.size / 2]
         val out = ArrayList<MutableList<List<Word>>>()
         for (l in lines) {
             val p = out.lastOrNull()?.last()
@@ -37,8 +39,8 @@ object Docx {
             val all = ls.flatten()
             val l = all.minOf { it.l } - left
             val r = right - all.maxOf { it.r }
-            val big = all.map { it.b - it.t }.sorted()[all.size / 2] / usual
-            Par(ls, arabic(all), ls.size == 1 && l > wide * 0.12f && r > wide * 0.12f && abs(l - r) < wide * 0.12f, if (big > 1.3f) (12 * big).roundToInt().coerceAtMost(28) else 12)
+            val big = ls.minOf(::tall) / usual
+            Par(ls, arabic(all), ls.size == 1 && l > wide * 0.12f && r > wide * 0.12f && abs(l - r) < wide * 0.12f, if (big > 1.4f) (12 * big).roundToInt().coerceAtMost(28) else 12)
         }
     }
 
