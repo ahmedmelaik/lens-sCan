@@ -26,6 +26,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.util.UUID
 
 /**
@@ -92,7 +94,10 @@ object Store {
     private lateinit var index: AtomicFile
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val one = Mutex()
-    private val disk = Mutex()
+
+    /** The list has been read. Before that nothing may be shown or changed. */
+    var ready by mutableStateOf(false)
+        private set
 
     var docs by mutableStateOf<List<Doc>>(emptyList())
         private set
@@ -101,20 +106,30 @@ object Store {
     var busy by mutableIntStateOf(0)
         private set
 
-    fun load(context: Context) {
-        dir = File(context.filesDir, "pages").apply { mkdirs() }
+    /** Reads the list away from the main thread, then calls [then] and lets the screens in. */
+    fun load(context: Context, then: () -> Unit) {
+        dir = File(context.filesDir, "pages")
         index = AtomicFile(File(context.filesDir, "documents.json"))
-        val read = runCatching { parse(String(index.readFully())) }
-        // A damaged list is set aside, never overwritten.
-        if (read.isFailure && index.baseFile.exists()) index.baseFile.copyTo(File(context.filesDir, "documents-${System.currentTimeMillis()}.bad"), true)
-        docs = read.getOrDefault(emptyList())
-        if (read.isSuccess) {
-            val used = docs.flatMap { d -> d.pages.flatMap { p -> listOf(photoName(p.id), wordsName(p.id), p.out) + p.marks.map { it.file } } }.toSet()
-            scope.launch(Dispatchers.IO) {
-                dir.listFiles()?.forEach { if (it.name !in used && System.currentTimeMillis() - it.lastModified() > 86_400_000L) it.delete() }
+        scope.launch {
+            val read = withContext(Dispatchers.IO) {
+                dir.mkdirs()
+                runCatching { parse(String(index.readFully())) }.also {
+                    // A damaged list is set aside, never overwritten.
+                    if (it.isFailure && index.baseFile.exists()) runCatching { index.baseFile.copyTo(File(context.filesDir, "documents-${System.currentTimeMillis()}.bad"), true) }
+                }
             }
+            docs = read.getOrDefault(emptyList())
+            then()
+            ready = true
+            docs.forEach { d -> d.pages.forEach { if (!it.ready) make(d.id, it.id) } }
+            if (read.isSuccess) tidy(docs)
         }
-        docs.forEach { d -> d.pages.forEach { if (!it.ready) make(d.id, it.id) } }
+    }
+
+    /** Deletes files that belong to no page any more. */
+    private suspend fun tidy(all: List<Doc>) = withContext(Dispatchers.IO) {
+        val used = all.flatMap { d -> d.pages.flatMap { p -> listOf(photoName(p.id), wordsName(p.id), p.out) + p.marks.map { it.file } } }.toSet()
+        dir.listFiles()?.forEach { if (it.name !in used && System.currentTimeMillis() - it.lastModified() > 86_400_000L) it.delete() }
     }
 
     fun doc(id: String) = docs.firstOrNull { it.id == id }
@@ -376,20 +391,36 @@ object Store {
         }
     }
 
+    private var saving = false
+    private var changed = false
+
+    /** Writes the list in the background. Changes made during one writing go together into the next. */
     private fun save() {
+        changed = true
+        if (saving) return
+        saving = true
         scope.launch {
-            disk.withLock {
-                val text = write(docs)
-                withContext(Dispatchers.IO) {
-                    val s = index.startWrite()
-                    try {
-                        s.write(text.toByteArray())
-                        index.finishWrite(s)
-                    } catch (_: java.io.IOException) {
-                        index.failWrite(s)
-                    }
+            try {
+                while (changed) {
+                    changed = false
+                    val now = docs
+                    withContext(Dispatchers.IO) { store(now) }
                 }
+            } finally {
+                saving = false
             }
+        }
+    }
+
+    private fun store(all: List<Doc>) {
+        val text = write(all).toByteArray()
+        var s: FileOutputStream? = null
+        try {
+            s = index.startWrite()
+            s.write(text)
+            index.finishWrite(s)
+        } catch (_: IOException) {
+            index.failWrite(s)
         }
     }
 

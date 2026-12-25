@@ -40,11 +40,14 @@ object Marks {
 
     /** Returns a way to bring it back. */
     fun remove(f: File): () -> Unit {
-        val data = runCatching { f.readBytes() }.getOrNull()
-        val before = all
         all = all - f
-        f.delete()
-        return { if (data != null) { f.writeBytes(data); all = before } }
+        val data = Jobs.async { withContext(Dispatchers.IO) { runCatching { f.readBytes().also { f.delete() } }.getOrNull() } }
+        return {
+            Jobs.launch {
+                val d = data.await() ?: return@launch
+                if (withContext(Dispatchers.IO) { runCatching { f.writeBytes(d) }.isSuccess }) all = (all - f + f).sortedByDescending { it.name }
+            }
+        }
     }
 
     /** Copies a kept mark to a page's own files and returns it lying in the lower half of the page. */

@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -68,7 +69,10 @@ import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
 import com.lensscan.app.ui.components.soft
 import com.lensscan.app.ui.theme.Bam
+import java.io.File
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
@@ -178,16 +182,19 @@ private fun CardSheet(doc: Doc) {
         BoxWithConstraints(Modifier.fillMaxWidth(0.62f).aspectRatio(210f / 297f).shadow(8.dp, RoundedCornerShape(10.dp)).background(Color.White)) {
             val files = doc.pages.take(2).mapNotNull { Store.out(it) }
             // The very places the PDF will use.
-            val sheet = remember(files) {
-                Pdf.lay(files.map { f ->
-                    val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeFile(f.path, o)
-                    Pdf.Pic(o.outWidth.coerceAtLeast(1), o.outHeight.coerceAtLeast(1)) { ByteArray(0) }
-                }, PaperSize.A4, true).firstOrNull()
+            val laid by produceState<Pair<List<File>, Pdf.Sheet?>>(emptyList<File>() to null, files) {
+                value = withContext(Dispatchers.IO) {
+                    files to Pdf.lay(files.map { f ->
+                        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                        BitmapFactory.decodeFile(f.path, o)
+                        Pdf.Pic(o.outWidth.coerceAtLeast(1), o.outHeight.coerceAtLeast(1)) { ByteArray(0) }
+                    }, PaperSize.A4, true).firstOrNull()
+                }
             }
+            val (shown, sheet) = laid
             sheet?.items?.forEachIndexed { i, p ->
                 val k = maxWidth / sheet.w
-                AsyncImage(files[i], null, Modifier.absoluteOffset(k * p.x, k * p.y).size(k * p.w, k * p.h).align(AbsoluteAlignment.TopLeft), contentScale = ContentScale.FillBounds)
+                AsyncImage(shown[i], null, Modifier.absoluteOffset(k * p.x, k * p.y).size(k * p.w, k * p.h).align(AbsoluteAlignment.TopLeft), contentScale = ContentScale.FillBounds)
             }
             if (files.size < 2) Text(s.t("الوجه الخلفي", "Back"), color = Color(0xFF8A8F89), style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = maxHeight * 0.23f))
         }

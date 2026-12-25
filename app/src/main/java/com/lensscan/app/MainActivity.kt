@@ -5,6 +5,8 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -25,9 +27,8 @@ class LensScanApp : Application() {
         super.onCreate()
         Settings.load(this)
         Folders.load(this)
-        Store.load(this)
         Marks.load(this)
-        Texts.load(this)
+        Store.load(this) { Texts.load(this) }
     }
 }
 
@@ -46,8 +47,16 @@ class MainActivity : ComponentActivity() {
                 val bars = if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t)
                 enableEdgeToEdge(bars, bars)
             }
-            LensScanTheme(Settings.lang, dark, Settings.style) { Root(incoming) }
+            LensScanTheme(Settings.lang, dark, Settings.style) { if (Store.ready) Root(incoming) }
         }
+        // The start picture stays until the list of documents is there, so no empty screen flashes by.
+        val view = findViewById<View>(android.R.id.content)
+        view.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (Store.ready) view.viewTreeObserver.removeOnPreDrawListener(this)
+                return Store.ready
+            }
+        })
     }
 
     override fun onStop() { super.onStop(); Folders.left() }
