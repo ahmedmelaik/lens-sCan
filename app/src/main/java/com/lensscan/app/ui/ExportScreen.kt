@@ -247,10 +247,11 @@ private fun Out(made: Made, doc: Doc, title: String, notes: Notes, onClose: () -
             Box(Modifier.fillMaxWidth().height(17.dp).clip(RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp)).background(Tint.Glass))
         }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            val tall = maxHeight - 12.dp
             // The lower half of the slot. The paper comes out in front of it.
             Box(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(17.dp).clip(RoundedCornerShape(bottomStart = 17.dp, bottomEnd = 17.dp)).background(Tint.Glass))
             Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.TopCenter) {
-                PagePicture(doc.pages.firstOrNull { it.ready }, Modifier.graphicsLayer { translationY = -size.height * (1f - slide.value * 0.94f) }.height(maxHeight - 12.dp).aspectRatio(0.72f, true).shadow(6.dp))
+                PagePicture(doc.pages.firstOrNull { it.ready }, Modifier.graphicsLayer { translationY = -size.height * (1f - slide.value * 0.94f) }.height(tall).aspectRatio(0.72f, true).shadow(6.dp))
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
