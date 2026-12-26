@@ -21,10 +21,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -72,16 +70,19 @@ import com.lensscan.app.data.Marks
 import com.lensscan.app.data.PhotoSource
 import com.lensscan.app.data.Photos
 import com.lensscan.app.ui.components.Chip
+import com.lensscan.app.ui.components.Glass
 import com.lensscan.app.ui.components.Hint
+import com.lensscan.app.ui.components.Panel
 import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
-import com.lensscan.app.ui.theme.Bam
+import com.lensscan.app.ui.components.bleed
+import com.lensscan.app.ui.theme.Tint
+import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** The two ways to make a new signature or stamp. */
 class Make(val draw: () -> Unit, val photo: () -> Unit)
@@ -108,7 +109,7 @@ fun MarkMaker(notes: Notes, onMade: (File) -> Unit = {}, content: @Composable (M
 @Composable
 fun MarksScreen(nav: Nav, notes: Notes) = MarkMaker(notes) { make ->
     val s = LocalStrings.current
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         TopRow(s.t("توقيعاتي", "Signatures"), s.t("تبقى على هذا الهاتف", "They stay on this phone"), { nav.back() })
         LazyVerticalGrid(
             GridCells.Fixed(2), Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(20.dp),
@@ -117,7 +118,7 @@ fun MarksScreen(nav: Nav, notes: Notes) = MarkMaker(notes) { make ->
             items(Marks.all, key = { it.name }) { f ->
                 Box(Modifier.animateItem()) {
                     MarkPicture(f, Modifier.fillMaxWidth().aspectRatio(1.3f))
-                    RoundButton(Icons.Rounded.Close, s.t("حذف", "Delete"), Modifier.align(Alignment.TopEnd).padding(8.dp), Tone.FLOAT, 34.dp) {
+                    RoundButton(Icons.Rounded.Close, s.t("حذف", "Delete"), Modifier.align(Alignment.TopEnd).padding(6.dp), Tone.KEY, 40.dp) {
                         notes.say(s.t("حُذف التوقيع. الصفحات الموقّعة لم تتغيّر.", "Deleted. Signed pages did not change."), s.t("تراجع", "Undo"), Marks.remove(f))
                     }
                 }
@@ -127,10 +128,10 @@ fun MarksScreen(nav: Nav, notes: Notes) = MarkMaker(notes) { make ->
             s.t("ارسم توقيعك مرة واحدة، أو خذ ختمًا من صورة، ثم ضعه على أي صفحة من زر «توقيع»", "Draw your signature once, or take a stamp from a photo, then put it on any page with its Sign button"),
             Modifier.fillMaxWidth().padding(32.dp),
         )
-        Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp), Arrangement.spacedBy(12.dp)) {
+        Panel { Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             PillButton(s.t("رسم توقيع", "Draw"), Icons.Rounded.Draw, Modifier.weight(1f), onClick = make.draw)
             PillButton(s.t("من صورة", "From a photo"), Icons.Rounded.PhotoLibrary, Modifier.weight(1f), dark = false, onClick = make.photo)
-        }
+        } }
     }
 }
 
@@ -138,7 +139,7 @@ fun MarksScreen(nav: Nav, notes: Notes) = MarkMaker(notes) { make ->
 @Composable
 fun MarkStrip(make: Make, onPick: (File) -> Unit) {
     val s = LocalStrings.current
-    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    LazyRow(Modifier.bleed(16.dp), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         item { Chip(s.t("رسم توقيع", "Draw"), false, Icons.Rounded.Draw, make.draw) }
         item { Chip(s.t("من صورة", "From a photo"), false, Icons.Rounded.PhotoLibrary, make.photo) }
         items(Marks.all, key = { it.name }) { f ->
@@ -149,9 +150,9 @@ fun MarkStrip(make: Make, onPick: (File) -> Unit) {
 
 @Composable
 private fun MarkPicture(f: File, modifier: Modifier) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(3.dp)
     // Always on white: that is what it will lie on.
-    Box(Modifier.clip(shape).then(modifier).background(Color.White).border(1.dp, Bam.Stroke, shape).padding(10.dp)) { AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+    Box(Modifier.clip(shape).then(modifier).background(Color.White).border(1.dp, Tint.Line, shape).padding(10.dp)) { AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
 }
 
 /** White paper to sign on with a finger. */
@@ -164,10 +165,10 @@ private fun Pad(onMade: (File) -> Unit, onClose: () -> Unit) {
     var room by remember { mutableStateOf(IntSize.Zero) }
     val once = rememberOnce()
     BackHandler(onBack = onClose)
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         TopRow(s.t("ارسم توقيعك", "Draw your signature"), s.t("بإصبعك داخل المساحة البيضاء", "With your finger on the white area"), onClose)
         Canvas(
-            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).clip(RoundedCornerShape(24.dp)).background(Color.White).onSizeChanged { room = it }
+            Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 20.dp).clip(RoundedCornerShape(3.dp)).background(Color.White).onSizeChanged { room = it }
                 .semantics { contentDescription = s.t("مساحة التوقيع", "Signing area") }
                 .pointerInput(Unit) {
                     awaitEachGesture {
@@ -181,24 +182,26 @@ private fun Pad(onMade: (File) -> Unit, onClose: () -> Unit) {
                 },
         ) {
             val w = 4.5.dp.toPx()
-            drawLine(Color(0xFFDDD8CF), Offset(size.width * 0.1f, size.height * 0.68f), Offset(size.width * 0.9f, size.height * 0.68f), 1.5.dp.toPx())
+            drawLine(Color(0xFFCBD2D0), Offset(size.width * 0.1f, size.height * 0.68f), Offset(size.width * 0.9f, size.height * 0.68f), 1.5.dp.toPx())
             for (l in lines + listOf(line)) if (l.isNotEmpty()) drawPath(smooth(l), Inks[ink], style = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
-            val names = listOf(s.t("أزرق", "Blue"), s.t("أسود", "Black"), s.t("أحمر", "Red"))
-            Inks.forEachIndexed { i, c ->
-                Box(Modifier.size(40.dp).clip(CircleShape).border(if (ink == i) 3.dp else 0.dp, if (ink == i) Bam.Coral else Color.Transparent, CircleShape).padding(6.dp).clip(CircleShape).background(c).clickable { ink = i }.semantics { contentDescription = names[i] })
+        Panel {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                val names = listOf(s.t("أزرق", "Blue"), s.t("أسود", "Black"), s.t("أحمر", "Red"))
+                Inks.forEachIndexed { i, c ->
+                    Box(Modifier.size(40.dp).clip(CircleShape).border(if (ink == i) 3.dp else 0.dp, if (ink == i) Tint.GreenText else Color.Transparent, CircleShape).padding(6.dp).clip(CircleShape).background(c).clickable { ink = i }.semantics { contentDescription = names[i] })
+                }
+                Box(Modifier.weight(1f))
+                Chip(s.t("مسح", "Clear"), false) { lines.clear() }
             }
-            Box(Modifier.weight(1f))
-            Chip(s.t("مسح", "Clear"), false) { lines.clear() }
-        }
-        val density = androidx.compose.ui.platform.LocalDensity.current
-        PillButton(s.t("حفظ التوقيع", "Save signature"), Icons.Rounded.Check, Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 16.dp), busy = once.busy) {
-            if (lines.isNotEmpty()) once {
-                val all = lines.map { smooth(it).asAndroidPath() }
-                val w = with(density) { 4.5.dp.toPx() }
-                val b = withContext(Dispatchers.Default) { paint(all, w, Inks[ink].toArgb(), room) }
-                if (b != null) onMade(Marks.add(b))
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            PillButton(s.t("حفظ التوقيع", "Save signature"), Icons.Rounded.Check, Modifier.fillMaxWidth(), busy = once.busy) {
+                if (lines.isNotEmpty()) once {
+                    val all = lines.map { smooth(it).asAndroidPath() }
+                    val w = with(density) { 4.5.dp.toPx() }
+                    val b = withContext(Dispatchers.Default) { paint(all, w, Inks[ink].toArgb(), room) }
+                    if (b != null) onMade(Marks.add(b))
+                }
             }
         }
     }
@@ -250,16 +253,16 @@ private fun Cutter(from: Uri, notes: Notes, onMade: (File) -> Unit, onClose: () 
     var quad by remember { mutableStateOf(Quad(listOf(0.2f, 0.3f, 0.8f, 0.3f, 0.8f, 0.7f, 0.2f, 0.7f))) }
     LaunchedEffect(bad) { if (bad) { notes.say(s.t("تعذّرت قراءة الصورة", "The photo could not be read")); onClose() } }
     BackHandler(onBack = onClose)
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         TopRow(s.t("حدد الختم أو التوقيع", "Mark the stamp or signature"), s.t("اجعل الإطار حوله وحده", "Put the frame around it alone"), onClose)
-        QuadEditor(photo, quad, Modifier.weight(1f).fillMaxWidth()) { quad = it }
-        PillButton(s.t("حفظ", "Save"), Icons.Rounded.Check, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), busy = once.busy) {
+        Glass(Modifier.weight(1f).fillMaxWidth()) { QuadEditor(photo, quad, Modifier.fillMaxSize()) { quad = it } }
+        Panel { PillButton(s.t("حفظ", "Save"), Icons.Rounded.Check, Modifier.fillMaxWidth(), busy = once.busy) {
             photo?.let { b ->
                 once {
                     val ink = try { Marks.lift(b, quad) } catch (e: CancellationException) { throw e } catch (_: Throwable) { null }
                     if (ink == null) notes.say(s.t("لم يظهر حبر واضح داخل الإطار", "No clear ink inside the frame")) else onMade(Marks.add(ink))
                 }
             }
-        }
+        } }
     }
 }

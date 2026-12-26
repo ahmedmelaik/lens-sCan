@@ -3,7 +3,6 @@ package com.lensscan.app.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
-import java.util.Calendar
 
 enum class AppLang { AR, EN }
 
@@ -12,11 +11,6 @@ class Strings(val lang: AppLang) {
     val isAr get() = lang == AppLang.AR
 
     fun t(ar: String, en: String) = if (isAr) ar else en
-
-    fun greeting(): String {
-        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        return if (hour in 4..11) t("صباح الخير", "Good morning") else t("مساء الخير", if (hour in 12..16) "Good afternoon" else "Good evening")
-    }
 
     fun pages(n: Int) = t(
         when {

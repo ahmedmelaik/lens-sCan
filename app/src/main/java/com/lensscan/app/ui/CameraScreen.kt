@@ -48,6 +48,8 @@ import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FlashOff
 import androidx.compose.material.icons.rounded.FlashOn
+import androidx.compose.material.icons.rounded.PhotoCamera
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -91,19 +93,20 @@ import com.lensscan.app.data.Jobs
 import com.lensscan.app.data.PhotoSource
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
+import com.lensscan.app.ui.components.Glass
+import com.lensscan.app.ui.components.Key
+import com.lensscan.app.ui.components.KeyShape
 import com.lensscan.app.ui.components.PagePicture
 import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.Tone
-import com.lensscan.app.ui.theme.Bam
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
+import com.lensscan.app.ui.theme.Tint
 import java.io.File
 import java.util.concurrent.Executors
 import kotlin.coroutines.resume
 import kotlin.math.max
-
-private val Night = Color(0xFF141816)
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** The camera with the sheet's outline drawn live. It stays open for page after page; [docId] is null for a new document. */
 @Composable
@@ -131,7 +134,7 @@ fun CameraScreen(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
         }
     }
 
-    Box(Modifier.fillMaxSize().background(Night)) {
+    Glass(Modifier.fillMaxSize()) {
         if (can) Live(docId, card, bookFirst, nav, notes) else Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
             Text(s.t("اسمح باستخدام الكاميرا لتصوير المستندات", "Allow the camera to scan documents"), color = Color.White, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             PillButton(s.t("السماح", "Allow"), Icons.Rounded.CameraAlt) {
@@ -221,24 +224,17 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            RoundButton(Icons.Rounded.Close, s.t("إغلاق", "Close"), tone = Tone.NIGHT) { nav.back() }
+            RoundButton(Icons.Rounded.Close, s.t("إغلاق", "Close"), ) { nav.back() }
             Box(Modifier.weight(1f))
-            Text(
-                if (Settings.auto) s.t("التقاط تلقائي", "Auto capture") else s.t("التقاط يدوي", "Manual capture"),
-                color = if (Settings.auto) Night else Color.White, style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clip(CircleShape).background(if (Settings.auto) Bam.Coral else Color(0xFF343A37)).toggleable(Settings.auto, role = Role.Switch) { Settings.chooseAuto(it) }.padding(horizontal = 17.dp, vertical = 11.dp),
-            )
-            if (!card) Text(
-                s.t("كتاب", "Book"), color = if (book) Night else Color.White, style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.clip(CircleShape).background(if (book) Bam.Coral else Color(0xFF343A37)).toggleable(book, role = Role.Switch) { book = it }.padding(horizontal = 17.dp, vertical = 11.dp),
-            )
-            if (camera?.cameraInfo?.hasFlashUnit() == true) RoundButton(if (torch) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff, s.t("الإضاءة", "Light"), tone = Tone.NIGHT) {
+            Switch(if (Settings.auto) s.t("التقاط تلقائي", "Auto capture") else s.t("التقاط يدوي", "Manual capture"), Settings.auto) { Settings.chooseAuto(it) }
+            if (!card) Switch(s.t("كتاب", "Book"), book) { book = it }
+            if (camera?.cameraInfo?.hasFlashUnit() == true) RoundButton(if (torch) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff, s.t("الإضاءة", "Light")) {
                 torch = !torch
                 camera?.cameraControl?.enableTorch(torch)
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-            Box(Modifier.aspectRatio(3f / 4f).clip(RoundedCornerShape(22.dp))) {
+            Box(Modifier.aspectRatio(3f / 4f).clip(RoundedCornerShape(6.dp))) {
                 AndroidView({ view }, Modifier.fillMaxSize())
                 Outline(sight, card)
                 Canvas(Modifier.fillMaxSize()) { if (flash.value > 0f) drawRect(Color.White, alpha = flash.value) }
@@ -249,23 +245,30 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
             Box(Modifier.weight(1f)) {
                 val last = doc?.let { Store.doc(it) }?.pages?.lastOrNull()
                 if (taken > 0) Box {
-                    PagePicture(last, Modifier.size(52.dp, 66.dp), 10.dp)
-                    Box(Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Bam.Coral), contentAlignment = Alignment.Center) { Text("$taken", color = Night, style = MaterialTheme.typography.labelSmall) }
+                    PagePicture(last, Modifier.size(52.dp, 68.dp))
+                    Box(Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Tint.Green), contentAlignment = Alignment.Center) { Text("$taken", color = Color.White, style = MaterialTheme.typography.labelSmall) }
                 }
             }
             Box(
-                Modifier.size(78.dp).border(4.dp, Color.White, CircleShape).padding(9.dp).clip(CircleShape).background(if (once.busy) Bam.Coral else Color.White)
+                Modifier.size(88.dp).border(4.dp, Color.White, CircleShape).padding(9.dp).clip(CircleShape).background(if (once.busy) Tint.GreenEdge else Tint.Green)
                     .clickable(enabled = !once.busy && camera != null) { shoot() }.semantics { contentDescription = s.t("التقاط", "Take photo") },
-            )
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Rounded.PhotoCamera, null, Modifier.size(32.dp), Color.White) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                if (taken > 0) Text(
-                    s.t("تم", "Done"), color = Night, style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.clip(CircleShape).background(Color(0xFFECE6DC)).clickable { if (docId != null) nav.back() else doc?.let { nav.swap("doc:$it") } }.padding(horizontal = 24.dp, vertical = 12.dp),
-                )
+                if (taken > 0) Key({ if (docId != null) nav.back() else doc?.let { nav.swap("doc:$it") } }) {
+                    Text(s.t("تم", "Done"), Modifier.padding(horizontal = 24.dp, vertical = 12.dp), style = MaterialTheme.typography.titleMedium)
+                }
             }
         }
     }
 }
+
+/** Something about the camera that is on or off. */
+@Composable
+private fun Switch(text: String, on: Boolean, onChange: (Boolean) -> Unit) = Text(
+    text, color = Color.White, style = MaterialTheme.typography.labelMedium,
+    modifier = Modifier.clip(KeyShape).background(if (on) Tint.Green else Tone.ON_GLASS.colors.face).toggleable(on, role = Role.Switch, onValueChange = onChange).padding(horizontal = 14.dp, vertical = 13.dp),
+)
 
 /** The found sheet's edges, or the frame a card should be put in. */
 @Composable
@@ -273,8 +276,8 @@ private fun Outline(sight: State<Quad?>, card: Boolean) = Canvas(Modifier.fillMa
     val q = sight.value
     if (q != null) {
         val p = Path().apply { for (i in 0..3) Offset(q.x(i) * size.width, q.y(i) * size.height).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) }; close() }
-        drawPath(p, Bam.Coral.copy(alpha = 0.22f))
-        drawPath(p, Bam.Coral, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
+        drawPath(p, Tint.Glow.copy(alpha = 0.2f))
+        drawPath(p, Tint.Glow, style = Stroke(3.dp.toPx(), join = StrokeJoin.Round))
     } else if (card) {
         val w = size.width * (CardFrame.x(1) - CardFrame.x(0))
         val h = size.height * (CardFrame.y(2) - CardFrame.y(0))
@@ -296,7 +299,7 @@ private fun Tip(sight: State<Quad?>, dead: Boolean, card: Boolean, front: Boolea
         Settings.auto -> s.t("ثبّت الهاتف", "Hold still")
         else -> null
     }
-    if (tip != null) Text(tip, color = Color.White, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = modifier.padding(18.dp).clip(RoundedCornerShape(20.dp)).background(Night.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp))
+    if (tip != null) Text(tip, color = Color.White, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center, modifier = modifier.padding(18.dp).clip(RoundedCornerShape(10.dp)).background(Tint.Glass.copy(alpha = 0.75f)).padding(horizontal = 16.dp, vertical = 9.dp))
 }
 
 /** Where a card is expected: the middle of a 3:4 photo, in the card's own shape. */

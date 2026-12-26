@@ -11,10 +11,8 @@ import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -37,9 +35,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.lensscan.app.data.Folders
 import com.lensscan.app.data.Store
+import com.lensscan.app.ui.components.Glass
 import com.lensscan.app.ui.components.Hint
+import com.lensscan.app.ui.components.LocalOnGlass
 import com.lensscan.app.ui.components.PillButton
-import com.lensscan.app.ui.theme.Bam
+import com.lensscan.app.ui.theme.Tint
 
 /** Returns a function that asks for the phone's own fingerprint, face or screen lock and then runs what it was given. */
 @Composable
@@ -87,8 +87,8 @@ fun LockCover(docId: String, nav: Nav, notes: Notes) {
     if (!Folders.shut(folder)) return
     val gate = rememberGate(notes)
     val s = LocalStrings.current
-    Box(Modifier.fillMaxSize().background(Bam.Cream).clickable(enabled = true, onClick = {}), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Glass(Modifier.fillMaxSize().clickable(enabled = true, onClick = {})) {
+        Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             Locked { gate { Folders.unlock(folder) } }
             PillButton(s.t("رجوع", "Back"), null, dark = false) { nav.back() }
         }
@@ -100,8 +100,8 @@ fun LockCover(docId: String, nav: Nav, notes: Notes) {
 fun Locked(modifier: Modifier = Modifier, onOpen: () -> Unit) {
     val s = LocalStrings.current
     Column(modifier.padding(24.dp), Arrangement.spacedBy(14.dp), Alignment.CenterHorizontally) {
-        Icon(Icons.Rounded.Lock, null, tint = Bam.Coral, modifier = Modifier.size(46.dp))
-        Text(s.t("هذا المجلد مقفل", "This folder is locked"), color = Bam.Ink, style = MaterialTheme.typography.titleLarge)
+        Icon(Icons.Rounded.Lock, null, tint = if (LocalOnGlass.current) Tint.Glow else Tint.GreenText, modifier = Modifier.size(46.dp))
+        Text(s.t("هذا المجلد مقفل", "This folder is locked"), style = MaterialTheme.typography.titleLarge)
         Hint(s.t("افتحه ببصمتك أو بقفل الهاتف", "Open it with your fingerprint or the phone's lock"))
         PillButton(s.t("فتح القفل", "Unlock"), Icons.Rounded.Fingerprint, onClick = onOpen)
     }

@@ -15,10 +15,8 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -31,6 +29,7 @@ import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.UploadFile
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -62,13 +61,15 @@ import com.lensscan.app.core.Pdf
 import com.lensscan.app.data.Doc
 import com.lensscan.app.data.Store
 import com.lensscan.app.ui.components.Hint
+import com.lensscan.app.ui.components.NamedKey
 import com.lensscan.app.ui.components.PagePicture
+import com.lensscan.app.ui.components.Panel
 import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
-import com.lensscan.app.ui.components.soft
-import com.lensscan.app.ui.theme.Bam
+import com.lensscan.app.ui.components.plate
+import com.lensscan.app.ui.theme.Tint
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -89,8 +90,9 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
     var shift by remember { mutableStateOf(Offset.Zero) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
-    Box(Modifier.fillMaxSize().statusBarsPadding()) {
-        Column {
+    if (export) { ExportScreen(doc, notes, nav) { export = false }; return }
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f)) {
             TopRow(doc.name, s.pages(doc.pages.size), { nav.back() }, { naming = true }) {
                 if (doc.pages.size > 1) RoundButton(Icons.Rounded.ContentCut, s.t("تقسيم المستند", "Split the document")) { part = true }
                 RoundButton(Icons.Rounded.Edit, s.t("تغيير الاسم", "Rename")) { naming = true }
@@ -130,11 +132,11 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
                             }
                         }
                         val edge = change.position.y
-                        if (edge < 90.dp.toPx()) scope.launch { grid.scrollBy(-14.dp.toPx()) }
-                        if (edge > size.height - 150.dp.toPx()) scope.launch { grid.scrollBy(14.dp.toPx()) }
+                        if (edge < 70.dp.toPx()) scope.launch { grid.scrollBy(-14.dp.toPx()) }
+                        if (edge > size.height - 70.dp.toPx()) scope.launch { grid.scrollBy(14.dp.toPx()) }
                     }
                 },
-                grid, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 150.dp),
+                grid, contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 24.dp),
                 horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 if (doc.card && doc.pages.isNotEmpty()) item(span = { GridItemSpan(2) }) { CardSheet(doc) }
@@ -142,36 +144,34 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
                     val mine = held == p.id
                     Box(
                         Modifier.then(if (mine) Modifier.zIndex(1f).graphicsLayer { translationX = shift.x; translationY = shift.y; scaleX = 1.04f; scaleY = 1.04f } else Modifier.animateItem())
-                            .fillMaxWidth().aspectRatio(0.72f).shadow(if (mine) 14.dp else 6.dp, RoundedCornerShape(16.dp)).clickable { nav.open("page:$id:${p.id}") },
+                            .fillMaxWidth().aspectRatio(0.72f).shadow(if (mine) 14.dp else 2.dp, RoundedCornerShape(3.dp)).clickable { nav.open("page:$id:${p.id}") },
                     ) {
-                        PagePicture(p, Modifier.fillMaxSize(), 16.dp)
-                        Box(Modifier.align(Alignment.BottomStart).padding(8.dp).soft(Tone.DEEP, RoundedCornerShape(50), 2.dp).padding(horizontal = 11.dp, vertical = 3.dp)) {
+                        PagePicture(p, Modifier.fillMaxSize())
+                        Box(Modifier.align(Alignment.BottomStart).padding(8.dp).plate(Tone.GLASS, RoundedCornerShape(6.dp)).padding(horizontal = 9.dp, vertical = 3.dp)) {
                             Text("${i + 1}", color = Color.White, style = MaterialTheme.typography.labelMedium)
                         }
                     }
                 }
                 if (Store.busy > 0) item(span = { GridItemSpan(2) }) {
                     Row(Modifier.fillMaxWidth().padding(18.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.padding(2.dp), color = Bam.Coral, strokeWidth = 2.5.dp)
+                        CircularProgressIndicator(Modifier.padding(2.dp), color = Tint.GreenText, strokeWidth = 2.5.dp)
                         Hint(s.t("تُضاف الصفحات…", "Adding pages…"))
                     }
                 } else if (doc.pages.isEmpty()) item(span = { GridItemSpan(2) }) { Hint(s.t("أضف صفحة بالكاميرا أو من الصور", "Add a page with the camera or from your photos"), Modifier.padding(40.dp)) }
                 if (doc.pages.size > 1) item(span = { GridItemSpan(2) }) { Hint(s.t("اضغط مطولًا على صفحة واسحبها لتغيير ترتيبها", "Long-press a page and drag it to change its place"), Modifier.fillMaxWidth().padding(6.dp)) }
             }
         }
-        Row(
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp).soft(Tone.FLOAT, RoundedCornerShape(50), 8.dp).padding(8.dp),
-            Arrangement.spacedBy(10.dp), Alignment.CenterVertically,
-        ) {
-            RoundButton(Icons.Rounded.AddAPhoto, s.t("إضافة بالكاميرا", "Add with the camera"), size = 48.dp) { nav.open("camera:$id:${if (doc.card) "card" else "doc"}") }
-            RoundButton(Icons.Rounded.PhotoLibrary, s.t("إضافة من الصور", "Add from photos"), size = 48.dp, onClick = pick)
-            RoundButton(Icons.Rounded.UploadFile, s.t("إضافة ملف PDF", "Add a PDF file"), size = 48.dp, onClick = pickPdf)
-            PillButton(s.t("مشاركة وحفظ", "Share and save"), null, Modifier.weight(1f)) { if (doc.pages.isNotEmpty()) export = true }
+        Panel {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NamedKey(Icons.Rounded.AddAPhoto, s.t("إضافة بالكاميرا", "Add by camera"), Modifier.weight(1f)) { nav.open("camera:$id:${if (doc.card) "card" else "doc"}") }
+                NamedKey(Icons.Rounded.PhotoLibrary, s.t("من الصور", "From photos"), Modifier.weight(1f), onClick = pick)
+                NamedKey(Icons.Rounded.UploadFile, s.t("من PDF", "From a PDF"), Modifier.weight(1f), onClick = pickPdf)
+            }
+            PillButton(s.t("مشاركة وحفظ", "Share and save"), Icons.Rounded.Share, Modifier.fillMaxWidth()) { if (doc.pages.isNotEmpty()) export = true }
         }
     }
     if (naming) NameDialog(doc) { naming = false }
     if (part) PartSheet(doc, notes, { nav.leave("doc:$id") }) { part = false }
-    if (export) ExportSheet(doc, notes) { export = false }
 }
 
 /** How a card's two sides will lie on the A4 sheet. */
@@ -179,7 +179,7 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
 private fun CardSheet(doc: Doc) {
     val s = LocalStrings.current
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BoxWithConstraints(Modifier.fillMaxWidth(0.62f).aspectRatio(210f / 297f).shadow(8.dp, RoundedCornerShape(10.dp)).background(Color.White)) {
+        BoxWithConstraints(Modifier.fillMaxWidth(0.62f).aspectRatio(210f / 297f).shadow(8.dp, RoundedCornerShape(3.dp)).background(Color.White)) {
             val files = doc.pages.take(2).mapNotNull { Store.out(it) }
             // The very places the PDF will use.
             val laid by produceState<Pair<List<File>, Pdf.Sheet?>>(emptyList<File>() to null, files) {
@@ -196,7 +196,7 @@ private fun CardSheet(doc: Doc) {
                 val k = maxWidth / sheet.w
                 AsyncImage(shown[i], null, Modifier.absoluteOffset(k * p.x, k * p.y).size(k * p.w, k * p.h).align(AbsoluteAlignment.TopLeft), contentScale = ContentScale.FillBounds)
             }
-            if (files.size < 2) Text(s.t("الوجه الخلفي", "Back"), color = Color(0xFF8A8F89), style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = maxHeight * 0.23f))
+            if (files.size < 2) Text(s.t("الوجه الخلفي", "Back"), color = Color(0xFF5F6B69), style = MaterialTheme.typography.labelMedium, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = maxHeight * 0.23f))
         }
         Hint(if (doc.pages.size < 2) s.t("أضف الوجه الخلفي لتكتمل الورقة", "Add the back to complete the sheet") else s.t("هكذا ستخرج الورقة في ملف PDF", "This is how the sheet will look in the PDF"))
     }

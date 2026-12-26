@@ -21,7 +21,6 @@ import com.lensscan.app.data.Quality
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
 import com.lensscan.app.data.Texts
-import com.lensscan.app.ui.theme.AppStyle
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
@@ -43,10 +42,20 @@ class TourTest {
 
     private fun shot(name: String) { phone.waitForIdle(); Thread.sleep(1200); phone.takeScreenshot(File(shots, "$name.png")) }
 
+    /** By what is written on it, or by the name a screen reader says. */
+    private fun find(text: String, wait: Long): androidx.test.uiautomator.UiObject2? {
+        val end = System.currentTimeMillis() + wait
+        while (true) {
+            (phone.findObject(By.text(text)) ?: phone.findObject(By.desc(text)))?.let { return it }
+            if (System.currentTimeMillis() > end) return null
+            Thread.sleep(200)
+        }
+    }
+
     private fun tap(text: String) {
         fresh()
         phone.findObject(By.text("Wait"))?.click()
-        val o = phone.wait(Until.findObject(By.text(text)), 8000) ?: phone.wait(Until.findObject(By.desc(text)), 4000)
+        val o = find(text, 12_000)
         // Noted, and the walk goes on, so that one run shows everything that is wrong.
         if (o == null) { missing += text; shot("missing-${missing.size}"); phone.dumpWindowHierarchy(File(shots, "missing-${missing.size}.xml")); return }
         o.click()
@@ -73,7 +82,7 @@ class TourTest {
         app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         repeat(6) {
             fresh()
-            if (phone.wait(Until.hasObject(By.text("تصوير مستند")), 1500)) return@repeat
+            if (find("تصوير مستند", 1500) != null) return@repeat
             phone.pressBack()
         }
         top()
@@ -84,8 +93,8 @@ class TourTest {
         repeat(16) {
             fresh()
             val o = phone.wait(Until.findObject(By.text(text)), 1500)
-            if (o != null && o.visibleCenter.y < phone.displayHeight * 0.84f) return
-            scroll(0.7f, 0.45f)
+            if (o != null && o.visibleCenter.y < phone.displayHeight * 0.7f) return
+            scroll(0.6f, 0.4f)
         }
     }
 
@@ -93,15 +102,11 @@ class TourTest {
 
     private fun top() = repeat(8) { scroll(0.4f, 0.8f) }
 
-    /** Moves the row of tools along until the one with this name can be seen. */
-    private fun tool(text: String) {
-        repeat(4) {
-            if (phone.wait(Until.hasObject(By.text(text)), 1500)) return@repeat
-            val y = (phone.displayHeight * 0.925f).toInt()
-            phone.swipe((phone.displayWidth * 0.2f).toInt(), y, (phone.displayWidth * 0.75f).toInt(), y, 25)
-        }
-        tap(text)
-    }
+    /** The less common tools of a page are behind "More". */
+    private fun tool(text: String) { tap("المزيد"); tap(text) }
+
+    /** Picks one of the choices of a row. */
+    private fun choose(row: String, choice: String) { tap(row); tap(choice) }
 
     private fun <T> main(block: () -> T): T { var r: Result<T>? = null; ins.runOnMainSync { r = runCatching(block) }; return r!!.getOrThrow() }
 
@@ -125,9 +130,9 @@ class TourTest {
     fun tour() {
         app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         // The first start on a cold emulator is slow.
-        val up = phone.wait(Until.findObject(By.text("تصوير مستند")), 15_000) ?: run {
+        val up = find("تصوير مستند", 15_000) ?: run {
             phone.findObject(By.text("Wait"))?.click()
-            phone.wait(Until.findObject(By.text("تصوير مستند")), 60_000)
+            find("تصوير مستند", 60_000)
         }
         shot("00-start")
         phone.dumpWindowHierarchy(File(shots, "00-start.xml"))
@@ -145,14 +150,19 @@ class TourTest {
         val first = phone.wait(Until.findObject(By.text("1")), 5000)
         first.click()
         shot("04-page")
+        // The photo under the finished page, half of it.
+        tap("مقارنة بالصورة")
+        shot("04-compare")
+        tap("مقارنة بالصورة")
+        Thread.sleep(1000)
         tap("ختم وتوقيع")
         Thread.sleep(3000)
         shot("05-stamp")
         assertEquals(com.lensscan.app.core.Look.INK, main { Store.doc(id)!!.pages[0].look })
         tap("سكانر")
-        tap("ضبط")
+        tool("ضبط")
         shot("06-adjust")
-        tap("ضبط")
+        tool("ضبط")
         val was = main { Store.doc(id)!!.pages[0].out }
         tap("تدوير")
         // The turn is seen before the new page is made.
@@ -166,7 +176,7 @@ class TourTest {
         tap("تلقائي")
         tap("تم")
         shot("09-after-crop")
-        phone.pressBack()
+        tap("تمّت الصفحة")
         tap("مشاركة وحفظ")
         shot("10-export")
         phone.pressBack()
@@ -219,13 +229,20 @@ class TourTest {
 
         tap("الإعدادات")
         shot("14-settings")
-        for (st in AppStyle.entries) for (dark in listOf(false, true)) {
-            if (st.glass && !dark || st == AppStyle.SOFT && !dark) continue
-            main { Settings.chooseStyle(st); Settings.chooseMode(if (dark) "dark" else "light") }
-            if (st == AppStyle.entries.first()) phone.pressBack()
-            shot("15-$st-${if (dark) "dark" else "light"}")
-        }
-        main { Settings.chooseStyle(AppStyle.SOFT); Settings.chooseMode("light"); Settings.chooseLang(com.lensscan.app.ui.AppLang.EN) }
+        main { Settings.chooseMode("dark") }
+        shot("15-settings-dark")
+        phone.pressBack()
+        shot("15-home-dark")
+        open("ملف العمل")
+        shot("15-document-dark")
+        tap("1")
+        Thread.sleep(3000)
+        shot("15-page-dark")
+        tap("مشاركة وحفظ")
+        shot("15-export-dark")
+        repeat(3) { phone.pressBack(); phone.waitForIdle() }
+        main { Settings.chooseMode("light"); Settings.chooseLang(com.lensscan.app.ui.AppLang.EN) }
+        top()
         shot("16-english")
         // The release build, started after this walk over the same documents, has to read this page again.
         val again = main { Store.docs.first { it.name == "خطاب" }.pages[0].id }
@@ -239,24 +256,28 @@ class TourTest {
         val before = saved()
         tap("مشاركة وحفظ")
         tap("صور")
-        tap("اختيار صفحات")
-        tap("صفحة 1")
-        tap("صفحة 3")
+        tap("صفحة 2")
         shot("10-some")
-        tap("كلها في صورة واحدة")
+        choose("شكل الصور", "كلها في صورة واحدة")
         shot("10-joined")
         tap("حفظ في المعرض")
         until("one picture in the gallery", 40) { saved() == before + 1 }
+        Thread.sleep(1500)
         shot("10-saved")
+        phone.pressBack()
         tap("مشاركة وحفظ")
         tap("صور")
         tap("حفظ في المعرض")
         until("each page in the gallery", 40) { saved() == before + 4 }
+        assertNotNull("the copy is out", find("خرجت النسخة", 8000))
+        phone.pressBack()
         tap("1")
         tap("مشاركة وحفظ")
         shot("10-one-page")
         tap("حفظ في المعرض")
         until("a single page in the gallery", 40) { saved() == before + 5 }
+        find("خرجت النسخة", 8000)
+        phone.pressBack()
         phone.pressBack()
         Thread.sleep(4000)
         val pages = main { Store.doc(id)!!.pages }
@@ -280,12 +301,13 @@ class TourTest {
         runBlocking { Export.pdf(app, main { Store.doc(id)!! }, "خطاب", Quality.MEDIUM, PaperSize.A4, false) }!!.copyTo(File(shots, "words.pdf"), true)
         home()
         shot("20-home")
+        tap("بحث")
         val f = phone.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000)
         f.click()
         f.text = "التحرير"
         phone.pressBack()
         shot("21-search")
-        phone.findObject(By.clazz("android.widget.EditText")).text = ""
+        tap("إغلاق البحث")
         open("خطاب")
         tap("1")
         shot("22-tools")
@@ -340,7 +362,7 @@ class TourTest {
         open("من ملف")
         shot("30-from-pdf")
         tap("مشاركة وحفظ")
-        tap("بكلمة سر")
+        choose("كلمة سر", "بكلمة سر")
         shot("31-password")
         phone.pressBack()
         phone.pressBack()
@@ -373,7 +395,7 @@ class TourTest {
         assertTrue("words in the book: $before", before > 40)
         tool("ضبط")
         shot("41-adjust")
-        tap("ضبط")
+        tool("ضبط")
         tool("كتابة")
         shot("42-draw")
         val w = phone.displayWidth
@@ -394,7 +416,7 @@ class TourTest {
         val d = main { Store.doc(id)!! }
         runBlocking { Export.word(app, d.pages, "كتاب") }!!.copyTo(File(shots, "book.docx"), true)
         runBlocking { Export.pdf(app, d, "كتاب", Quality.BEST, PaperSize.A4, false, null, "نسخة للبنك فقط") }!!.copyTo(File(shots, "book.pdf"), true)
-        tool("النص")
+        tap("النص")
         shot("45-text-word")
         repeat(3) { phone.pressBack(); phone.waitForIdle() }
         top()

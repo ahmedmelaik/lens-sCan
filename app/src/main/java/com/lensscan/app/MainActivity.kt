@@ -41,13 +41,13 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) take(intent)
         setContent {
-            val dark = Settings.style.glass || when (Settings.mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+            val dark = when (Settings.mode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
             LaunchedEffect(dark) {
                 val t = Color.TRANSPARENT
-                val bars = if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t)
-                enableEdgeToEdge(bars, bars)
+                // Every screen has the black glass at the top.
+                enableEdgeToEdge(SystemBarStyle.dark(t), if (dark) SystemBarStyle.dark(t) else SystemBarStyle.light(t, t))
             }
-            LensScanTheme(Settings.lang, dark, Settings.style) { if (Store.ready) Root(incoming) }
+            LensScanTheme(dark) { if (Store.ready) Root(incoming) }
         }
         // The start picture stays until the list of documents is there, so no empty screen flashes by.
         val view = findViewById<View>(android.R.id.content)

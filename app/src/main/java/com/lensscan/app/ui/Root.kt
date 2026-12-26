@@ -13,12 +13,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +38,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -47,10 +50,7 @@ import com.lensscan.app.data.PdfIn
 import com.lensscan.app.data.PhotoSource
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
-import com.lensscan.app.ui.components.Tone
-import com.lensscan.app.ui.components.soft
-import com.lensscan.app.ui.theme.Backdrop
-import com.lensscan.app.ui.theme.Bam
+import com.lensscan.app.ui.theme.Tint
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -80,7 +80,7 @@ class Nav(start: List<String>) {
     }
 }
 
-/** The short message at the bottom of the screen. */
+/** The short message on the display. */
 class Notes {
     class Note(val text: String, val action: String?, val run: () -> Unit)
 
@@ -152,10 +152,9 @@ fun Root(incoming: MutableState<List<Uri>>) {
     CompositionLocalProvider(
         LocalStrings provides s,
         LocalLayoutDirection provides if (s.isAr) LayoutDirection.Rtl else LayoutDirection.Ltr,
-        LocalContentColor provides Bam.Ink,
+        LocalContentColor provides Tint.Ink,
     ) {
-        Box(Modifier.fillMaxSize().background(Bam.Cream)) {
-            if (Bam.style.glass) Backdrop(Bam.style, Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(Tint.Ground)) {
             BackHandler(nav.stack.size > 1) { nav.back() }
             AnimatedContent(nav.stack.last(), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { at ->
                 val p = at.split(':')
@@ -178,7 +177,7 @@ fun Root(incoming: MutableState<List<Uri>>) {
             Private(Folders.open.isNotEmpty() || Store.doc(doc)?.let { Folders.isLocked(it) } == true)
             if (doc.isNotEmpty()) LockCover(doc, nav, notes)
             locked?.let { (uri, doc) -> AskDialog(s.t("كلمة سر الملف", "The file's password"), "", s.t("فتح", "Open"), { locked = null }) { bringPdf(uri, doc, it) } }
-            NoteBar(notes, Modifier.align(Alignment.BottomCenter))
+            NoteBar(notes, Modifier.align(Alignment.TopCenter))
         }
     }
 }
@@ -204,16 +203,16 @@ private fun NoteBar(notes: Notes, modifier: Modifier) {
     LaunchedEffect(now) {
         if (now != null) { shown = now; delay(if (now.action != null) 6000 else 3500); notes.note = null }
     }
-    AnimatedVisibility(now != null, modifier, enter = fadeIn() + slideInVertically { it }, exit = fadeOut() + slideOutVertically { it }) {
+    AnimatedVisibility(now != null, modifier, enter = fadeIn() + slideInVertically { -it }, exit = fadeOut() + slideOutVertically { -it }) {
         val n = shown ?: return@AnimatedVisibility
         Row(
-            Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 96.dp).soft(Tone.DEEP, RoundedCornerShape(50)).padding(horizontal = 20.dp),
+            Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 66.dp).shadow(6.dp, RoundedCornerShape(10.dp)).background(Tint.Lcd).border(1.dp, Tint.OnLcd.copy(alpha = 0.35f), RoundedCornerShape(10.dp)).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(n.text, color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f, false).padding(vertical = 14.dp))
+            Text(n.text, color = Tint.OnLcd, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f, false).padding(vertical = 14.dp))
             if (n.action != null) Text(
-                n.action, color = Bam.Coral, style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.clickable { n.run(); notes.note = null }.padding(start = 18.dp, top = 14.dp, bottom = 14.dp),
+                n.action, color = Tint.Lcd, style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(start = 12.dp).clip(RoundedCornerShape(8.dp)).background(Tint.OnLcd).clickable { n.run(); notes.note = null }.padding(horizontal = 14.dp, vertical = 12.dp),
             )
         }
     }

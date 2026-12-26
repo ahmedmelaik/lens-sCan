@@ -10,13 +10,9 @@ import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateRotation
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Delete
@@ -55,18 +51,20 @@ import com.lensscan.app.data.Mark
 import com.lensscan.app.data.Marks
 import com.lensscan.app.data.Photos
 import com.lensscan.app.data.Store
+import com.lensscan.app.ui.components.Glass
 import com.lensscan.app.ui.components.Hint
+import com.lensscan.app.ui.components.Panel
 import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.TopRow
-import com.lensscan.app.ui.theme.Bam
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.lensscan.app.ui.theme.Tint
 import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Puts signatures and stamps on a page. They stay movable: the page is made again from its photo each time. */
 @Composable
@@ -87,21 +85,23 @@ fun SignScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
     fun put(f: java.io.File) { scope.launch { marks = marks + Marks.use(f); held = marks.lastIndex } }
 
     MarkMaker(notes, ::put) { make ->
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize()) {
             TopRow(s.t("التوقيع والختم", "Signature and stamp"), s.t("اسحبه، وكبّره من الدائرة", "Drag it; resize by the circle"), { nav.back() }) {
                 RoundButton(Icons.Rounded.Delete, s.t("إزالة من الصفحة", "Remove from the page"), enabled = held in marks.indices) {
                     if (held in marks.indices) { marks = marks.filterIndexed { i, _ -> i != held }; held = marks.lastIndex }
                 }
             }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Glass(Modifier.weight(1f).fillMaxWidth()) {
                 val b = clean
-                if (b == null) CircularProgressIndicator(color = Bam.Coral) else Board(b, marks, pics, held, { held = it }) { i, m -> marks = marks.toMutableList().also { it[i] = m } }
+                if (b == null) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Tint.Glow) else Board(b, marks, pics, held, { held = it }) { i, m -> marks = marks.toMutableList().also { it[i] = m } }
             }
-            MarkStrip(make) { put(it) }
-            if (marks.isEmpty()) Hint(s.t("اختر توقيعًا أو ختمًا لوضعه على الصفحة", "Choose a signature or stamp to put on the page"), Modifier.fillMaxWidth().padding(8.dp))
-            PillButton(s.t("تم", "Done"), Icons.Rounded.Check, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp)) {
-                if (marks != page.marks) Store.edit(docId, pageId) { it.copy(marks = marks) }
-                nav.back()
+            Panel {
+                MarkStrip(make) { put(it) }
+                if (marks.isEmpty()) Hint(s.t("اختر توقيعًا أو ختمًا لوضعه على الصفحة", "Choose a signature or stamp to put on the page"), Modifier.fillMaxWidth())
+                PillButton(s.t("تم", "Done"), Icons.Rounded.Check, Modifier.fillMaxWidth()) {
+                    if (marks != page.marks) Store.edit(docId, pageId) { it.copy(marks = marks) }
+                    nav.back()
+                }
             }
         }
     }
@@ -111,7 +111,7 @@ fun SignScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
 @Composable
 private fun Board(page: Bitmap, marks: List<Mark>, pics: Map<String, Bitmap>, held: Int, onHold: (Int) -> Unit, onChange: (Int, Mark) -> Unit) {
     val img = remember(page) { page.asImageBitmap() }
-    val accent = Bam.Coral
+    val accent = Tint.Green
     // The gesture code below lives longer than one drawing of the screen, so it asks for the newest values.
     val now by rememberUpdatedState(marks)
     val chosen by rememberUpdatedState(held)

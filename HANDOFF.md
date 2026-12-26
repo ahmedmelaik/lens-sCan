@@ -2,7 +2,7 @@
 
 (Called Lens Scan until version 0.2 and MKT Paper Scan until 0.4; the repository, the package `com.lensscan.app` and the class names keep the old name, so that updates install over it.)
 
-Android document scanner in the look of Pickbook (`ahmedmelaik/bambook`). The owner writes in Egyptian Arabic; the UI is Modern Standard Arabic first (RTL) with English, each string inline as `tr("عربي","English")`.
+Android document scanner that looks like a copying machine ("The machine", chosen by the owner on 26 December 2026; it replaced the look and the four styles taken from Pickbook). The owner writes in Egyptian Arabic; the UI is Modern Standard Arabic first (RTL) with English, each string inline as `tr("عربي","English")`.
 
 ## Build
 Kotlin 2.0.21, AGP 8.10.1, SDK 36, min 26. Every push to `main` runs the unit tests and lint, builds the release APK, walks through the app on an emulator (`TourTest`, pictures in the `tour` artifact) and only then replaces `Naskh.apk` on the `latest` release. Raise `versionCode` for each release.
@@ -32,7 +32,7 @@ Builds are signed with the committed key `keystore/lensscan.jks`, which anyone c
 - `Backup`: one zip with photos, words, lists and signatures; finished pictures are made again on restoring. Documents already there are left alone.
 - `ExportSheet` shares chosen pages as a PDF or as pictures (one for each page, or joined: under one another, or a card's two sides on an A4 sheet) and saves pictures to the gallery (`Export.gallery`).
 - `core/Docx` writes the Word file; `Photos.watermark` is applied only to exported copies.
-- `ui/`: `Root` (navigation as a list of plain addresses), one file per screen. `theme/` and `components/Soft.kt` come from Pickbook.
+- `ui/`: `Root` (navigation as a list of plain addresses), one file per screen. The look: `theme/Theme.kt` holds the colours (`Tint`, day and night) and the one font (Alexandria, two weights, sizes 28/18/15/13); `components/Keys.kt` the glass, the panel and the keys that go down; `components/Parts.kt` rows, fields and page pictures. Every screen has the black glass at the top (`TopRow` or `Glass`), so the status bar icons are always light, and its keys in a `Panel` at the bottom. Messages (`Notes`) show on the display under the top row. `ExportScreen` ends in "خرجت النسخة"; `PageScreen.Reveal` lays the photo over the finished page.
 - `CameraScreen`: CameraX; `Steady` decides when auto capture fires and never takes the same sheet twice.
 - The app has no internet permission.
 

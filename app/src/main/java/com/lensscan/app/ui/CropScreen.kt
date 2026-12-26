@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Check
@@ -49,13 +46,15 @@ import androidx.compose.ui.unit.dp
 import com.lensscan.app.core.Quad
 import com.lensscan.app.data.Photos
 import com.lensscan.app.data.Store
-import com.lensscan.app.ui.components.Chip
+import com.lensscan.app.ui.components.Glass
+import com.lensscan.app.ui.components.NamedKey
+import com.lensscan.app.ui.components.Panel
 import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.TopRow
-import com.lensscan.app.ui.theme.Bam
+import com.lensscan.app.ui.theme.Tint
+import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlin.math.min
 
 private val QuadSaver = listSaver<androidx.compose.runtime.MutableState<Quad>, Float>({ it.value.pts }, { mutableStateOf(Quad(it)) })
 
@@ -69,21 +68,23 @@ fun CropScreen(docId: String, pageId: String, nav: Nav) {
     var quad by rememberSaveable(saver = QuadSaver) { mutableStateOf(page.quad) }
     val once = rememberOnce()
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         TopRow(s.t("حدود الورقة", "Edges of the sheet"), s.t("اسحب الزوايا أو الأضلاع", "Drag the corners or the sides"), { nav.back() })
-        QuadEditor(photo, quad, Modifier.weight(1f).fillMaxWidth()) { quad = it }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+        Glass(Modifier.weight(1f).fillMaxWidth()) { QuadEditor(photo, quad, Modifier.fillMaxSize()) { quad = it } }
+        Panel {
             var missed by remember { mutableStateOf(false) }
-            Chip(if (missed) s.t("غير واضحة", "Not clear") else s.t("تلقائي", "Auto"), false, Icons.Rounded.AutoFixHigh) {
-                val b = photo
-                if (b != null) once {
-                    val q = withContext(Dispatchers.Default) { Photos.find(b) }
-                    missed = q == null
-                    if (q != null) quad = q
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NamedKey(Icons.Rounded.AutoFixHigh, if (missed) s.t("غير واضحة", "Not clear") else s.t("تلقائي", "Auto"), Modifier.weight(1f)) {
+                    val b = photo
+                    if (b != null) once {
+                        val q = withContext(Dispatchers.Default) { Photos.find(b) }
+                        missed = q == null
+                        if (q != null) quad = q
+                    }
                 }
+                NamedKey(Icons.Rounded.CropFree, s.t("الصورة كلها", "Whole photo"), Modifier.weight(1f)) { quad = Quad.FULL }
             }
-            Chip(s.t("الصورة كلها", "Whole photo"), false, Icons.Rounded.CropFree) { quad = Quad.FULL }
-            PillButton(s.t("تم", "Done"), Icons.Rounded.Check, Modifier.weight(1f)) {
+            PillButton(s.t("تم", "Done"), Icons.Rounded.Check, Modifier.fillMaxWidth()) {
                 Store.edit(docId, pageId) { it.cropped(quad) }
                 nav.back()
             }
@@ -99,9 +100,9 @@ fun QuadEditor(photo: Bitmap?, quad: Quad, modifier: Modifier = Modifier, onQuad
     var grip by remember { mutableIntStateOf(-1) }
     Box(modifier, contentAlignment = Alignment.Center) {
         val b = photo
-        if (b == null) { CircularProgressIndicator(color = Bam.Coral); return@Box }
+        if (b == null) { CircularProgressIndicator(color = Tint.Glow); return@Box }
         val img = remember(b) { b.asImageBitmap() }
-        val accent = Bam.Coral
+        val accent = Tint.Glow
         fun box(size: Size, margin: Float): Rect {
             val k = min((size.width - 2 * margin) / b.width, (size.height - 2 * margin) / b.height)
             val w = b.width * k

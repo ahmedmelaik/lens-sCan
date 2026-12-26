@@ -117,8 +117,8 @@ class BenchTest {
         runCatching {
             val phone = UiDevice.getInstance(ins)
             app.startActivity(app.packageManager.getLaunchIntentForPackage(app.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            check(phone.wait(Until.hasObject(By.text("تصوير مستند")), 20_000))
-            repeat(4) { if (phone.findObject(By.clazz("android.widget.EditText")) == null) { phone.swipe(500, 1500, 500, 1000, 30); Thread.sleep(1500) } }
+            check(phone.wait(Until.hasObject(By.desc("بحث")), 20_000))
+            phone.findObject(By.desc("بحث")).click()
             for (word in listOf("contract", "invoicez")) {
                 val o = phone.wait(Until.findObject(By.clazz("android.widget.EditText")), 5000)
                 out.append("main thread: longest stop, search %-9s %8d ms\n".format(java.util.Locale.US, word, stop { o.text = word; Thread.sleep(3000) }))

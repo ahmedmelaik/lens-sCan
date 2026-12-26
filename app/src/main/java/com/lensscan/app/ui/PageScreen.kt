@@ -2,76 +2,103 @@ package com.lensscan.app.ui
 
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BorderColor
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Compare
 import androidx.compose.material.icons.rounded.Crop
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Draw
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.RotateRight
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerticalSplit
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.lensscan.app.core.Look
@@ -81,15 +108,20 @@ import com.lensscan.app.data.Page
 import com.lensscan.app.data.Photos
 import com.lensscan.app.data.Store
 import com.lensscan.app.ui.components.Chip
+import com.lensscan.app.ui.components.Glass
+import com.lensscan.app.ui.components.NamedKey
+import com.lensscan.app.ui.components.Panel
+import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.ThinSlider
 import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
-import com.lensscan.app.ui.components.soft
-import com.lensscan.app.ui.theme.Bam
+import com.lensscan.app.ui.components.plate
+import com.lensscan.app.ui.theme.Tint
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The order they are offered in: the ones for documents first. */
@@ -104,6 +136,7 @@ fun lookName(l: Look, s: Strings) = when (l) {
     Look.PHOTO -> s.t("الأصل", "Original")
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
     val s = LocalStrings.current
@@ -121,39 +154,58 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
     LaunchedEffect(pager.currentPage) { zoomed = false }
     val small by smallLooks(page)
 
-    if (export) ExportSheet(doc, notes, page.id) { export = false }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    if (export) { ExportScreen(doc, notes, nav, page.id) { export = false }; return }
+    var more by remember { mutableStateOf(false) }
+    val before by before(page, doc.card)
+    // The page whose photo was shown without being asked for.
+    val met = remember { mutableSetOf<String>() }
+    val done = { Store.edit(docId, page.id) { it.copy(light = light.roundToInt(), contrast = contrast.roundToInt()) } }
+    Column(Modifier.fillMaxSize()) {
         TopRow(s.t("صفحة ${pager.currentPage + 1} من ${doc.pages.size}", "Page ${pager.currentPage + 1} of ${doc.pages.size}"), doc.name, { nav.back() }) {
             RoundButton(Icons.Rounded.Share, s.t("مشاركة وحفظ", "Share and save")) { export = true }
         }
-        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { doc.pages.getOrNull(it)?.id ?: it }, userScrollEnabled = !zoomed) { i ->
-            val p = doc.pages.getOrNull(i) ?: return@HorizontalPager
-            val mine = p.id == page.id
-            Sheet(p, if (mine) light else p.light.toFloat(), if (mine) contrast else p.contrast.toFloat(), zoomed && mine, small.takeIf { mine }.orEmpty()) { zoomed = it }
+        Glass(Modifier.weight(1f).fillMaxWidth()) {
+            HorizontalPager(pager, Modifier.fillMaxSize(), key = { doc.pages.getOrNull(it)?.id ?: it }, userScrollEnabled = !zoomed) { i ->
+                val p = doc.pages.getOrNull(i) ?: return@HorizontalPager
+                val mine = p.id == page.id
+                Sheet(p, if (mine) light else p.light.toFloat(), if (mine) contrast else p.contrast.toFloat(), zoomed && mine, small.takeIf { mine }.orEmpty(), before.takeIf { mine && p.look != Look.PHOTO }, met) { zoomed = it }
+            }
         }
-        AnimatedVisibility(tune) {
-            Column(Modifier.padding(horizontal = 26.dp)) {
-                val done = { Store.edit(docId, page.id) { it.copy(light = light.roundToInt(), contrast = contrast.roundToInt()) } }
-                Slide(s.t("الإضاءة", "Light"), light, { light = it }, done)
-                Slide(s.t("التباين", "Contrast"), contrast, { contrast = it }, done)
-                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 8.dp), Arrangement.spacedBy(10.dp)) {
-                    if (page.look != Look.PHOTO) Chip(s.t("إزالة الأصابع", "Remove fingers"), page.hands) { Store.edit(docId, page.id) { it.copy(hands = !it.hands) } }
-                    Chip(s.t("فرد انحناء الكتاب", "Flatten book curve"), page.bend) {
-                        if (page.marks.isNotEmpty() || page.traces.isNotEmpty()) notes.say(s.t("أزل الكتابة والتوقيع من الصفحة أولًا", "First remove the writing and signatures from the page"))
-                        else Store.edit(docId, page.id) { it.copy(bend = !it.bend) }
+        Panel {
+            LookStrip(page, small) { l -> Store.edit(docId, page.id) { it.copy(look = l) } }
+            // On a short screen the page itself needs the room; the light is then under "Adjust".
+            val room = LocalConfiguration.current.screenHeightDp > 700
+            if (room || tune) Slide(s.t("الإضاءة", "Light"), light, { light = it }, done)
+            AnimatedVisibility(tune) {
+                Column {
+                    Slide(s.t("التباين", "Contrast"), contrast, { contrast = it }, done)
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
+                        if (page.look != Look.PHOTO) Chip(s.t("إزالة الأصابع", "Remove fingers"), page.hands) { Store.edit(docId, page.id) { it.copy(hands = !it.hands) } }
+                        Chip(s.t("فرد انحناء الكتاب", "Flatten book curve"), page.bend) {
+                            if (page.marks.isNotEmpty() || page.traces.isNotEmpty()) notes.say(s.t("أزل الكتابة والتوقيع من الصفحة أولًا", "First remove the writing and signatures from the page"))
+                            else Store.edit(docId, page.id) { it.copy(bend = !it.bend) }
+                        }
                     }
                 }
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val key = Modifier.weight(1f)
+                NamedKey(Icons.Rounded.Crop, s.t("قص", "Crop"), key) { nav.via("page:$docId:${page.id}", "crop:$docId:${page.id}") }
+                NamedKey(Icons.Rounded.RotateRight, s.t("تدوير", "Rotate"), key) { Store.edit(docId, page.id) { it.turned() } }
+                NamedKey(Icons.Rounded.TextFields, s.t("النص", "Text"), key) { nav.via("page:$docId:${page.id}", "text:$docId:${page.id}") }
+                NamedKey(Icons.Rounded.Draw, s.t("توقيع", "Sign"), key) { nav.via("page:$docId:${page.id}", "sign:$docId:${page.id}") }
+                NamedKey(Icons.Rounded.MoreHoriz, s.t("المزيد", "More"), key) { more = true }
+            }
+            PillButton(s.t("تمّت الصفحة", "Page done"), Icons.Rounded.Check, Modifier.fillMaxWidth()) { nav.back() }
         }
-        LookStrip(page, small) { l -> Store.edit(docId, page.id) { it.copy(look = l) } }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 12.dp), Arrangement.spacedBy(2.dp)) {
-            Tool(Icons.Rounded.Crop, s.t("قص", "Crop")) { nav.via("page:$docId:${page.id}", "crop:$docId:${page.id}") }
-            Tool(Icons.Rounded.RotateRight, s.t("تدوير", "Rotate")) { Store.edit(docId, page.id) { it.turned() } }
-            Tool(Icons.Rounded.TextFields, s.t("النص", "Text")) { nav.via("page:$docId:${page.id}", "text:$docId:${page.id}") }
-            Tool(Icons.Rounded.Draw, s.t("توقيع", "Sign")) { nav.via("page:$docId:${page.id}", "sign:$docId:${page.id}") }
-            Tool(Icons.Rounded.BorderColor, s.t("كتابة", "Write")) { nav.via("page:$docId:${page.id}", "draw:$docId:${page.id}") }
-            Tool(Icons.Rounded.Tune, s.t("ضبط", "Adjust"), tune) { tune = !tune }
-            if (!doc.card) Tool(Icons.Rounded.VerticalSplit, s.t("تقسيم", "Split")) {
+    }
+    if (more) ModalBottomSheet({ more = false }, sheetState = rememberModalBottomSheetState(true), containerColor = Tint.Ground) {
+        FlowRow(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(12.dp), maxItemsInEachRow = 3) {
+            val key = Modifier.weight(1f)
+            NamedKey(Icons.Rounded.BorderColor, s.t("كتابة", "Write"), key) { nav.via("page:$docId:${page.id}", "draw:$docId:${page.id}") }
+            NamedKey(Icons.Rounded.Tune, s.t("ضبط", "Adjust"), key, if (tune) Tone.PICKED else Tone.KEY, tune) { tune = !tune; more = false }
+            if (!doc.card) NamedKey(Icons.Rounded.VerticalSplit, s.t("تقسيم", "Split"), key) {
+                more = false
                 // What was drawn belongs to one sheet, and halving that could uncover something hidden.
                 if (page.marks.isNotEmpty() || page.traces.isNotEmpty()) notes.say(s.t("أزل الكتابة والتوقيع من الصفحة أولًا", "First remove the writing and signatures from the page"))
                 else once {
@@ -161,11 +213,13 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
                     if (undo == null) notes.say(s.t("تعذّر تقسيم الصفحة", "The page could not be split")) else notes.say(s.t("صارت الصفحة صفحتين", "Now two pages"), s.t("تراجع", "Undo"), undo)
                 }
             }
-            if (doc.pages.size > 1) Tool(Icons.Rounded.DoneAll, s.t("للكل", "For all")) {
+            if (doc.pages.size > 1) NamedKey(Icons.Rounded.DoneAll, s.t("للكل", "For all"), key) {
+                more = false
                 Store.editAll(docId) { it.copy(look = page.look, light = page.light, contrast = page.contrast, hands = page.hands) }
                 notes.say(s.t("طُبّق الفلتر على كل الصفحات", "The filter is now on every page"))
             }
-            Tool(Icons.Rounded.Delete, s.t("حذف", "Delete")) {
+            NamedKey(Icons.Rounded.Delete, s.t("حذف", "Delete"), key) {
+                more = false
                 val undo = Store.deletePage(docId, page.id)
                 notes.say(s.t("حُذفت الصفحة", "Page deleted"), s.t("تراجع", "Undo"), undo)
             }
@@ -173,8 +227,17 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
     }
 }
 
+/** The page as it was photographed, cut and turned like the finished one, to lay beside it. */
 @Composable
-private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, small: Map<Look, Bitmap>, onZoom: (Boolean) -> Unit) {
+private fun before(page: Page, card: Boolean): State<Bitmap?> = key(page.id) {
+    produceState<Bitmap?>(null, page.place) {
+        value = null
+        value = withContext(Dispatchers.Default) { runCatching { Store.render(page.copy(hands = false), card, 1100, Look.PHOTO, 0, 0) }.getOrNull() }
+    }
+}
+
+@Composable
+private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, small: Map<Look, Bitmap>, before: Bitmap?, met: MutableSet<String>, onZoom: (Boolean) -> Unit) {
     var scale by remember { mutableFloatStateOf(1f) }
     var move by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(zoomed) { if (!zoomed) { scale = 1f; move = Offset.Zero } }
@@ -191,7 +254,7 @@ private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, small
                         if (scale <= 1.01f) onZoom(false)
                     }
                 },
-            ).padding(horizontal = 24.dp, vertical = 10.dp),
+            ).padding(horizontal = 24.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         val f = Store.out(p)
@@ -216,9 +279,59 @@ private fun Sheet(p: Page, light: Float, contrast: Float, zoomed: Boolean, small
         // Another filter shows at once too, roughly. Not over writing or hidden parts, which the small picture lacks.
         val soon = small[p.look]?.takeIf { !p.ready && p.madeLook != p.look && turn == 0 && p.marks.isEmpty() && p.traces.isEmpty() }
         if (soon != null) Image(soon.asImageBitmap(), null, Modifier.fillMaxSize().graphicsLayer { scaleX = scale; scaleY = scale; translationX = move.x; translationY = move.y }, contentScale = ContentScale.Fit)
-        if (!p.ready && !Store.broken(p)) Box(Modifier.size(52.dp).soft(Tone.FLOAT, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), color = Bam.Coral, strokeWidth = 2.5.dp) }
+        if (before != null && f != null && !zoomed && p.ready && turn == 0) Reveal(before, p, met)
+        if (!p.ready && !Store.broken(p)) Box(Modifier.size(52.dp).plate(Tone.GLASS, CircleShape), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(26.dp), color = Tint.Glow, strokeWidth = 2.5.dp) }
     }
 }
+
+/** The photo over the finished page, up to a line the finger moves. On the first page the line shows once, by itself, what it is for. */
+@Composable
+private fun Reveal(before: Bitmap, p: Page, met: MutableSet<String>) {
+    val s = LocalStrings.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val scope = rememberCoroutineScope()
+    // How much of the page's width the photo still covers.
+    val part = remember(p.id) { Animatable(0f) }
+    LaunchedEffect(p.id) { if (met.isEmpty()) { met.add(p.id); part.animateTo(0.55f, tween(650, 200)); part.animateTo(0f, tween(900, 250)) } }
+    var room by remember { mutableStateOf(IntSize.Zero) }
+    Box(Modifier.fillMaxSize().onSizeChanged { room = it }) {
+        if (room == IntSize.Zero) return@Box
+        val k = min(room.width / before.width.toFloat(), room.height / before.height.toFloat())
+        val w = before.width * k
+        val left = (room.width - w) / 2
+        val top = (room.height - before.height * k) / 2
+        // Reading starts at the photo's side.
+        fun line() = if (rtl) left + w * (1 - part.value) else left + w * part.value
+        Image(
+            before.asImageBitmap(), null,
+            Modifier.fillMaxSize().drawWithContent {
+                val x = line()
+                val low = top + before.height * k
+                if (part.value > 0f) clipRect(if (rtl) x else left, top, if (rtl) left + w else x, low) { this@drawWithContent.drawContent() }
+                if (part.value > 0.002f) drawLine(Tint.Glow, Offset(x, top), Offset(x, low), 2.5.dp.toPx())
+            },
+            contentScale = ContentScale.Fit,
+        )
+        val open by remember { derivedStateOf { part.value > 0.12f && part.value < 0.88f && !part.isRunning } }
+        if (open) {
+            val low = with(LocalDensity.current) { (room.height - top - before.height * k).toDp() } + 10.dp
+            val side = with(LocalDensity.current) { left.toDp() } + 10.dp
+            Tag(s.t("الصورة", "Photo"), Tint.Glass, Modifier.align(if (rtl) AbsoluteAlignment.BottomRight else AbsoluteAlignment.BottomLeft).absolutePadding(left = side, right = side, bottom = low))
+            Tag(lookName(p.look, s), Tint.Green, Modifier.align(if (rtl) AbsoluteAlignment.BottomLeft else AbsoluteAlignment.BottomRight).absolutePadding(left = side, right = side, bottom = low))
+        }
+        val half = with(LocalDensity.current) { 24.dp.toPx() }
+        Box(
+            Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset((line() - half).roundToInt(), (room.height / 2f - half).roundToInt()) }.size(48.dp)
+                .draggable(rememberDraggableState { d -> scope.launch { part.snapTo((part.value + (if (rtl) -d else d) / w).coerceIn(0f, 1f)) } }, Orientation.Horizontal)
+                .clip(CircleShape).clickable(role = Role.Button) { scope.launch { part.animateTo(if (part.value > 0.02f) 0f else 0.5f, tween(450)) } }
+                .semantics { contentDescription = s.t("مقارنة بالصورة", "Compare with the photo") },
+            contentAlignment = Alignment.Center,
+        ) { Box(Modifier.size(36.dp).clip(CircleShape).background(Tint.Green), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Compare, null, Modifier.size(20.dp), Color.White) } }
+    }
+}
+
+@Composable
+private fun Tag(text: String, color: Color, modifier: Modifier) = Text(text, modifier.clip(RoundedCornerShape(6.dp)).background(color).padding(horizontal = 10.dp, vertical = 3.dp), color = Color.White, style = MaterialTheme.typography.labelSmall)
 
 /** The picture on screen and how it lies. */
 private class Shown(val turns: Int?, val pic: Painter) {
@@ -244,37 +357,32 @@ private fun smallLooks(page: Page): State<Map<Look, Bitmap>> = key(page.id) {
     }
 }
 
+/** The filters in a groove; the chosen one is raised. */
 @Composable
 private fun LookStrip(page: Page, small: Map<Look, Bitmap>, onPick: (Look) -> Unit) {
     val s = LocalStrings.current
-    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    LazyRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Tint.Dent), contentPadding = PaddingValues(5.dp)) {
         items(shownLooks, key = { it.name }) { l ->
             val on = page.look == l
-            val shape = RoundedCornerShape(16.dp)
-            Column(Modifier.width(76.dp).clip(shape).clickable(role = Role.Button) { onPick(l) }.semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.fillMaxWidth().aspectRatio(0.9f).clip(shape).background(Color.White).border(if (on) 3.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, shape)) {
-                    small[l]?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize().padding(if (on) 3.dp else 1.dp).clip(RoundedCornerShape(13.dp)), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) }
+            Column(
+                Modifier.width(88.dp).padding(bottom = 2.dp).then(if (on) Modifier.plate(Tone.KEY, RoundedCornerShape(12.dp), 2.dp) else Modifier.clip(RoundedCornerShape(12.dp)))
+                    .clickable(role = Role.Button) { onPick(l) }.semantics { selected = on }.padding(horizontal = 4.dp, vertical = 7.dp),
+                Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally,
+            ) {
+                Box(Modifier.size(56.dp, 48.dp).clip(RoundedCornerShape(3.dp)).background(Color.White)) {
+                    small[l]?.let { Image(it.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alignment = Alignment.TopCenter) }
                 }
-                Text(lookName(l, s), color = if (on) Tone.SELECTED.colors.fg.takeIf { it != Color.White } ?: Bam.Ink else Bam.Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(top = 5.dp, bottom = 3.dp))
+                Text(lookName(l, s), color = if (on) Tint.GreenText else Tint.Ink, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
 
 @Composable
-private fun Tool(icon: ImageVector, label: String, on: Boolean = false, onClick: () -> Unit) {
-    // The label is part of the button too.
-    Column(Modifier.width(66.dp).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onClick).semantics { selected = on }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        RoundButton(icon, null, Modifier.clearAndSetSemantics { }, tone = if (on) Tone.SELECTED else Tone.LIGHT, size = 48.dp, onClick = onClick)
-        Text(label, color = Bam.Muted, style = MaterialTheme.typography.labelMedium, maxLines = 1)
-    }
-}
-
-@Composable
 private fun Slide(label: String, value: Float, onChange: (Float) -> Unit, onDone: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, Modifier.width(66.dp), style = MaterialTheme.typography.labelLarge)
-        ThinSlider((value + 50) / 100, { v -> onChange((v * 100 - 50).let { if (it in -3f..3f) 0f else it }) }, onDone, Modifier.weight(1f))
-        Text("${value.roundToInt()}", Modifier.width(36.dp), color = Bam.Muted, style = MaterialTheme.typography.labelMedium, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+    Row(Modifier.height(36.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.width(66.dp), style = MaterialTheme.typography.labelMedium)
+        ThinSlider((value + 50) / 100, { v -> onChange((v * 100 - 50).let { if (it in -3f..3f) 0f else it }) }, onDone, Modifier.weight(1f), label)
+        Text((if (value >= 0.5f) "+" else "") + value.roundToInt(), Modifier.width(38.dp), color = Tint.Muted, style = MaterialTheme.typography.labelMedium, textAlign = androidx.compose.ui.text.style.TextAlign.End)
     }
 }

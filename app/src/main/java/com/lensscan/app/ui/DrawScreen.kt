@@ -10,7 +10,6 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,11 +17,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -61,17 +57,20 @@ import com.lensscan.app.core.Tip
 import com.lensscan.app.core.Trace
 import com.lensscan.app.data.Photos
 import com.lensscan.app.data.Store
-import com.lensscan.app.ui.components.Chip
+import com.lensscan.app.ui.components.Glass
 import com.lensscan.app.ui.components.Hint
+import com.lensscan.app.ui.components.NamedKey
+import com.lensscan.app.ui.components.Panel
 import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.ThinSlider
+import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
-import com.lensscan.app.ui.theme.Bam
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.lensscan.app.ui.theme.Tint
 import kotlin.math.abs
 import kotlin.math.min
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private val markers = listOf(0xFFFFEB3B, 0xFFA5F28C, 0xFFFFB3D1, 0xFF9BE3FF).map { it.toInt() }
 private val pens = listOf(0xFF1B1F1C, 0xFF1546B8, 0xFFC62828, 0xFF1B7A3D).map { it.toInt() }
@@ -96,36 +95,38 @@ fun DrawScreen(docId: String, pageId: String, nav: Nav) {
     val color = when (tip) { Tip.MARKER -> marker; Tip.PEN -> pen; else -> BLACK }
     val size = (sizes[tip] ?: 0f).let { when (tip) { Tip.MARKER -> 0.01f + it * 0.03f; Tip.PEN -> 0.0012f + it * 0.008f; else -> 0.008f + it * 0.05f } }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         TopRow(s.t("الكتابة على الصفحة", "Write on the page"), s.t("كبّر بإصبعين", "Zoom with two fingers"), { nav.back() }) {
             RoundButton(Icons.AutoMirrored.Rounded.Undo, s.t("تراجع عن آخر خط", "Undo the last line"), enabled = all.isNotEmpty()) { all = all.dropLast(1) }
         }
-        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Glass(Modifier.weight(1f).fillMaxWidth()) {
             val b = base
-            if (b == null) CircularProgressIndicator(color = Bam.Coral) else Sheet(b, all, tip, color, size) { all = all + it }
+            if (b == null) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Tint.Glow) else Sheet(b, all, tip, color, size) { all = all + it }
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp), Arrangement.spacedBy(10.dp)) {
-            Chip(s.t("تظليل", "Highlight"), tip == Tip.MARKER, Icons.Rounded.BorderColor) { tip = Tip.MARKER }
-            Chip(s.t("إخفاء", "Hide"), tip == Tip.HIDE, Icons.Rounded.VisibilityOff) { tip = Tip.HIDE }
-            Chip(s.t("قلم", "Pen"), tip == Tip.PEN, Icons.Rounded.Edit) { tip = Tip.PEN }
-            Chip(s.t("ممحاة", "Eraser"), tip == Tip.ERASER, Icons.Rounded.CleaningServices) { tip = Tip.ERASER }
-        }
-        Box(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
-            if (tip == Tip.HIDE) Hint(s.t("ارسم مربعًا فوق ما تريد إخفاءه. يُحذف من الصورة ومن النص عند المشاركة.", "Draw a box over what to hide. It is removed from the picture and the text you share."))
-            else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (tip != Tip.ERASER) (if (tip == Tip.MARKER) markers else pens).forEachIndexed { i, c ->
-                    val on = c == color
-                    Box(
-                        Modifier.size(34.dp).border(if (on) 3.dp else 1.dp, if (on) Bam.Coral else Bam.Stroke, CircleShape).padding(5.dp).clip(CircleShape).background(Color(c))
-                            .clickable { if (tip == Tip.MARKER) marker = c else pen = c }.semantics { contentDescription = s.t("لون ${i + 1}", "Color ${i + 1}") },
-                    )
-                }
-                ThinSlider(sizes[tip] ?: 0f, { sizes = sizes + (tip to it) }, {}, Modifier.weight(1f))
+        Panel {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NamedKey(Icons.Rounded.BorderColor, s.t("تظليل", "Highlight"), Modifier.weight(1f), if (tip == Tip.MARKER) Tone.PICKED else Tone.KEY, tip == Tip.MARKER) { tip = Tip.MARKER }
+                NamedKey(Icons.Rounded.VisibilityOff, s.t("إخفاء", "Hide"), Modifier.weight(1f), if (tip == Tip.HIDE) Tone.PICKED else Tone.KEY, tip == Tip.HIDE) { tip = Tip.HIDE }
+                NamedKey(Icons.Rounded.Edit, s.t("قلم", "Pen"), Modifier.weight(1f), if (tip == Tip.PEN) Tone.PICKED else Tone.KEY, tip == Tip.PEN) { tip = Tip.PEN }
+                NamedKey(Icons.Rounded.CleaningServices, s.t("ممحاة", "Eraser"), Modifier.weight(1f), if (tip == Tip.ERASER) Tone.PICKED else Tone.KEY, tip == Tip.ERASER) { tip = Tip.ERASER }
             }
-        }
-        PillButton(s.t("تم", "Done"), Icons.Rounded.Check, Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
-            if (all != page.traces) Store.edit(docId, pageId) { it.copy(traces = all) }
-            nav.back()
+            Box(Modifier.fillMaxWidth().height(56.dp), contentAlignment = Alignment.Center) {
+                if (tip == Tip.HIDE) Hint(s.t("ارسم مربعًا فوق ما تريد إخفاءه. يُحذف من الصورة ومن النص عند المشاركة.", "Draw a box over what to hide. It is removed from the picture and the text you share."))
+                else Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (tip != Tip.ERASER) (if (tip == Tip.MARKER) markers else pens).forEachIndexed { i, c ->
+                        val on = c == color
+                        Box(
+                            Modifier.size(34.dp).border(if (on) 3.dp else 1.dp, if (on) Tint.GreenText else Tint.Edge, CircleShape).padding(5.dp).clip(CircleShape).background(Color(c))
+                                .clickable { if (tip == Tip.MARKER) marker = c else pen = c }.semantics { contentDescription = s.t("لون ${i + 1}", "Color ${i + 1}") },
+                        )
+                    }
+                    ThinSlider(sizes[tip] ?: 0f, { sizes = sizes + (tip to it) }, {}, Modifier.weight(1f), s.t("السُّمك", "Width"))
+                }
+            }
+            PillButton(s.t("تم", "Done"), Icons.Rounded.Check, Modifier.fillMaxWidth()) {
+                if (all != page.traces) Store.edit(docId, pageId) { it.copy(traces = all) }
+                nav.back()
+            }
         }
     }
 }

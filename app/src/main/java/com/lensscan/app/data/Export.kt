@@ -1,5 +1,6 @@
 package com.lensscan.app.data
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
@@ -199,6 +200,12 @@ object Export {
         send.clipData = ClipData.newRawUri(null, links[0]).apply { links.drop(1).forEach { addItem(ClipData.Item(it)) } }
         context.startActivity(Intent.createChooser(send, title))
     }
+
+    /** Shows a file in another app. False when the phone has none for it. */
+    fun open(context: Context, file: File, mime: String): Boolean = try {
+        context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(FileProvider.getUriForFile(context, context.packageName + ".files", file), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        true
+    } catch (_: ActivityNotFoundException) { false }
 
     fun shareText(context: Context, text: String, title: String) =
         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), title))

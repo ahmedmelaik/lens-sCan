@@ -11,9 +11,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,11 +42,12 @@ import com.lensscan.app.data.Store
 import com.lensscan.app.data.Texts
 import com.lensscan.app.ui.components.Chip
 import com.lensscan.app.ui.components.Hint
+import com.lensscan.app.ui.components.Panel
 import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.Tone
 import com.lensscan.app.ui.components.TopRow
-import com.lensscan.app.ui.components.soft
-import com.lensscan.app.ui.theme.Bam
+import com.lensscan.app.ui.components.plate
+import com.lensscan.app.ui.theme.Tint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -69,29 +68,29 @@ fun TextScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
     val parts by produceState<List<String>?>(null, read) { value = withContext(Dispatchers.Default) { read.mapNotNull { it?.text?.ifEmpty { null } } } }
     val text = remember(parts) { parts.orEmpty().joinToString("\n\n") }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize()) {
         TopRow(s.t("النص", "Text"), doc.name, { nav.back() })
-        if (doc.pages.size > 1) Row(Modifier.padding(horizontal = 20.dp, vertical = 6.dp), Arrangement.spacedBy(10.dp)) {
+        if (doc.pages.size > 1) Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp), Arrangement.spacedBy(10.dp)) {
             Chip(s.t("هذه الصفحة", "This page"), !whole) { whole = false }
             Chip(s.t("كل الصفحات", "All pages"), whole) { whole = true }
         }
-        Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp).soft(Tone.CARD, RoundedCornerShape(24.dp))) {
+        Box(Modifier.weight(1f).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp).plate(Tone.KEY, RoundedCornerShape(16.dp))) {
             // A long document's text is laid out a few pages at a time, as it comes into view.
             val some = remember(parts) { parts.orEmpty().chunked(5).map { it.joinToString("\n\n") } }
             SelectionContainer {
                 LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     // Each line takes the direction of its own language.
-                    items(some) { Text(it, color = Bam.Ink, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content), modifier = Modifier.fillMaxWidth()) }
+                    items(some) { Text(it, color = Tint.Ink, style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content), modifier = Modifier.fillMaxWidth()) }
                     if (null in read || parts == null) item { DisableSelection { Row(Modifier.fillMaxWidth().padding(12.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                        CircularProgressIndicator(color = Bam.Coral, strokeWidth = 2.5.dp)
+                        CircularProgressIndicator(color = Tint.GreenText, strokeWidth = 2.5.dp)
                         Hint(s.t("يُقرأ النص…", "Reading the text…"))
                     } } } else if (text.isEmpty()) item { DisableSelection { Hint(s.t("لم يظهر نص مطبوع واضح في الصفحة. خط اليد لا يُقرأ.", "No clear printed text was found. Handwriting is not read."), Modifier.fillMaxWidth().padding(24.dp)) } }
                 }
             }
         }
-        if (text.isNotEmpty()) {
-            Hint(s.t("راجع الأرقام والأسماء قبل استخدامها، فقد تقع أخطاء في القراءة", "Check numbers and names before using them; reading can go wrong"), Modifier.fillMaxWidth().padding(horizontal = 24.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
+        if (text.isNotEmpty()) Panel {
+            Hint(s.t("راجع الأرقام والأسماء قبل استخدامها، فقد تقع أخطاء في القراءة", "Check numbers and names before using them; reading can go wrong"), Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
                 PillButton(s.t("نسخ الكل", "Copy all"), Icons.Rounded.ContentCopy, Modifier.weight(1f)) {
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText(doc.name, text))
                     // Newer phones show a message of their own.
@@ -99,7 +98,7 @@ fun TextScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
                 }
                 PillButton(s.t("مشاركة", "Share"), Icons.Rounded.Share, Modifier.weight(1f), dark = false) { Export.shareText(context, text, doc.name) }
             }
-            PillButton(s.t("ملف Word", "Word file"), Icons.Rounded.Description, Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 14.dp), dark = false, busy = once.busy || null in read) {
+            PillButton(s.t("ملف Word", "Word file"), Icons.Rounded.Description, Modifier.fillMaxWidth(), dark = false, busy = once.busy || null in read) {
                 once {
                     val f = Export.word(context, pages, doc.name)
                     if (f != null) Export.share(context, listOf(f), Export.WORD, doc.name) else notes.say(s.t("تعذّر إنشاء الملف", "The file could not be made"))
