@@ -58,7 +58,8 @@ class TourTest {
         val o = find(text, 12_000)
         // Noted, and the walk goes on, so that one run shows everything that is wrong.
         if (o == null) { missing += text; shot("missing-${missing.size}"); phone.dumpWindowHierarchy(File(shots, "missing-${missing.size}.xml")); return }
-        o.click()
+        // The screen may be drawn again between finding a key and pressing it.
+        try { o.click() } catch (e: androidx.test.uiautomator.StaleObjectException) { Thread.sleep(500); find(text, 5000)!!.click() }
         phone.waitForIdle()
     }
 
@@ -92,7 +93,7 @@ class TourTest {
     private fun reach(text: String) {
         repeat(16) {
             fresh()
-            val o = phone.wait(Until.findObject(By.text(text)), 1500)
+            val o = find(text, 1500)
             if (o != null && o.visibleCenter.y < phone.displayHeight * 0.7f) return
             scroll(0.6f, 0.4f)
         }

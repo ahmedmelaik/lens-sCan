@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -268,6 +269,7 @@ private fun Out(made: Made, doc: Doc, title: String, notes: Notes, onClose: () -
                 }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(s.t("خرجت النسخة", "Your copy is out"), style = MaterialTheme.typography.displaySmall)
+                    Spacer(Modifier.height(6.dp))
                     Hint(if (made.photos) s.t("في المعرض، في ألبوم Naskh", "In your gallery, in the Naskh album") else s.t("محفوظة في هاتفك", "Saved on your phone"))
                 }
             }
