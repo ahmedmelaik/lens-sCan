@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.lensscan.app.core.Quad
@@ -117,7 +118,7 @@ fun MarksScreen(nav: Nav, notes: Notes) = MarkMaker(notes) { make ->
         ) {
             items(Marks.all, key = { it.name }) { f ->
                 Box(Modifier.animateItem()) {
-                    MarkPicture(f, Modifier.fillMaxWidth().aspectRatio(1.3f))
+                    MarkPicture(f, Modifier.fillMaxWidth().aspectRatio(1.3f), 30.dp)
                     RoundButton(Icons.Rounded.Close, s.t("حذف", "Delete"), Modifier.align(Alignment.TopEnd).padding(6.dp), Tone.KEY, 40.dp) {
                         notes.say(s.t("حُذف التوقيع. الصفحات الموقّعة لم تتغيّر.", "Deleted. Signed pages did not change."), s.t("تراجع", "Undo"), Marks.remove(f))
                     }
@@ -149,10 +150,10 @@ fun MarkStrip(make: Make, onPick: (File) -> Unit) {
 }
 
 @Composable
-private fun MarkPicture(f: File, modifier: Modifier) {
+private fun MarkPicture(f: File, modifier: Modifier, room: Dp = 10.dp) {
     val shape = RoundedCornerShape(3.dp)
     // Always on white: that is what it will lie on.
-    Box(Modifier.clip(shape).then(modifier).background(Color.White).border(1.dp, Tint.Line, shape).padding(10.dp)) { AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
+    Box(Modifier.clip(shape).then(modifier).background(Color.White).border(1.dp, Tint.Line, shape).padding(room)) { AsyncImage(f, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit) }
 }
 
 /** White paper to sign on with a finger. */

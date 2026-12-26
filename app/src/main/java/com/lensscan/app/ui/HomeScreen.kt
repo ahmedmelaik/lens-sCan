@@ -137,7 +137,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
     val shelf = @Composable { modifier: Modifier, tall: Dp ->
         val wide: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
         LazyVerticalGrid(
-            GridCells.Adaptive(100.dp), modifier, contentPadding = PaddingValues(bottom = 24.dp),
+            GridCells.Adaptive(116.dp), modifier, contentPadding = PaddingValues(bottom = 24.dp),
             horizontalArrangement = Arrangement.spacedBy(0.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             // The newest document lies on the glass, the others on the shelf below.
@@ -190,7 +190,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             // Held sideways, the keys lie beside the glass.
             val low = maxHeight < 520.dp
-            val tall = if (low) maxHeight * 0.62f else (maxHeight * 0.4f).coerceAtMost(420.dp)
+            val tall = if (low) maxHeight * 0.62f else (maxHeight * 0.36f).coerceAtMost(420.dp)
             Column {
                 Head(seeking, find, { find = it }, { seeking = true }, stop) { nav.open("settings") }
                 if (low) Row(Modifier.weight(1f)) { shelf(Modifier.weight(1f).fillMaxHeight(), tall); Keys(nav, pick, pickPdf, Modifier.width(330.dp).fillMaxHeight()) }
@@ -304,7 +304,7 @@ private fun DocCard(d: Doc, modifier: Modifier, menu: @Composable (MutableState<
     val open = LocalOpen.current
     val more = remember { mutableStateOf(false) }
     Column(modifier.clip(KeyShape).combinedClickable(onLongClick = { more.value = true }, onLongClickLabel = s.t("خيارات", "Options")) { open(d.id) }.padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(0.74f)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(0.84f)) {
             // More sheets show under a document with several pages.
             if (d.pages.size > 1) Box(Modifier.fillMaxSize().padding(start = 4.dp, top = 4.dp).background(Color.White).border(1.dp, Color(0xFFB9C1BF)))
             PagePicture(d.pages.firstOrNull(), Modifier.fillMaxSize().padding(end = if (d.pages.size > 1) 4.dp else 0.dp, bottom = if (d.pages.size > 1) 4.dp else 0.dp).border(1.dp, Color(0xFFB9C1BF), RoundedCornerShape(3.dp)))

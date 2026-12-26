@@ -110,7 +110,7 @@ import com.lensscan.app.data.Store
 import com.lensscan.app.ui.components.Chip
 import com.lensscan.app.ui.components.Glass
 import com.lensscan.app.ui.components.NamedKey
-import com.lensscan.app.ui.components.Panel
+import com.lensscan.app.ui.components.Machine
 import com.lensscan.app.ui.components.PillButton
 import com.lensscan.app.ui.components.RoundButton
 import com.lensscan.app.ui.components.ThinSlider
@@ -164,18 +164,11 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
         TopRow(s.t("صفحة ${pager.currentPage + 1} من ${doc.pages.size}", "Page ${pager.currentPage + 1} of ${doc.pages.size}"), doc.name, { nav.back() }) {
             RoundButton(Icons.Rounded.Share, s.t("مشاركة وحفظ", "Share and save")) { export = true }
         }
-        Glass(Modifier.weight(1f).fillMaxWidth()) {
-            HorizontalPager(pager, Modifier.fillMaxSize(), key = { doc.pages.getOrNull(it)?.id ?: it }, userScrollEnabled = !zoomed) { i ->
-                val p = doc.pages.getOrNull(i) ?: return@HorizontalPager
-                val mine = p.id == page.id
-                Sheet(p, if (mine) light else p.light.toFloat(), if (mine) contrast else p.contrast.toFloat(), zoomed && mine, small.takeIf { mine }.orEmpty(), before.takeIf { mine && p.look != Look.PHOTO }, met) { zoomed = it }
-            }
-        }
-        Panel {
+        Machine(Modifier.fillMaxSize(), keys = {
             LookStrip(page, small) { l -> Store.edit(docId, page.id) { it.copy(look = l) } }
             // On a short screen the page itself needs the room; the light is then under "Adjust".
-            val room = LocalConfiguration.current.screenHeightDp > 700
-            if (room || tune) Slide(s.t("الإضاءة", "Light"), light, { light = it }, done)
+            val high = LocalConfiguration.current.screenHeightDp.let { it > 700 || it < 520 }
+            if (high || tune) Slide(s.t("الإضاءة", "Light"), light, { light = it }, done)
             AnimatedVisibility(tune) {
                 Column {
                     Slide(s.t("التباين", "Contrast"), contrast, { contrast = it }, done)
@@ -197,6 +190,14 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
                 NamedKey(Icons.Rounded.MoreHoriz, s.t("المزيد", "More"), key) { more = true }
             }
             PillButton(s.t("تمّت الصفحة", "Page done"), Icons.Rounded.Check, Modifier.fillMaxWidth()) { nav.back() }
+        }) { room ->
+            Glass(room) {
+                HorizontalPager(pager, Modifier.fillMaxSize(), key = { doc.pages.getOrNull(it)?.id ?: it }, userScrollEnabled = !zoomed) { i ->
+                    val p = doc.pages.getOrNull(i) ?: return@HorizontalPager
+                    val mine = p.id == page.id
+                    Sheet(p, if (mine) light else p.light.toFloat(), if (mine) contrast else p.contrast.toFloat(), zoomed && mine, small.takeIf { mine }.orEmpty(), before.takeIf { mine && p.look != Look.PHOTO }, met) { zoomed = it }
+                }
+            }
         }
     }
     if (more) ModalBottomSheet({ more = false }, sheetState = rememberModalBottomSheetState(true), containerColor = Tint.Ground) {

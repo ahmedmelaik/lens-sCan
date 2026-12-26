@@ -1,5 +1,11 @@
 package com.lensscan.app.ui.components
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -157,6 +163,18 @@ fun Glass(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Uni
 fun Panel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val rim = Tint.Rim
     Column(modifier.fillMaxWidth().background(Tint.Panel).drawBehind { drawRect(rim, size = Size(size.width, 2.dp.toPx())) }.navigationBarsPadding().padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+}
+
+/** A screen's glass or paper above its keys. Held sideways, the keys lie beside it instead. */
+@Composable
+fun Machine(modifier: Modifier = Modifier, keys: @Composable ColumnScope.() -> Unit, main: @Composable (Modifier) -> Unit) {
+    if (LocalConfiguration.current.screenHeightDp < 520) Row(modifier) {
+        main(Modifier.weight(1f).fillMaxHeight())
+        Panel(Modifier.width(340.dp).fillMaxHeight().verticalScroll(rememberScrollState()), keys)
+    } else Column(modifier) {
+        main(Modifier.weight(1f).fillMaxWidth())
+        Panel(content = keys)
+    }
 }
 
 /** The scanner's light at [at] of the height: a glow that ends in a bright line. */

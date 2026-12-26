@@ -79,7 +79,7 @@ fun Chip(text: String, selected: Boolean, icon: ImageVector? = null, onClick: ()
 @Composable
 fun PillButton(text: String, icon: ImageVector?, modifier: Modifier = Modifier, dark: Boolean = true, busy: Boolean = false, onClick: () -> Unit) {
     Key(onClick, modifier, if (dark) Tone.GO else if (LocalOnGlass.current) Tone.ON_GLASS else Tone.KEY, depth = 4.dp, enabled = !busy) {
-        Row(Modifier.heightIn(min = 52.dp).padding(horizontal = 16.dp, vertical = 12.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = 52.dp).padding(horizontal = 10.dp, vertical = 12.dp), Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
             if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = LocalContentColor.current, strokeWidth = 2.dp) else if (icon != null) Icon(icon, null, Modifier.size(22.dp))
             Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -93,7 +93,7 @@ fun TopRow(title: String, subtitle: String? = null, onBack: () -> Unit, onTitle:
         RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, tr("رجوع", "Back"), onClick = onBack)
         Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).then(if (onTitle != null) Modifier.clickable(onClick = onTitle) else Modifier).padding(horizontal = 8.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (subtitle != null) Text(subtitle, color = Tint.OnGlassMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle != null) Text(subtitle, Modifier.padding(top = 3.dp), color = Tint.OnGlassMuted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         actions()
     }

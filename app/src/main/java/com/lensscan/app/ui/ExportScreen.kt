@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.lensscan.app.core.PaperSize
@@ -77,6 +78,7 @@ import com.lensscan.app.ui.components.Field
 import com.lensscan.app.ui.components.Glass
 import com.lensscan.app.ui.components.Hint
 import com.lensscan.app.ui.components.KeyShape
+import com.lensscan.app.ui.components.Machine
 import com.lensscan.app.ui.components.NamedKey
 import com.lensscan.app.ui.components.PagePicture
 import com.lensscan.app.ui.components.Panel
@@ -239,31 +241,34 @@ private fun Out(made: Made, doc: Doc, title: String, notes: Notes, onClose: () -
     LaunchedEffect(Unit) { slide.animateTo(1f, tween(1400)) }
     Column(Modifier.fillMaxSize()) {
         TopRow(title, onBack = onClose)
-        Column(Modifier.fillMaxWidth().background(Tint.Panel).padding(start = 24.dp, end = 24.dp, top = 20.dp), Arrangement.spacedBy(20.dp)) {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Tint.Lcd).padding(horizontal = 16.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Check, null, Modifier.size(22.dp), Tint.OnLcd)
-                Text(s.pages(made.pages) + s.t("، ", ", ") + bytes(weight, s), color = Tint.OnLcd, style = MaterialTheme.typography.titleMedium)
-            }
-            Box(Modifier.fillMaxWidth().height(17.dp).clip(RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp)).background(Tint.Glass))
-        }
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-            val tall = maxHeight - 12.dp
-            // The lower half of the slot. The paper comes out in front of it.
-            Box(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(17.dp).clip(RoundedCornerShape(bottomStart = 17.dp, bottomEnd = 17.dp)).background(Tint.Glass))
-            Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.TopCenter) {
-                PagePicture(doc.pages.firstOrNull { it.ready }, Modifier.graphicsLayer { translationY = -size.height * (1f - slide.value * 0.94f) }.height(tall).aspectRatio(0.72f, true).shadow(6.dp))
-            }
-        }
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(s.t("خرجت النسخة", "Your copy is out"), style = MaterialTheme.typography.displaySmall)
-            Hint(if (made.photos) s.t("في المعرض، في ألبوم Naskh", "In your gallery, in the Naskh album") else s.t("محفوظة في هاتفك", "Saved on your phone"))
-        }
-        Panel {
+        Machine(Modifier.fillMaxSize(), keys = {
             PillButton(s.t("تصوير مستند آخر", "Scan another"), Icons.Rounded.PhotoCamera, Modifier.fillMaxWidth(), onClick = onAgain)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PillButton(s.t("إرسال", "Send"), Icons.Rounded.Share, Modifier.weight(1f), dark = false) { Export.share(context, made.files, kind, title) }
                 PillButton(s.t("فتح", "Open"), Icons.Rounded.Description, Modifier.weight(1f), dark = false) {
                     if (!Export.open(context, made.files.first(), kind)) notes.say(s.t("لا يوجد تطبيق يفتح هذا الملف", "No app here opens this file"))
+                }
+            }
+        }) { room ->
+            Column(room) {
+                Column(Modifier.fillMaxWidth().background(Tint.Panel).padding(start = 24.dp, end = 24.dp, top = 20.dp), Arrangement.spacedBy(20.dp)) {
+                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Tint.Lcd).padding(horizontal = 16.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Check, null, Modifier.size(22.dp), Tint.OnLcd)
+                        Text(s.pages(made.pages) + s.t("، ", ", ") + bytes(weight, s), color = Tint.OnLcd, style = MaterialTheme.typography.titleMedium)
+                    }
+                    Box(Modifier.fillMaxWidth().height(17.dp).clip(RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp)).background(Tint.Glass))
+                }
+                BoxWithConstraints(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    val tall = (maxHeight - 12.dp).coerceAtLeast(0.dp)
+                    // The lower half of the slot. The paper comes out in front of it.
+                    Box(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(17.dp).clip(RoundedCornerShape(bottomStart = 17.dp, bottomEnd = 17.dp)).background(Tint.Glass))
+                    Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.TopCenter) {
+                        PagePicture(doc.pages.firstOrNull { it.ready }, Modifier.graphicsLayer { translationY = -size.height * (1f - slide.value * 0.94f) }.height(tall).aspectRatio(0.72f, true).shadow(6.dp))
+                    }
+                }
+                Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(s.t("خرجت النسخة", "Your copy is out"), style = MaterialTheme.typography.displaySmall)
+                    Hint(if (made.photos) s.t("في المعرض، في ألبوم Naskh", "In your gallery, in the Naskh album") else s.t("محفوظة في هاتفك", "Saved on your phone"))
                 }
             }
         }
