@@ -1,0 +1,21 @@
+Home
+Invoices Quarterly invoice summary
+Customers The table below lists open invoices for the third quarter. Amounts include 15% VAT and are due within 30 days.
+Products
+يعرض الجدول التالي الفواتير المفتوحة للريع الثالث، والمبالغ شاملة ضريبة القيمة المضافة وتستحق خلال ثلاثين يومًا
+
+INV-4120 | Al Noor Trading | 2026-07-10 | 1250.50 | Overdue
+INV-4127 | Delta Supplies | 2026-08-11 | 1567.75 | Paid
+inv-a134 | Cairo Books | 2026-09-12 | 1885.00 | Paid
+INV-4141 | Green Valley 2026-07-13 | 2202.25 | Overdue
+INv-4148 | Al Noor Trading | 2026-08-14 | 251950 | Pais
+Deka Supplies | 2026-09-15 | 2836.75 | pad | أ
+Inv-a162 | Cairo Books | 2026-07-16 | 3154.00 | Overdue
+inv-4169 | Green Valley | 2026-08-17 | 3471.25 | paid
+INV-4176 | Al Noor Trading | 2026-09-18 | 3788.50 | Paid
+INV-4183 | Delta Supplies | 2026-07-19 | 4105.75 | Overdue
+INV-4190 | Cairo Books 2026-08-20 | 4423.00 | Paid
+INV-4197 Green Valley 2026-09-21 | 4740.25 | Paid
+INV-4204 | Al Noor Trading | 2026-
+-22 | 5057.50 | Overdue
+INV-4211 | Delta Supplies | 2026-08-23 | 5374.75 | Paid
