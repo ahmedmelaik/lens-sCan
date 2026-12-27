@@ -1,0 +1,18 @@
+200 documents, 306291 characters
+write the list                     first    334.6 ms, middle    167.6 ms
+read the list                      first    144.0 ms, middle    117.6 ms
+words of all pages there after                 35 ms
+main thread: rename a document     first      0.9 ms, middle      0.4 ms
+search on the screen: java.lang.IllegalStateException: Check failed.
+PDF of ten pages, BEST             first    764.8 ms, middle    628.8 ms
+PDF of ten pages, MEDIUM           first    515.7 ms, middle    475.1 ms
+ten pictures, MEDIUM               first     44.7 ms, middle     42.2 ms
+search                             first   3558.4 ms, middle     20.9 ms
+read a photo                       first     19.7 ms, middle     18.0 ms
+make a page, SCAN                  first   1345.1 ms, middle    578.4 ms
+make a page, SOFT                  first    462.3 ms, middle    464.2 ms
+make a page, PHOTO                 first      8.1 ms, middle      7.9 ms
+from a photo to the finished page  first   3138.5 ms, middle   3138.5 ms
+open a page for the list           first      5.3 ms, middle      2.0 ms
+save a page                        first     21.0 ms, middle     20.2 ms
+read the words                     first   1846.2 ms, middle   1668.2 ms
