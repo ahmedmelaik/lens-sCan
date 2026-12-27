@@ -1,5 +1,9 @@
 package com.lensscan.app.ui
 
+import com.lensscan.app.ui.components.Chip
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import com.lensscan.app.core.Look
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -108,9 +112,20 @@ import kotlin.math.max
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 
+/** What lies in front of the camera. The names are parts of addresses. */
+enum class Shot { DOC, BOOK, CARD, SCREEN, TEXT }
+
+private fun shotName(m: Shot, s: Strings) = when (m) {
+    Shot.DOC -> s.t("مستند", "Document")
+    Shot.BOOK -> s.t("كتاب", "Book")
+    Shot.CARD -> s.t("بطاقة", "ID card")
+    Shot.SCREEN -> s.t("شاشة", "Screen")
+    Shot.TEXT -> s.t("نص", "Text")
+}
+
 /** The camera with the sheet's outline drawn live. It stays open for page after page; [docId] is null for a new document. */
 @Composable
-fun CameraScreen(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, notes: Notes) {
+fun CameraScreen(docId: String?, first: Shot, nav: Nav, notes: Notes) {
     val s = LocalStrings.current
     val context = LocalContext.current
     fun allowed() = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
@@ -135,7 +150,7 @@ fun CameraScreen(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
     }
 
     Glass(Modifier.fillMaxSize()) {
-        if (can) Live(docId, card, bookFirst, nav, notes) else Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
+        if (can) Live(docId, first, nav, notes) else Column(Modifier.align(Alignment.Center).padding(32.dp), Arrangement.spacedBy(18.dp), Alignment.CenterHorizontally) {
             Text(s.t("اسمح باستخدام الكاميرا لتصوير المستندات", "Allow the camera to scan documents"), color = Color.White, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             PillButton(s.t("السماح", "Allow"), Icons.Rounded.CameraAlt) {
                 // After two refusals Android no longer asks, so the app's page in the settings is the only way.
@@ -147,7 +162,7 @@ fun CameraScreen(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
 }
 
 @Composable
-private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, notes: Notes) {
+private fun Live(docId: String?, first: Shot, nav: Nav, notes: Notes) {
     val s = LocalStrings.current
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
@@ -156,7 +171,8 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
     val once = rememberOnce()
     var doc by rememberSaveable { mutableStateOf(docId) }
     var taken by rememberSaveable { mutableIntStateOf(0) }
-    var book by rememberSaveable { mutableStateOf(bookFirst) }
+    var mode by rememberSaveable { mutableStateOf(first) }
+    val card = mode == Shot.CARD
     // Changes many times a second, so only [Outline] and [Tip] look at it while drawing.
     val sight = remember { mutableStateOf<Quad?>(null) }
     var seen by sight
@@ -175,6 +191,8 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
     fun shoot() = once shot@{
         val file = File(context.cacheDir, "shot-${System.nanoTime()}.jpg")
         // A card that was not found is taken to lie in the drawn frame.
+        val now = mode
+        val card = now == Shot.CARD
         val near = seen ?: if (card) CardFrame else null
         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         scope.launch { flash.snapTo(0.7f); flash.animateTo(0f) }
@@ -185,15 +203,25 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
         }
         val id = doc ?: Store.create(newName(s, card), card, !card).also { doc = it }
         taken++
-        val open = book && !card
+        if (now == Shot.TEXT) {
+            val page = Store.add(context.applicationContext, id, PhotoSource.Local(file), near)
+            file.delete()
+            if (page != null) nav.via("doc:$id", "text:$id:$page") else {
+                notes.say(s.t("تعذّرت قراءة الصورة", "The photo could not be read"))
+                if (docId == null) Store.delete(id)
+                doc = docId
+                taken = 0
+            }
+            return@shot
+        }
         val whole = card && side(id) % 2 == 1
         // Read in the background, so the next sheet can be photographed at once.
         Jobs.launch {
-            if (Store.add(context.applicationContext, id, PhotoSource.Local(file), near, open) == null) notes.say(s.t("تعذّرت قراءة الصورة", "The photo could not be read"))
+            if (Store.add(context.applicationContext, id, PhotoSource.Local(file), near, now == Shot.BOOK, if (now == Shot.SCREEN) Look.SCREEN else Settings.look) == null) notes.say(s.t("تعذّرت قراءة الصورة", "The photo could not be read"))
             file.delete()
         }
         // Both sides are there: nothing more to photograph.
-        if (whole) if (docId != null) nav.back() else nav.swap("doc:$id")
+        if (whole) nav.finish(id)
     }
 
     DisposableEffect(owner) {
@@ -212,7 +240,7 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
                     val hit = proxy.use { runCatching { Finder.find(small(it)) }.getOrNull() }
                     main.execute {
                         seen = hit?.quad?.let { q -> seen?.let { old -> if (old.moved(q) < 0.12f) Quad(old.pts.zip(q.pts) { a, b -> a + (b - a) * 0.55f }) else q } ?: q }
-                        if (steady.next(hit) && Settings.auto && !once.busy) shoot()
+                        if (steady.next(hit) && Settings.auto && mode != Shot.TEXT && !once.busy) shoot()
                     }
                 }
                 p.unbindAll()
@@ -226,8 +254,7 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
         Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             RoundButton(Icons.Rounded.Close, s.t("إغلاق", "Close"), ) { nav.back() }
             Box(Modifier.weight(1f))
-            Switch(if (Settings.auto) s.t("التقاط تلقائي", "Auto capture") else s.t("التقاط يدوي", "Manual capture"), Settings.auto) { Settings.chooseAuto(it) }
-            if (!card) Switch(s.t("كتاب", "Book"), book) { book = it }
+            if (mode != Shot.TEXT) Switch(if (Settings.auto) s.t("التقاط تلقائي", "Auto capture") else s.t("التقاط يدوي", "Manual capture"), Settings.auto) { Settings.chooseAuto(it) }
             if (camera?.cameraInfo?.hasFlashUnit() == true) RoundButton(if (torch) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff, s.t("الإضاءة", "Light")) {
                 torch = !torch
                 camera?.cameraControl?.enableTorch(torch)
@@ -239,14 +266,20 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
                 Outline(sight, card)
                 Canvas(Modifier.fillMaxSize()) { if (flash.value > 0f) drawRect(Color.White, alpha = flash.value) }
             }
-            Tip(sight, dead, card, front = (before + taken) % 2 == 0, book, Modifier.align(Alignment.BottomCenter))
+            Tip(sight, dead, card, front = (before + taken) % 2 == 0, mode, Modifier.align(Alignment.BottomCenter))
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Once there are pages, only what can go into the same document is offered.
+        val modes = when { doc == null -> Shot.entries; card -> emptyList(); else -> listOf(Shot.DOC, Shot.BOOK, Shot.SCREEN) }
+        if (modes.isNotEmpty()) Row(Modifier.horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp), Arrangement.spacedBy(8.dp)) {
+            modes.forEach { m -> Chip(shotName(m, s), m == mode) { mode = m } }
+        }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
                 val last = doc?.let { Store.doc(it) }?.pages?.lastOrNull()
-                if (taken > 0) Box {
-                    PagePicture(last, Modifier.size(52.dp, 68.dp))
-                    Box(Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Tint.Green), contentAlignment = Alignment.Center) { Text("$taken", color = Color.White, style = MaterialTheme.typography.labelSmall) }
+                // The last page: a tap opens it with its filters and tools, and the way back leads here again.
+                if (last != null || taken > 0) Box(Modifier.clickable(enabled = last != null, role = Role.Button) { nav.via("camera:$doc:$mode", "page:$doc:${last?.id}") }.semantics { contentDescription = s.t("فتح آخر صفحة", "Open the last page") }) {
+                    PagePicture(last, Modifier.size(56.dp, 72.dp))
+                    Box(Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Tint.Green), contentAlignment = Alignment.Center) { Text("${before + taken}", color = Color.White, style = MaterialTheme.typography.labelSmall) }
                 }
             }
             Box(
@@ -255,7 +288,7 @@ private fun Live(docId: String?, card: Boolean, bookFirst: Boolean, nav: Nav, no
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.PhotoCamera, null, Modifier.size(32.dp), Color.White) }
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                if (taken > 0) Key({ if (docId != null) nav.back() else doc?.let { nav.swap("doc:$it") } }) {
+                if (before + taken > 0) Key({ doc?.let { nav.finish(it) } }) {
                     Text(s.t("تم", "Done"), Modifier.padding(horizontal = 24.dp, vertical = 12.dp), style = MaterialTheme.typography.titleMedium)
                 }
             }
@@ -287,14 +320,16 @@ private fun Outline(sight: State<Quad?>, card: Boolean) = Canvas(Modifier.fillMa
 
 /** What to do now, in a few words. [front]: the card's first side comes next. */
 @Composable
-private fun Tip(sight: State<Quad?>, dead: Boolean, card: Boolean, front: Boolean, book: Boolean, modifier: Modifier) {
+private fun Tip(sight: State<Quad?>, dead: Boolean, card: Boolean, front: Boolean, mode: Shot, modifier: Modifier) {
     val s = LocalStrings.current
     val none by remember { derivedStateOf { sight.value == null } }
     val tip = when {
         dead -> s.t("تعذّر تشغيل الكاميرا. أغلق أي تطبيق آخر يستخدمها وحاول مرة أخرى.", "The camera did not start. Close other apps that use it and try again.")
         card && front -> s.t("ضع الوجه الأمامي للبطاقة داخل الإطار", "Fit the front of the card in the frame")
         card -> s.t("اقلب البطاقة وصوّر الوجه الخلفي", "Turn the card over and photograph the back")
-        book && none -> s.t("ضع الكتاب مفتوحًا داخل الإطار، وسيصير صفحتين", "Fit the open book in the frame; it becomes two pages")
+        mode == Shot.TEXT -> s.t("قرّب الكاميرا من الكلام ثم صوّر، وسيظهر النص لتنسخه", "Move close to the words and take the photo; the text appears, ready to copy")
+        mode == Shot.SCREEN && none -> s.t("ضع الشاشة كلها داخل الإطار، وابتعد عن انعكاس الضوء", "Fit the whole screen in the frame, away from reflections")
+        mode == Shot.BOOK && none -> s.t("ضع الكتاب مفتوحًا داخل الإطار، وسيصير صفحتين", "Fit the open book in the frame; it becomes two pages")
         none -> s.t("ضع الورقة كلها داخل الإطار", "Fit the whole sheet in the frame")
         Settings.auto -> s.t("ثبّت الهاتف", "Hold still")
         else -> null

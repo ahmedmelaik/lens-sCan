@@ -1,5 +1,7 @@
 package com.lensscan.app.ui
 
+import com.lensscan.app.data.PdfEdit
+import com.lensscan.app.data.Tool
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -73,6 +75,9 @@ class Nav(start: List<String>) {
     /** Opens [to] so that going back lands on [here]. */
     fun via(here: String, to: String) { stack = stack.dropLast(1) + here + to }
 
+    /** Leaves the camera for the document it filled. */
+    fun finish(doc: String) { if (stack.getOrNull(stack.size - 2) == "doc:$doc") back() else swap("doc:$doc") }
+
     fun back() { if (stack.size > 1) stack = stack.dropLast(1) }
 
     companion object {
@@ -123,9 +128,9 @@ fun Root(incoming: MutableState<List<Uri>>) {
     fun bringPdf(uri: Uri, doc: String?, password: String? = null) {
         Jobs.launch {
             val app = context.applicationContext
-            val pdf = try { PdfIn.open(app, uri, password) } catch (e: PdfIn.Locked) {
+            val pdf = try { PdfIn.open(app, uri, password) } catch (_: PdfEdit.Mixed) { notes.say(mixed(s)); locked = uri to doc; return@launch } catch (e: PdfIn.Locked) {
                 if (password != null) notes.say(s.t("كلمة السر غير صحيحة", "Wrong password"))
-                if (PdfIn.canUnlock) locked = uri to doc else notes.say(s.t("الملف محمي بكلمة سر، وفتحه هنا يحتاج أندرويد 15 أو أحدث", "The file has a password; opening it here needs Android 15 or later"))
+                locked = uri to doc
                 return@launch
             } catch (e: Exception) { notes.say(s.t("تعذّر فتح الملف", "The file could not be opened")); return@launch }
             val id = doc ?: Store.create(PdfIn.name(app, uri) ?: newName(s))
@@ -159,17 +164,20 @@ fun Root(incoming: MutableState<List<Uri>>) {
             AnimatedContent(nav.stack.last(), transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "screen") { at ->
                 val p = at.split(':')
                 when (p[0]) {
-                    "camera" -> CameraScreen(p[1].ifEmpty { null }, p[2] == "card", p[2] == "book", nav, notes)
+                    "camera" -> CameraScreen(p[1].ifEmpty { null }, Shot.valueOf(p[2]), nav, notes)
                     "doc" -> DocScreen(p[1], nav, notes, picker { bring(it, p[1]) }, pdfPicker { bringPdf(it, p[1]) })
                     "page" -> PageScreen(p[1], p[2], nav, notes)
                     "crop" -> CropScreen(p[1], p[2], nav)
                     "text" -> TextScreen(p[1], p[2], nav, notes)
                     "sign" -> SignScreen(p[1], p[2], nav, notes)
+                    "edit" -> EditScreen(p[1], p[2], nav, notes)
+                    "tools" -> ToolsScreen(p.getOrNull(1), nav, notes, pdfPicker { bringPdf(it, null) })
+                    "tool" -> ToolScreen(Tool.valueOf(p[1]), p[2], nav, notes)
                     "draw" -> DrawScreen(p[1], p[2], nav)
                     "marks" -> MarksScreen(nav, notes)
                     "settings" -> SettingsScreen(nav, notes)
                     // The list keeps its place while a document is open.
-                    else -> kept.SaveableStateProvider("home") { HomeScreen(nav, notes, picker { bring(it, null) }, pdfPicker { bringPdf(it, null) }) }
+                    else -> kept.SaveableStateProvider("home") { HomeScreen(nav, notes, picker { bring(it, null) }) }
                 }
             }
             // Addresses of a document's screens carry its id second.

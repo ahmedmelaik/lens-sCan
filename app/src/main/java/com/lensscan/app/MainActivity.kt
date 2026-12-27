@@ -1,5 +1,6 @@
 package com.lensscan.app
 
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import android.app.Application
 import android.content.Intent
 import android.graphics.Color
@@ -25,6 +26,7 @@ import com.lensscan.app.ui.theme.LensScanTheme
 class LensScanApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        PDFBoxResourceLoader.init(this)
         Settings.load(this)
         Folders.load(this)
         Marks.load(this)

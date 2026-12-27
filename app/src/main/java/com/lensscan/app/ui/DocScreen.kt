@@ -1,5 +1,6 @@
 package com.lensscan.app.ui
 
+import androidx.compose.material.icons.rounded.PictureAsPdf
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -95,6 +96,7 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
         Column(Modifier.weight(1f)) {
             TopRow(doc.name, s.pages(doc.pages.size), { nav.back() }, { naming = true }) {
                 if (doc.pages.size > 1) RoundButton(Icons.Rounded.ContentCut, s.t("تقسيم المستند", "Split the document")) { part = true }
+                if (doc.pages.isNotEmpty()) RoundButton(Icons.Rounded.PictureAsPdf, s.t("أدوات PDF", "PDF tools")) { nav.open("tools:$id") }
                 RoundButton(Icons.Rounded.Edit, s.t("تغيير الاسم", "Rename")) { naming = true }
                 RoundButton(Icons.Rounded.Delete, s.t("حذف المستند", "Delete document")) {
                     nav.back()
@@ -163,7 +165,7 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
         }
         Panel {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NamedKey(Icons.Rounded.AddAPhoto, s.t("إضافة بالكاميرا", "Add by camera"), Modifier.weight(1f)) { nav.open("camera:$id:${if (doc.card) "card" else "doc"}") }
+                NamedKey(Icons.Rounded.AddAPhoto, s.t("إضافة بالكاميرا", "Add by camera"), Modifier.weight(1f)) { nav.open("camera:$id:${if (doc.card) "CARD" else "DOC"}") }
                 NamedKey(Icons.Rounded.PhotoLibrary, s.t("من الصور", "From photos"), Modifier.weight(1f), onClick = pick)
                 NamedKey(Icons.Rounded.UploadFile, s.t("من PDF", "From a PDF"), Modifier.weight(1f), onClick = pickPdf)
             }

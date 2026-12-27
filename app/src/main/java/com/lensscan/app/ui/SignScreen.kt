@@ -1,5 +1,6 @@
 package com.lensscan.app.ui
 
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -93,7 +94,7 @@ fun SignScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
             }
             Glass(Modifier.weight(1f).fillMaxWidth()) {
                 val b = clean
-                if (b == null) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Tint.Glow) else Board(b, marks, pics, held, { held = it }) { i, m -> marks = marks.toMutableList().also { it[i] = m } }
+                if (b == null) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Tint.Glow) else PageBoard(b, marks, pics, held, { held = it }) { i, m -> marks = marks.toMutableList().also { it[i] = m } }
             }
             Panel {
                 MarkStrip(make) { put(it) }
@@ -107,14 +108,15 @@ fun SignScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
     }
 }
 
-/** The page with its marks; one finger moves the chosen one, two fingers or the round grip resize and turn it. */
+/** The page with its marks; one finger moves the one finger moves the chosen one or the round grip resize and turn it. */
 @Composable
-private fun Board(page: Bitmap, marks: List<Mark>, pics: Map<String, Bitmap>, held: Int, onHold: (Int) -> Unit, onChange: (Int, Mark) -> Unit) {
+internal fun PageBoard(page: Bitmap, marks: List<Mark>, pics: Map<String, Bitmap>, held: Int, onHold: (Int) -> Unit, onTap: (Float, Float) -> Unit = { _, _ -> }, onChange: (Int, Mark) -> Unit) {
     val img = remember(page) { page.asImageBitmap() }
     val accent = Tint.Green
     // The gesture code below lives longer than one drawing of the screen, so it asks for the newest values.
     val now by rememberUpdatedState(marks)
     val chosen by rememberUpdatedState(held)
+    val tap by rememberUpdatedState(onTap)
     fun box(size: Size, margin: Float): Rect {
         val k = min((size.width - 2 * margin) / page.width, (size.height - 2 * margin) / page.height)
         return Rect(Offset((size.width - page.width * k) / 2, (size.height - page.height * k) / 2), Size(page.width * k, page.height * k))
@@ -140,7 +142,13 @@ private fun Board(page: Bitmap, marks: List<Mark>, pics: Map<String, Bitmap>, he
                     i = now.indices.lastOrNull { k -> corners(now[k], r)?.let { near(at, it, 12.dp.toPx()) } == true } ?: -1
                     onHold(i)
                 }
-                if (i !in now.indices) return@awaitEachGesture
+                if (i !in now.indices) {
+                    val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+                    val x = (up.position.x - r.left) / r.width
+                    val y = (up.position.y - r.top) / r.height
+                    if (x in 0f..1f && y in 0f..1f) tap(x, y)
+                    return@awaitEachGesture
+                }
                 var m = now[i]
                 do {
                     val e = awaitPointerEvent()

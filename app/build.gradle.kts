@@ -12,8 +12,8 @@ android {
         applicationId = "com.lensscan.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.8.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -43,6 +43,8 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    // Tables of ciphers the app has no use for, more than a megabyte of them.
+    packaging { resources { excludes += listOf("org/bouncycastle/**", "META-INF/versions/**", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*") } }
     lint {
         // An error stops the release. This check misses assignments of the value after a jump to another thread.
         disable += "ProduceStateDoesNotAssignValue"
@@ -65,6 +67,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.tesseract)
+    implementation(libs.pdfbox)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)

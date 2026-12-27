@@ -1,5 +1,7 @@
 package com.lensscan.app.data
 
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Rect
@@ -95,10 +97,11 @@ object Texts {
     /** Null while the page has not been read as it is now. Words the user hid are not in it. */
     fun of(p: Page): PageText? {
         val t = all[p.id]?.takeIf { it.place == p.place } ?: return null
-        if (p.traces.isEmpty()) return t
+        val typed = p.marks.filter { it.text.isNotEmpty() }
+        if (p.traces.isEmpty() && typed.isEmpty()) return t
         synchronized(left) {
             left[p.id + p.wish]?.let { if (it.first === t) return it.second }
-            return PageText(t.place) { Trace.left(t.words, p.traces) }.also { left[p.id + p.wish] = t to it }
+            return PageText(t.place) { Reading.typed(t.words, Trace.left(t.words, p.traces), typed.map { Triple(it.text, it.x, it.y) }) }.also { left[p.id + p.wish] = t to it }
         }
     }
 
@@ -145,15 +148,14 @@ object Texts {
                     val (d, p) = left.firstOrNull { it.second.id in asked } ?: left.firstOrNull().takeIf { Settings.read } ?: break
                     asked = asked - p.id
                     // A page that cannot be read counts as one without words, or it would be tried again and again.
-                    val words = withContext(Dispatchers.Default) { runCatching { guarded(p, d.card) }.getOrDefault(emptyList()) }
+                    val words = withContext(Dispatchers.Default) { turn.withLock { runCatching { guarded(p, d.card) }.getOrDefault(emptyList()) } }
                     val got = withContext(Dispatchers.IO) { runCatching { keep(p.id, write(p.place, words)); kept(p.id) }.getOrNull() } ?: PageText(p.place) { words }
                     all = all + (p.id to got)
                     // The page may have moved to another document meanwhile.
                     Store.docs.firstOrNull { x -> x.pages.any { it.id == p.id } }?.let { name(it.id) }
                 }
             } finally {
-                readers.values.forEach { it.recycle() }
-                readers.clear()
+                turn.withLock { free() }
                 working = false
             }
         }
@@ -167,9 +169,30 @@ object Texts {
         try { return read(p, card) } finally { open.delete() }
     }
 
-    private fun read(p: Page, card: Boolean): List<Word> {
-        // The calm look reads best, whatever the page itself wears.
-        val full = Store.render(p, card, Store.PAGE, Look.SOFT, 0, 0)
+    // The calm look reads best, whatever the page itself wears. A screen may be dark, and only its own look knows that.
+    private fun read(p: Page, card: Boolean) = read(Store.render(p, card, Store.PAGE, if (p.look == Look.SCREEN) Look.SCREEN else Look.SOFT, 0, 0))
+
+    /** One at a time: the readers are shared. */
+    private val turn = Mutex()
+
+    /** Reads a picture that belongs to no document. */
+    suspend fun scan(context: Context, b: Bitmap): List<Word> = withContext(Dispatchers.Default) {
+        turn.withLock {
+            home = File(context.applicationContext.noBackupFilesDir, "reader")
+            unpack(context.applicationContext)
+            read(b).also { if (!working) free() }
+        }
+    }
+
+    private fun free() { readers.values.forEach { it.recycle() }; readers.clear() }
+
+    /** Words that came with the page and need not be read. */
+    suspend fun give(p: Page, words: List<Word>) {
+        val got = withContext(Dispatchers.IO) { runCatching { keep(p.id, write(p.place, words)); kept(p.id) }.getOrNull() } ?: return
+        all = all + (p.id to got)
+    }
+
+    private fun read(full: Bitmap): List<Word> {
         var k = min(1f, 1200f / max(full.width, full.height))
         var pic = full.shrunk(k)
         var both = words(pic, "ara+eng")

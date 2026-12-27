@@ -40,9 +40,13 @@ enum class Quality(val side: Int, val jpeg: Int) { BEST(0, 0), MEDIUM(1700, 72),
 object Export {
     private const val ALBUM = "Naskh"
 
+    const val PDF = "application/pdf"
+    const val JPEG = "image/jpeg"
+    const val EXCEL = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    const val SLIDES = "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     const val WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
-    private fun folder(context: Context) = File(context.cacheDir, "share").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
+    internal fun folder(context: Context) = File(context.cacheDir, "share").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
 
     fun fileName(name: String) = name.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), " ").trim().trimEnd('.').take(80).ifEmpty { "Naskh" }
 
@@ -99,29 +103,32 @@ object Export {
     /** The pages as pictures: one for each, or with [join] all in one. Empty when something went wrong. */
     suspend fun pictures(context: Context, pages: List<Page>, name: String, quality: Quality = Quality.BEST, water: String? = null, join: Boolean = false, card: Boolean = false): List<File> = withContext(Dispatchers.IO) {
         runCatching {
-            val dir = folder(context)
-            val from = pages.map { Store.out(it)!! }
-            if (join && pages.size > 1) {
-                val to = File(dir, fileName(name) + ".jpg")
-                val one = if (card) sheets(from, quality) else column(from, quality)
-                Photos.save(if (water == null) one else Photos.watermark(one, water), to, jpeg(quality))
-                return@runCatching listOf(to)
-            }
-            val gate = Semaphore(hands)
-            coroutineScope {
-                from.mapIndexed { i, f ->
-                    async(Dispatchers.Default) {
-                        gate.withPermit {
-                            val to = File(dir, fileName(name) + (if (pages.size > 1) "-${i + 1}" else "") + ".jpg")
-                            if (quality == Quality.BEST && water == null) return@withPermit f.copyTo(to, true)
-                            val b = Photos.read(f, if (quality == Quality.BEST) Store.PAGE else quality.side)!!
-                            Photos.save(if (water == null) b else Photos.watermark(b, water), to, jpeg(quality))
-                            to
-                        }
-                    }
-                }.awaitAll()
-            }
+            draw(folder(context), pages.map { Store.out(it)!! }, name, quality, water, join, card)
         }.getOrDefault(emptyList())
+    }
+
+    /** The same from picture files, into [dir]. */
+    internal suspend fun draw(dir: File, from: List<File>, name: String, quality: Quality = Quality.BEST, water: String? = null, join: Boolean = false, card: Boolean = false): List<File> {
+        if (join && from.size > 1) {
+            val to = File(dir, fileName(name) + ".jpg")
+            val one = if (card) sheets(from, quality) else column(from, quality)
+            Photos.save(if (water == null) one else Photos.watermark(one, water), to, jpeg(quality))
+            return listOf(to)
+        }
+        val gate = Semaphore(hands)
+        return coroutineScope {
+            from.mapIndexed { i, f ->
+                async(Dispatchers.Default) {
+                    gate.withPermit {
+                        val to = File(dir, fileName(name) + (if (from.size > 1) "-${i + 1}" else "") + ".jpg")
+                        if (quality == Quality.BEST && water == null) return@withPermit f.copyTo(to, true)
+                        val b = Photos.read(f, if (quality == Quality.BEST) Store.PAGE else quality.side)!!
+                        Photos.save(if (water == null) b else Photos.watermark(b, water), to, jpeg(quality))
+                        to
+                    }
+                }
+            }.awaitAll()
+        }
     }
 
     private fun jpeg(q: Quality) = if (q == Quality.BEST) 90 else q.jpeg

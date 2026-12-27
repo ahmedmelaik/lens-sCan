@@ -82,7 +82,7 @@ object Photos {
     /** Draws one line on a page of [w] x [h] whose corner is at 0, 0. [paper] is the colour the eraser leaves. */
     fun trace(c: Canvas, t: Trace, w: Float, h: Float, paper: Int) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        if (t.tip == Tip.HIDE) {
+        if (t.tip == Tip.HIDE || t.tip == Tip.PATCH) {
             val (l, u, r, d) = t.box
             paint.color = t.color or (255 shl 24)
             c.drawRect(l * w, u * h, r * w, d * h, paint)
@@ -120,9 +120,11 @@ object Photos {
     }
 
     /** Writes [text] slantwise and faintly all over the picture. */
-    fun watermark(b: Bitmap, text: String): Bitmap {
-        val out = b.copy(Bitmap.Config.ARGB_8888, true)
-        val c = Canvas(out)
+    fun watermark(b: Bitmap, text: String): Bitmap = b.copy(Bitmap.Config.ARGB_8888, true).also { water(it, text) }
+
+    /** The same on [b] itself, which may be clear. */
+    fun water(b: Bitmap, text: String) {
+        val c = Canvas(b)
         val side = max(b.width, b.height).toFloat()
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = side / 28; color = 0x38505A66; isFakeBoldText = true }
         // A long text is made smaller, so that it is seen whole at least once.
@@ -130,7 +132,7 @@ object Photos {
         paint.measureText(text).let { if (it > room) paint.textSize *= room / it }
         val step = paint.measureText(text) + side / 12
         val high = maxOf(paint.textSize * 5, side / 9)
-        c.rotate(-30f, out.width / 2f, out.height / 2f)
+        c.rotate(-30f, b.width / 2f, b.height / 2f)
         var row = 0
         var y = -side / 2
         while (y < side * 1.6f) {
@@ -139,7 +141,6 @@ object Photos {
             y += high
             row++
         }
-        return out
     }
 
     private fun stamp(c: Canvas, b: Bitmap, marks: List<Mark>) {

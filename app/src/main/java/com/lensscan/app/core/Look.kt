@@ -22,6 +22,9 @@ enum class Look {
 
     /** The photo as it is, only straightened. */
     PHOTO,
+
+    /** A computer screen: no waves, no reflections, colours kept. */
+    SCREEN,
 }
 
 object Looks {
@@ -67,6 +70,7 @@ object Looks {
 
     /** [light] and [contrast] run -50..50. With [hands] fingers at the edges turn into paper, except in the plain photo. */
     fun apply(src: Frame, look: Look, light: Int = 0, contrast: Int = 0, hands: Boolean = true): Frame {
+        if (look == Look.SCREEN) return adjust(sharpen(Screen.clear(src), 0.8f), light, contrast)
         val mask = if (hands && look != Look.PHOTO) Hands.find(src) else null
         val done = if (look == Look.PHOTO) src else clean(src, look, mask)
         val sharp = when (look) {

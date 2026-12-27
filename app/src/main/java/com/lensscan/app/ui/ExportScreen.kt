@@ -1,5 +1,6 @@
 package com.lensscan.app.ui
 
+import androidx.compose.foundation.layout.ColumnScope
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -143,7 +144,12 @@ fun ExportScreen(doc: Doc, notes: Notes, nav: Nav, only: String? = null, onClose
     )
     val allow = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) keep() else notes.say(s.t("اسمح بالوصول إلى التخزين لحفظ الصور", "Allow storage access to save pictures")) }
     BackHandler(onBack = onClose)
-    out?.let { return Out(it, doc, title, notes, onClose) { nav.open("camera::doc") } }
+    out?.let { o ->
+        return OutScreen(
+            title, s.pages(o.pages) + s.t("، ", ", ") + bytes(o.files.sumOf { it.length() }, s), if (o.photos) s.t("في المعرض، في ألبوم Naskh", "In your gallery, in the Naskh album") else s.t("محفوظة في هاتفك", "Saved on your phone"),
+            o.files, if (o.photos) Export.JPEG else Export.PDF, notes, onClose, { PagePicture(doc.pages.firstOrNull { p -> p.ready }, it) },
+        ) { PillButton(s.t("تصوير مستند آخر", "Scan another"), Icons.Rounded.PhotoCamera, Modifier.fillMaxWidth()) { nav.open("camera::DOC") } }
+    }
 
     Column(Modifier.fillMaxSize()) {
         TopRow(s.t("إخراج المستند", "Give out a copy"), title, onClose, { naming = true }) { RoundButton(Icons.Rounded.Edit, s.t("اسم الملف", "File name")) { naming = true } }
@@ -188,8 +194,8 @@ fun ExportScreen(doc: Doc, notes: Notes, nav: Nav, only: String? = null, onClose
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 PillButton(if (ready) s.t("إرسال", "Send") else s.t("تُجهَّز…", "Preparing…"), Icons.Rounded.Share, Modifier.weight(1f), busy = once.busy || !ready) {
                     if (!can) why() else once {
-                        if (photos) pictures().let { if (it.isNotEmpty()) Export.share(context, it, JPEG, title) else notes.say(failed) }
-                        else pdf().let { if (it != null) Export.share(context, listOf(it), PDF, title) else notes.say(failed) }
+                        if (photos) pictures().let { if (it.isNotEmpty()) Export.share(context, it, Export.JPEG, title) else notes.say(failed) }
+                        else pdf().let { if (it != null) Export.share(context, listOf(it), Export.PDF, title) else notes.say(failed) }
                     }
                 }
                 PillButton(if (photos) s.t("حفظ في المعرض", "Save to gallery") else s.t("حفظ في الهاتف", "Save to phone"), Icons.Rounded.SaveAlt, Modifier.weight(1f), dark = false, busy = once.busy || !ready) {
@@ -207,9 +213,6 @@ fun ExportScreen(doc: Doc, notes: Notes, nav: Nav, only: String? = null, onClose
     }
     if (naming) AskDialog(s.t("اسم الملف", "File name"), name, s.t("حفظ", "Save"), { naming = false }) { name = it }
 }
-
-private const val PDF = "application/pdf"
-private const val JPEG = "image/jpeg"
 
 /** The pages on the glass. A tap takes one in or leaves it out. */
 @Composable
@@ -231,23 +234,22 @@ private fun Sheets(pages: List<Page>, chosen: List<String>, from: Int, onChange:
     }
 }
 
-/** The end of it: the copy comes out of the machine. */
+/** The end of it: the copy comes out of the machine. [line] stands on the display, [picture] is the paper and [first] the keys above "Send" and "Open". */
 @Composable
-private fun Out(made: Made, doc: Doc, title: String, notes: Notes, onClose: () -> Unit, onAgain: () -> Unit) {
+internal fun OutScreen(title: String, line: String, hint: String, files: List<File>, kind: String, notes: Notes, onClose: () -> Unit, picture: @Composable (Modifier) -> Unit, first: @Composable ColumnScope.() -> Unit) {
     val s = LocalStrings.current
     val context = LocalContext.current
-    val kind = if (made.photos) JPEG else PDF
-    val weight = remember(made) { made.files.sumOf { it.length() } }
+    BackHandler(onBack = onClose)
     val slide = remember { Animatable(0f) }
     LaunchedEffect(Unit) { slide.animateTo(1f, tween(1400)) }
     Column(Modifier.fillMaxSize()) {
         TopRow(title, onBack = onClose)
         Machine(Modifier.fillMaxSize(), keys = {
-            PillButton(s.t("تصوير مستند آخر", "Scan another"), Icons.Rounded.PhotoCamera, Modifier.fillMaxWidth(), onClick = onAgain)
+            first()
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PillButton(s.t("إرسال", "Send"), Icons.Rounded.Share, Modifier.weight(1f), dark = false) { Export.share(context, made.files, kind, title) }
+                PillButton(s.t("إرسال", "Send"), Icons.Rounded.Share, Modifier.weight(1f), dark = false) { Export.share(context, files, kind, title) }
                 PillButton(s.t("فتح", "Open"), Icons.Rounded.Description, Modifier.weight(1f), dark = false) {
-                    if (!Export.open(context, made.files.first(), kind)) notes.say(s.t("لا يوجد تطبيق يفتح هذا الملف", "No app here opens this file"))
+                    if (!Export.open(context, files.first(), kind)) notes.say(s.t("لا يوجد تطبيق يفتح هذا الملف", "No app here opens this file"))
                 }
             }
         }) { room ->
@@ -255,7 +257,7 @@ private fun Out(made: Made, doc: Doc, title: String, notes: Notes, onClose: () -
                 Column(Modifier.fillMaxWidth().background(Tint.Panel).padding(start = 24.dp, end = 24.dp, top = 20.dp), Arrangement.spacedBy(20.dp)) {
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(Tint.Lcd).padding(horizontal = 16.dp, vertical = 14.dp), Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Check, null, Modifier.size(22.dp), Tint.OnLcd)
-                        Text(s.pages(made.pages) + s.t("، ", ", ") + bytes(weight, s), color = Tint.OnLcd, style = MaterialTheme.typography.titleMedium)
+                        Text(line, color = Tint.OnLcd, style = MaterialTheme.typography.titleMedium)
                     }
                     Box(Modifier.fillMaxWidth().height(17.dp).clip(RoundedCornerShape(topStart = 17.dp, topEnd = 17.dp)).background(Tint.Glass))
                 }
@@ -264,17 +266,17 @@ private fun Out(made: Made, doc: Doc, title: String, notes: Notes, onClose: () -
                     // The lower half of the slot. The paper comes out in front of it.
                     Box(Modifier.padding(horizontal = 24.dp).fillMaxWidth().height(17.dp).clip(RoundedCornerShape(bottomStart = 17.dp, bottomEnd = 17.dp)).background(Tint.Glass))
                     Box(Modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.TopCenter) {
-                        PagePicture(doc.pages.firstOrNull { it.ready }, Modifier.graphicsLayer { translationY = -size.height * (1f - slide.value * 0.94f) }.height(tall).aspectRatio(0.72f, true).shadow(6.dp))
+                        picture(Modifier.graphicsLayer { translationY = -size.height * (1f - slide.value * 0.94f) }.height(tall).aspectRatio(0.72f, true).shadow(6.dp))
                     }
                 }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(s.t("خرجت النسخة", "Your copy is out"), style = MaterialTheme.typography.displaySmall)
                     Spacer(Modifier.height(6.dp))
-                    Hint(if (made.photos) s.t("في المعرض، في ألبوم Naskh", "In your gallery, in the Naskh album") else s.t("محفوظة في هاتفك", "Saved on your phone"))
+                    Hint(hint)
                 }
             }
         }
     }
 }
 
-private fun bytes(n: Long, s: Strings) = if (n < 1_000_000) "${(n / 1000).coerceAtLeast(1)} " + s.t("كيلوبايت", "KB") else String.format(Locale.US, "%.1f ", n / 1e6) + s.t("ميجابايت", "MB")
+internal fun bytes(n: Long, s: Strings) = if (n < 1_000_000) "${(n / 1000).coerceAtLeast(1)} " + s.t("كيلوبايت", "KB") else String.format(Locale.US, "%.1f ", n / 1e6) + s.t("ميجابايت", "MB")

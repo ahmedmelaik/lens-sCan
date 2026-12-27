@@ -6,7 +6,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -35,7 +34,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MergeType
 import androidx.compose.material.icons.rounded.Badge
@@ -43,16 +41,17 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -75,8 +74,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -106,7 +106,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
 @Composable
-fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
+fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit) {
     val s = LocalStrings.current
     var find by rememberSaveable { mutableStateOf("") }
     var seeking by rememberSaveable { mutableStateOf(false) }
@@ -137,8 +137,8 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
     val shelf = @Composable { modifier: Modifier, tall: Dp ->
         val wide: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
         LazyVerticalGrid(
-            GridCells.Adaptive(116.dp), modifier, contentPadding = PaddingValues(bottom = 24.dp),
-            horizontalArrangement = Arrangement.spacedBy(0.dp), verticalArrangement = Arrangement.spacedBy(14.dp),
+            GridCells.Adaptive(320.dp), modifier, contentPadding = PaddingValues(bottom = 24.dp),
+            horizontalArrangement = Arrangement.spacedBy(0.dp), verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             // The newest document lies on the glass, the others on the shelf below.
             val top = all.firstOrNull().takeIf { !seeking }
@@ -147,13 +147,13 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
                     if (shut) Locked(Modifier.align(Alignment.Center)) { gate { Folders.unlock(folder!!.id) } }
                     else if (top == null) Empty(if (folder != null) s.t("المجلد فارغ", "This folder is empty") else if (Store.docs.isEmpty()) s.t("لا مستندات بعد", "No documents yet") else s.t("كل مستنداتك في المجلدات", "All your documents are in folders"),
                         if (folder != null) s.t("صوّر مستندًا الآن، أو انقل إليه بالضغط مطولًا على مستند", "Scan something now, or long-press a document to move it here") else s.t("صوّر ورقة وستخرج كأنها من سكانر", "Photograph a sheet and it comes out as if from a scanner"))
-                    else OnGlass(top) { menu -> DocMenu(top, all.size > 1, menu, notes, { naming = top }, { moving = top }) { merging = top } }
+                    else OnGlass(top) { menu -> DocMenu(top, all.size > 1, menu, nav, notes, { naming = top }, { moving = top }) { merging = top } }
                 }
             }
             if (!seeking && (Store.docs.isNotEmpty() || Folders.all.isNotEmpty())) item("shelf", wide) {
                 Column {
-                    Row(Modifier.padding(start = 20.dp, end = 12.dp).heightIn(min = 48.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
-                        Text(folder?.name ?: s.t("على الرف", "On the shelf"), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Row(Modifier.padding(start = 20.dp, end = 12.dp, top = 12.dp).heightIn(min = 48.dp), Arrangement.spacedBy(6.dp), Alignment.CenterVertically) {
+                        Text(folder?.name ?: s.t("السجل", "History"), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         if (folder == null) {
                             if (all.isNotEmpty()) Text(s.docs(all.size), color = Tint.Muted, style = MaterialTheme.typography.bodySmall)
                             RoundButton(Icons.Rounded.CreateNewFolder, s.t("مجلد جديد", "New folder")) { adding = true }
@@ -179,7 +179,7 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
                 }
             }
             items(if (seeking) shown else shown.drop(1), key = { it.id }) { d ->
-                DocCard(d, Modifier.animateItem()) { menu -> DocMenu(d, all.size > 1, menu, notes, { naming = d }, { moving = d }) { merging = d } }
+                DocCard(d, Modifier.animateItem()) { menu -> DocMenu(d, all.size > 1, menu, nav, notes, { naming = d }, { moving = d }) { merging = d } }
             }
             if (seeking && shown.isEmpty()) item("none", wide) { Hint(s.t("لا نتيجة في الأسماء ولا في الصفحات", "Nothing found in names or pages"), Modifier.fillMaxWidth().padding(32.dp)) }
             else if (!seeking && all.size == 1) item("next", wide) { Hint(s.t("مستنداتك التالية تُرتَّب هنا", "Your next documents line up here"), Modifier.fillMaxWidth().padding(16.dp)) }
@@ -193,10 +193,10 @@ fun HomeScreen(nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () -> Unit) {
             val tall = if (low) maxHeight * 0.62f else (maxHeight * 0.36f).coerceAtMost(420.dp)
             Column {
                 Head(seeking, find, { find = it }, { seeking = true }, stop) { nav.open("settings") }
-                if (low) Row(Modifier.weight(1f)) { shelf(Modifier.weight(1f).fillMaxHeight(), tall); Keys(nav, pick, pickPdf, Modifier.width(330.dp).fillMaxHeight()) }
+                if (low) Row(Modifier.weight(1f)) { shelf(Modifier.weight(1f).fillMaxHeight(), tall); Keys(nav, pick, Modifier.width(330.dp).fillMaxHeight()) }
                 else {
                     shelf(Modifier.weight(1f).fillMaxWidth(), tall)
-                    if (!seeking) Keys(nav, pick, pickPdf)
+                    if (!seeking) Keys(nav, pick)
                 }
             }
         }
@@ -231,13 +231,13 @@ private fun Head(seeking: Boolean, find: String, onFind: (String) -> Unit, onSee
 
 /** The machine's keys: other ways to bring in a paper, the start button, and what it will do. */
 @Composable
-private fun Keys(nav: Nav, pick: () -> Unit, pickPdf: () -> Unit, modifier: Modifier = Modifier) = Panel(modifier) {
+private fun Keys(nav: Nav, pick: () -> Unit, modifier: Modifier = Modifier) = Panel(modifier) {
     val s = LocalStrings.current
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NamedKey(Icons.Rounded.PhotoLibrary, s.t("الصور", "Photos"), Modifier.weight(1f), onClick = pick)
-        NamedKey(Icons.Rounded.PictureAsPdf, "PDF", Modifier.weight(1f), onClick = pickPdf)
-        NamedKey(Icons.Rounded.Badge, s.t("بطاقة", "ID card"), Modifier.weight(1f)) { nav.open("camera::card") }
-        NamedKey(Icons.Rounded.Draw, s.t("توقيعاتي", "Signatures"), Modifier.weight(1f)) { nav.open("marks") }
+        NamedKey(Icons.Rounded.PictureAsPdf, s.t("أدوات PDF", "PDF tools"), Modifier.weight(1f)) { nav.open("tools") }
+        NamedKey(Icons.Rounded.TextFields, s.t("نص بالكاميرا", "Read text"), Modifier.weight(1f)) { nav.open("camera::TEXT") }
+        NamedKey(Icons.Rounded.Badge, s.t("بطاقة", "ID card"), Modifier.weight(1f)) { nav.open("camera::CARD") }
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         var looks by remember { mutableStateOf(false) }
@@ -246,7 +246,7 @@ private fun Keys(nav: Nav, pick: () -> Unit, pickPdf: () -> Unit, modifier: Modi
                 shownLooks.forEach { l -> DropdownMenuItem({ Text(lookName(l, s)) }, { looks = false; Settings.chooseLook(l) }, trailingIcon = if (l == Settings.look) { { Icon(Icons.Rounded.Check, null, tint = Tint.GreenText) } } else null) }
             }
         }
-        GoButton(Icons.Rounded.PhotoCamera, s.t("صوّر", "Scan"), s.t("تصوير مستند", "Scan a document")) { nav.open("camera::doc") }
+        GoButton(Icons.Rounded.PhotoCamera, s.t("صوّر", "Scan"), s.t("تصوير مستند", "Scan a document")) { nav.open("camera::DOC") }
         Dial(s.t("الالتقاط", "Capture"), if (Settings.auto) s.t("تلقائي", "Auto") else s.t("يدوي", "Manual"), Alignment.End, Modifier.weight(1f), { Settings.chooseAuto(!Settings.auto) })
     }
 }
@@ -303,31 +303,31 @@ private fun DocCard(d: Doc, modifier: Modifier, menu: @Composable (MutableState<
     val s = LocalStrings.current
     val open = LocalOpen.current
     val more = remember { mutableStateOf(false) }
-    Column(modifier.clip(KeyShape).combinedClickable(onLongClick = { more.value = true }, onLongClickLabel = s.t("خيارات", "Options")) { open(d.id) }.padding(horizontal = 12.dp, vertical = 8.dp)) {
-        Box(Modifier.fillMaxWidth().aspectRatio(0.84f)) {
-            // More sheets show under a document with several pages.
-            if (d.pages.size > 1) Box(Modifier.fillMaxSize().padding(start = 4.dp, top = 4.dp).background(Color.White).border(1.dp, Color(0xFFB9C1BF)))
-            PagePicture(d.pages.firstOrNull(), Modifier.fillMaxSize().padding(end = if (d.pages.size > 1) 4.dp else 0.dp, bottom = if (d.pages.size > 1) 4.dp else 0.dp).border(1.dp, Color(0xFFB9C1BF), RoundedCornerShape(3.dp)))
+    DocRow(d, modifier.padding(horizontal = 12.dp).clip(KeyShape).combinedClickable(onLongClick = { more.value = true }, onLongClickLabel = s.t("خيارات", "Options")) { open(d.id) }) {
+        Box {
+            Box(Modifier.size(44.dp).clip(KeyShape).clickable(role = Role.Button) { more.value = true }.semantics { contentDescription = s.t("خيارات", "Options") }, contentAlignment = Alignment.Center) { Icon(Icons.Rounded.MoreVert, null, tint = Tint.Muted) }
             menu(more)
         }
-        Text(d.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 8.dp))
-        Text(about(d, s), color = Tint.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
-private fun DocMenu(d: Doc, others: Boolean, open: MutableState<Boolean>, notes: Notes, onName: () -> Unit, onMove: () -> Unit, onMerge: () -> Unit) {
+private fun DocMenu(d: Doc, others: Boolean, open: MutableState<Boolean>, nav: Nav, notes: Notes, onName: () -> Unit, onMove: () -> Unit, onMerge: () -> Unit) {
     val s = LocalStrings.current
     val close = { open.value = false }
     DropdownMenu(open.value, close) {
         DropdownMenuItem({ Text(s.t("تغيير الاسم", "Rename")) }, { close(); onName() }, leadingIcon = { Icon(Icons.Rounded.Edit, null) })
         DropdownMenuItem({ Text(s.t("نقل إلى مجلد", "Move to a folder")) }, { close(); onMove() }, leadingIcon = { Icon(Icons.Rounded.Folder, null) })
+        DropdownMenuItem({ Text(s.t("أدوات PDF", "PDF tools")) }, { close(); nav.open("tools:${d.id}") }, leadingIcon = { Icon(Icons.Rounded.PictureAsPdf, null) })
         if (others) DropdownMenuItem({ Text(s.t("دمج مع مستندات أخرى", "Merge with others")) }, { close(); onMerge() }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.MergeType, null) })
         DropdownMenuItem({ Text(s.t("حذف", "Delete")) }, { close(); notes.say(s.t("حُذف المستند", "Document deleted"), s.t("تراجع", "Undo"), Store.delete(d.id)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) })
     }
 }
 
 private fun about(d: Doc, s: Strings) = s.pages(d.pages.size) + s.t("، ", ", ") + ago(d.time, s)
+
+/** The day and the hour. */
+fun moment(t: Long, s: Strings): String = ago(t, s) + s.t("، ", ", ") + java.time.Instant.ofEpochMilli(t).atZone(java.time.ZoneId.systemDefault()).toLocalTime().let { "%d:%02d".format(java.util.Locale.US, it.hour, it.minute) }
 
 private fun ago(t: Long, s: Strings): String = when {
     DateUtils.isToday(t) -> s.t("اليوم", "Today")

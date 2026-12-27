@@ -34,9 +34,12 @@ import java.util.UUID
 
 /**
  * A signature or stamp lying on a page. [file] is its picture, [x] and [y] its middle (0..1 over the finished page),
- * [size] its width compared with the page's long side, [angle] in degrees clockwise.
+ * [size] its width compared with the page's long side, [angle] in degrees clockwise. [text]: what the picture says, when it is typed text.
  */
-data class Mark(val file: String, val x: Float, val y: Float, val size: Float, val angle: Float = 0f) {
+data class Mark(val file: String, val x: Float, val y: Float, val size: Float, val angle: Float = 0f, val text: String = "") {
+    /** Part of [Page.wish]. The text is named only where there is one, so that older pages are not all made again. */
+    override fun toString() = "Mark(file=$file, x=$x, y=$y, size=$size, angle=$angle" + (if (text.isEmpty()) ")" else ", text=${text.hashCode()})")
+
     /** Where it goes when the page makes a quarter turn. */
     fun turned() = copy(x = 1 - y, y = x, angle = (angle + 90) % 360)
 }
@@ -206,7 +209,7 @@ object Store {
      * Reads one photo into the document and finds its sheet. [near] is where the camera last saw the sheet. With [book]
      * the sheet is an open book and becomes two pages. Returns the (first) page, or null when the file is no picture.
      */
-    suspend fun add(context: Context, doc: String, from: PhotoSource, near: Quad? = null, book: Boolean = false): String? {
+    suspend fun add(context: Context, doc: String, from: PhotoSource, near: Quad? = null, book: Boolean = false, look: Look = Settings.look): String? {
         busy++
         try {
             val id = UUID.randomUUID().toString()
@@ -228,7 +231,7 @@ object Store {
                 }
             } ?: return null
             // A face in a card's own photo must not be taken for a hand.
-            change(doc) { d -> d.copy(pages = d.pages + quads.zip(listOf(id, other)) { q, i -> Page(i, q, look = Settings.look, hands = !d.card, bend = book) }) }
+            change(doc) { d -> d.copy(pages = d.pages + quads.zip(listOf(id, other)) { q, i -> Page(i, q, look = look, hands = !d.card && look != Look.SCREEN, bend = book) }) }
             make(doc, id)
             if (book) make(doc, other)
             return id
@@ -350,11 +353,15 @@ object Store {
         try {
             for (i in 0 until minOf(pdf.pages, PdfIn.MOST)) {
                 val id = UUID.randomUUID().toString()
-                withContext(Dispatchers.Default) {
+                val page = Page(id, Quad.FULL, look = Look.PHOTO)
+                // What the file itself says is better than anything read from a picture.
+                val words = withContext(Dispatchers.Default) {
                     one.withLock { pdf.page(i, PAGE).let { Photos.save(it, photo(id), 92); it.recycle() } }
+                    pdf.words(i)
                 }
                 if (doc(doc) == null) break
-                change(doc) { it.copy(pages = it.pages + Page(id, Quad.FULL, look = Look.PHOTO)) }
+                if (words != null) Texts.give(page, words)
+                change(doc) { it.copy(pages = it.pages + page) }
                 make(doc, id)
             }
             return pdf.pages
@@ -496,7 +503,7 @@ object Store {
         JSONObject().put("id", d.id).put("name", d.name).put("time", d.time).put("card", d.card).put("folder", d.folder).put("plain", d.plain).put("pages", JSONArray(d.pages.map { p ->
             JSONObject().put("id", p.id).put("quad", JSONArray(p.quad.pts.map { it.toDouble() })).put("turns", p.turns).put("look", p.look.name)
                 .put("light", p.light).put("contrast", p.contrast).put("out", p.out).put("made", p.made)
-                .put("marks", JSONArray(p.marks.map { JSONObject().put("file", it.file).put("x", it.x.toDouble()).put("y", it.y.toDouble()).put("size", it.size.toDouble()).put("angle", it.angle.toDouble()) }))
+                .put("marks", JSONArray(p.marks.map { JSONObject().put("file", it.file).put("x", it.x.toDouble()).put("y", it.y.toDouble()).put("size", it.size.toDouble()).put("angle", it.angle.toDouble()).apply { if (it.text.isNotEmpty()) put("text", it.text) } }))
                 .put("hands", p.hands).put("bend", p.bend).put("traces", JSONArray(p.traces.map(::write)))
         }))
     }).toString()
@@ -525,7 +532,7 @@ object Store {
 
     private fun mark(o: JSONObject): Mark {
         fun f(k: String) = o.getDouble(k).toFloat()
-        return Mark(o.getString("file"), f("x"), f("y"), f("size"), f("angle"))
+        return Mark(o.getString("file"), f("x"), f("y"), f("size"), f("angle"), o.optString("text"))
     }
 
     private fun objects(a: JSONArray) = List(a.length()) { a.getJSONObject(it) }

@@ -1,5 +1,6 @@
 package com.lensscan.app.ui
 
+import androidx.compose.material.icons.rounded.EditNote
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -125,7 +126,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The order they are offered in: the ones for documents first. */
-val shownLooks = listOf(Look.SCAN, Look.INK, Look.BW, Look.GRAY, Look.SOFT, Look.PHOTO)
+val shownLooks = listOf(Look.SCAN, Look.INK, Look.BW, Look.GRAY, Look.SCREEN, Look.SOFT, Look.PHOTO)
 
 fun lookName(l: Look, s: Strings) = when (l) {
     Look.SCAN -> s.t("سكانر", "Scanner")
@@ -133,6 +134,7 @@ fun lookName(l: Look, s: Strings) = when (l) {
     Look.GRAY -> s.t("رمادي", "Gray")
     Look.BW -> s.t("أبيض وأسود", "Black & white")
     Look.INK -> s.t("ختم وتوقيع", "Stamp & ink")
+    Look.SCREEN -> s.t("شاشة", "Screen")
     Look.PHOTO -> s.t("الأصل", "Original")
 }
 
@@ -173,7 +175,7 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
                 Column {
                     Slide(s.t("التباين", "Contrast"), contrast, { contrast = it }, done)
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 6.dp), Arrangement.spacedBy(8.dp)) {
-                        if (page.look != Look.PHOTO) Chip(s.t("إزالة الأصابع", "Remove fingers"), page.hands) { Store.edit(docId, page.id) { it.copy(hands = !it.hands) } }
+                        if (page.look != Look.PHOTO && page.look != Look.SCREEN) Chip(s.t("إزالة الأصابع", "Remove fingers"), page.hands) { Store.edit(docId, page.id) { it.copy(hands = !it.hands) } }
                         Chip(s.t("فرد انحناء الكتاب", "Flatten book curve"), page.bend) {
                             if (page.marks.isNotEmpty() || page.traces.isNotEmpty()) notes.say(s.t("أزل الكتابة والتوقيع من الصفحة أولًا", "First remove the writing and signatures from the page"))
                             else Store.edit(docId, page.id) { it.copy(bend = !it.bend) }
@@ -203,6 +205,7 @@ fun PageScreen(docId: String, first: String, nav: Nav, notes: Notes) {
     if (more) ModalBottomSheet({ more = false }, sheetState = rememberModalBottomSheetState(true), containerColor = Tint.Ground) {
         FlowRow(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(12.dp), maxItemsInEachRow = 3) {
             val key = Modifier.weight(1f)
+            NamedKey(Icons.Rounded.EditNote, s.t("تعديل الكلام", "Edit text"), key) { nav.via("page:$docId:${page.id}", "edit:$docId:${page.id}") }
             NamedKey(Icons.Rounded.BorderColor, s.t("كتابة", "Write"), key) { nav.via("page:$docId:${page.id}", "draw:$docId:${page.id}") }
             NamedKey(Icons.Rounded.Tune, s.t("ضبط", "Adjust"), key, if (tune) Tone.PICKED else Tone.KEY, tune) { tune = !tune; more = false }
             if (!doc.card) NamedKey(Icons.Rounded.VerticalSplit, s.t("تقسيم", "Split"), key) {

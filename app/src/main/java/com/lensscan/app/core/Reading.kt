@@ -101,6 +101,41 @@ object Reading {
         return out.toString()
     }
 
+    /**
+     * Puts typed text among the words that are [left] on a page: where it covers words of [all], in their place, otherwise
+     * after everything else. Each is the text with the middle of its box.
+     */
+    fun typed(all: List<Word>, left: List<Word>, texts: List<Triple<String, Float, Float>>): List<Word> {
+        if (texts.isEmpty()) return left
+        var next = (all.maxOfOrNull { it.line } ?: 0) + 1
+        val at = all.withIndex().associate { it.value to it.index.toFloat() }
+        val rows = left.map { (at[it] ?: 0f) to it }.toMutableList()
+        texts.forEachIndexed { n, (text, x, y) ->
+            // A line's words have a little room between them, so the box is taken a bit wider.
+            val old = all.filter { it !in left && y in it.t - 0.004f..it.b + 0.004f }.minByOrNull { if (x in it.l..it.r) 0f else minOf(kotlin.math.abs(x - it.l), kotlin.math.abs(x - it.r)) }
+            text.lines().filter { it.isNotBlank() }.forEachIndexed { i, l ->
+                val line = if (old != null && i == 0) old.line else next++
+                rows += ((if (old != null) at.getValue(old) else all.size.toFloat()) + (n * 40 + i) / 10_000f) to Word(l.trim(), 100f, x - 0.1f, y - 0.01f + i * 0.02f, x + 0.1f, y + 0.01f + i * 0.02f, line)
+            }
+        }
+        return rows.sortedBy { it.first }.map { it.second }
+    }
+
+    /** The words that stand together with the one at [x], [y]: its line, up to where a wide gap begins. [ratio] is the page's width / height. */
+    fun run(words: List<Word>, x: Float, y: Float, ratio: Float): List<Word> {
+        val hit = words.filter { x in it.l - 0.012f..it.r + 0.012f && y in it.t - 0.008f..it.b + 0.008f }
+            .minByOrNull { kotlin.math.abs(y - (it.t + it.b) / 2) } ?: return emptyList()
+        val line = words.filter { it.line == hit.line }.sortedBy { it.l }
+        val gap = line.map { it.b - it.t }.sorted()[line.size / 2] * 1.3f / ratio
+        var a = line.indexOf(hit)
+        var b = a
+        while (a > 0 && line[a].l - line[a - 1].r < gap) a--
+        while (b < line.lastIndex && line[b + 1].l - line[b].r < gap) b++
+        val some = line.subList(a, b + 1).toSet()
+        // In reading order.
+        return words.filter { it in some }
+    }
+
     /** For search: small letters, no vowel signs, and the letters people type for one another made the same. */
     fun fold(s: String): String = s.lowercase().replace(vowels, "").map {
         when (it) {
