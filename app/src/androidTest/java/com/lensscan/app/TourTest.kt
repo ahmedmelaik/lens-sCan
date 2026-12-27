@@ -421,6 +421,7 @@ class TourTest {
         shot("41-adjust")
         tool("ضبط")
         tool("كتابة")
+        assertNotNull("the page to write on", find("الصفحة", 30_000))
         shot("42-draw")
         val w = phone.displayWidth
         val h = phone.displayHeight
@@ -696,7 +697,7 @@ class TourTest {
         assertNotNull(find("تعديل هذه الصفحة", 40_000))
         shot("85-choose-page")
         tap("تعديل هذه الصفحة")
-        Thread.sleep(5000)
+        assertNotNull("the page to edit", find("الصفحة", 30_000))
         fresh()
         shot("86-edit")
         val board = phone.wait(Until.findObject(By.desc("الصفحة")), 10_000).visibleBounds

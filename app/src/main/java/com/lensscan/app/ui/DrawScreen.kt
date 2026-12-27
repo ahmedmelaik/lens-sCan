@@ -141,12 +141,13 @@ private fun Sheet(page: Bitmap, all: List<Trace>, tip: Tip, color: Int, size: Fl
     val new by rememberUpdatedState { p: Offset -> Trace(tip, color, size, page.width.toFloat() / page.height, listOf(p.x, p.y)) }
     val done by rememberUpdatedState(onDone)
     val papers = remember(page, all) { all.map { if (it.tip == Tip.ERASER) Photos.paper(page, it) else 0 } }
+    val called = LocalStrings.current.t("الصفحة", "The page")
     fun box(s: Size): Rect {
         val k = min((s.width - 40) / page.width, (s.height - 40) / page.height)
         return Rect(Offset((s.width - page.width * k) / 2, (s.height - page.height * k) / 2), Size(page.width * k, page.height * k))
     }
     Canvas(
-        Modifier.fillMaxSize().clipToBounds().pointerInput(page) {
+        Modifier.fillMaxSize().clipToBounds().semantics { contentDescription = called }.pointerInput(page) {
             val area = Size(this.size.width.toFloat(), this.size.height.toFloat())
             val r = box(area)
             val mid = Offset(area.width / 2, area.height / 2)
