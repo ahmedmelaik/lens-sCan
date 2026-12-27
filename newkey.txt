@@ -1,0 +1,23 @@
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V3.0 Signer: certificate DN: CN=try
+V3.0 Signer: certificate SHA-256 digest: 947fb0f42b44928cb0a51c89b05d8bdb4fdde03e8ca76e3c676ae3765ae94669
+V3.0 Signer: certificate SHA-1 digest: b86890d0d77e7efa22a49bb675517a1b2529d24c
+V3.0 Signer: certificate MD5 digest: ee61d7765b9298e227cd6460308aa7c7
+V3.0 Signer: key algorithm: RSA
+V3.0 Signer: key size (bits): 2048
+V3.0 Signer: public key SHA-256 digest: 2980249ae1d4cb902424e456301e9ce7346189863af55c48197928035b5f3bd4
+V3.0 Signer: public key SHA-1 digest: 146907e6bc51c4f9e5ae149ec24a5d87642765e3
+V3.0 Signer: public key MD5 digest: 2ded5d291c55c5ef1602a4015fc65eeb
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 210 ms
