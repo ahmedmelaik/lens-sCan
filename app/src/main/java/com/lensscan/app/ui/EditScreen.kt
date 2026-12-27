@@ -229,7 +229,7 @@ private fun TextDialog(a: Ask, onClose: () -> Unit, onDone: (String, Typed.Style
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = Tint.Ink, textDirection = TextDirection.Content), cursorBrush = SolidColor(Tint.GreenText),
             )
             if (print) Hint(s.t("يأخذ حجم الكلام القديم ولونه، وقد يختلف شكل الخط. اترك المساحة فارغة لمسح الكلام.", "It takes the old size and colour; the typeface may differ. Leave it empty to erase the text."))
-            else FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            else FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Arrangement.spacedBy(12.dp)) {
                 inks.forEachIndexed { i, c ->
                     val on = color == c.toArgb()
                     Box(
