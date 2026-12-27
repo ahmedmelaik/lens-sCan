@@ -47,6 +47,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.lensscan.app.data.Mark
 import com.lensscan.app.data.Marks
@@ -113,6 +115,7 @@ fun SignScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
 internal fun PageBoard(page: Bitmap, marks: List<Mark>, pics: Map<String, Bitmap>, held: Int, onHold: (Int) -> Unit, onTap: (Float, Float) -> Unit = { _, _ -> }, onChange: (Int, Mark) -> Unit) {
     val img = remember(page) { page.asImageBitmap() }
     val accent = Tint.Green
+    val called = LocalStrings.current.t("الصفحة", "The page")
     // The gesture code below lives longer than one drawing of the screen, so it asks for the newest values.
     val now by rememberUpdatedState(marks)
     val chosen by rememberUpdatedState(held)
@@ -129,7 +132,7 @@ internal fun PageBoard(page: Bitmap, marks: List<Mark>, pics: Map<String, Bitmap
         return List(4) { Offset(a[it * 2], a[it * 2 + 1]) }
     }
     Canvas(
-        Modifier.fillMaxSize().pointerInput(page) {
+        Modifier.fillMaxSize().semantics { contentDescription = called }.pointerInput(page) {
             val r = box(Size(size.width.toFloat(), size.height.toFloat()), 18.dp.toPx())
             awaitEachGesture {
                 val down = awaitFirstDown()

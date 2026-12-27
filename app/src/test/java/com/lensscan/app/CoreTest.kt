@@ -2,10 +2,12 @@ package com.lensscan.app
 
 import com.lensscan.app.core.Finder
 import com.lensscan.app.core.Frame
+import com.lensscan.app.core.Grid
 import com.lensscan.app.core.Look
 import com.lensscan.app.core.Looks
 import com.lensscan.app.core.PaperSize
 import com.lensscan.app.core.Pdf
+import com.lensscan.app.core.Pptx
 import com.lensscan.app.core.Quad
 import com.lensscan.app.core.Reading
 import com.lensscan.app.core.Tip
@@ -14,6 +16,7 @@ import com.lensscan.app.core.Trace
 import com.lensscan.app.core.Vault
 import com.lensscan.app.core.Warp
 import com.lensscan.app.core.Word
+import com.lensscan.app.core.Xlsx
 import com.lensscan.app.ui.Steady
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -24,6 +27,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.util.Random
+import java.util.zip.ZipInputStream
+import javax.xml.parsers.DocumentBuilderFactory
 
 class CoreTest {
     private fun grey(v: Int) = v.coerceIn(0, 255).let { (255 shl 24) or (it shl 16) or (it shl 8) or it }
@@ -299,5 +304,74 @@ class CoreTest {
             c.copyOf(Vault.HEAD) + c.copyOfRange(Vault.HEAD + block, Vault.HEAD + 2 * block) + c.copyOfRange(Vault.HEAD, Vault.HEAD + block) + c.copyOfRange(Vault.HEAD + 2 * block, c.size),
         )
         broken.forEachIndexed { i, x -> assertTrue("$i", runCatching { open(x) }.exceptionOrNull() is java.io.IOException) }
+    }
+
+    /** The parts of an Office file, each of them checked to be sound XML. */
+    private fun parts(b: ByteArray): Map<String, String> = ZipInputStream(b.inputStream()).use { z ->
+        generateSequence { z.nextEntry }.associate { e -> e.name to z.readBytes() }.onEach { (n, x) ->
+            if (n.endsWith(".xml") || n.endsWith(".rels")) DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(x.inputStream())
+        }.mapValues { String(it.value) }
+    }
+
+    /** A row of cells, each given with its left edge; [y] is the row's top. */
+    private fun row(line: Int, y: Float, vararg cells: Pair<String, Float>) = cells.map { (t, x) -> Word(t, 90f, x, y, x + 0.02f * t.length, y + 0.015f, line) }
+
+    @Test
+    fun tablesBecomeCells() {
+        val page = row(0, 0.10f, "Item" to 0.1f, "Count" to 0.4f, "Price" to 0.7f) + row(1, 0.14f, "Paper" to 0.1f, "12" to 0.4f, "1,250.50" to 0.7f) + row(2, 0.18f, "Ink" to 0.1f, "007" to 0.4f, "90" to 0.7f)
+        val g = Grid.of(page)
+        assertEquals(listOf(listOf("Item", "Count", "Price"), listOf("Paper", "12", "1,250.50"), listOf("Ink", "007", "90")), g.rows)
+        assertFalse(g.arabic)
+        val x = parts(ByteArrayOutputStream().also { Xlsx.write(listOf(g, Grid.of(emptyList())), { "A & B $it" }, it) }.toByteArray())
+        val sheet = x.getValue("xl/worksheets/sheet1.xml")
+        assertTrue(sheet, "<v>1250.50</v>" in sheet && "<v>12</v>" in sheet && ">007<" in sheet && "<v>007" !in sheet)
+        assertTrue("xl/worksheets/sheet2.xml" in x)
+    }
+
+    @Test
+    fun numbersAreTold() {
+        assertEquals("1250.5", Xlsx.number("١٬٢٥٠٫٥"))
+        assertEquals("-3", Xlsx.number("-3"))
+        for (t in listOf("0501234567", "12-3", "1,25", "INV-4", "", "15/3/2024")) assertNull(t, Xlsx.number(t))
+    }
+
+    @Test
+    fun slidesAreSound() {
+        val x = parts(ByteArrayOutputStream().also { o -> Pptx.write(listOf(Pptx.Slide(1000, 1414) { ByteArray(9) }, Pptx.Slide(1600, 900) { ByteArray(9) }), o) }.toByteArray())
+        assertEquals(2, x.keys.count { Regex("ppt/slides/slide[0-9]+\\.xml").matches(it) })
+        assertEquals(2, x.keys.count { it.startsWith("ppt/media/") })
+    }
+
+    @Test
+    fun aComputerScreenComesOutWhiteAndEven() {
+        val w = 300
+        val h = 200
+        // White with black bars, a wave over it, bluish, and darker towards one side.
+        val f = Frame(IntArray(w * h) {
+            val x = it % w
+            val y = it / w
+            val ink = y % 40 in 10..14 && x % 30 in 5..20
+            val v = (if (ink) 40f else 200f) * (1 - 0.3f * x / w) + 9 * kotlin.math.sin((x + y) * 1.1f)
+            (255 shl 24) or ((v * 0.85f).toInt().coerceIn(0, 255) shl 16) or ((v * 0.95f).toInt().coerceIn(0, 255) shl 8) or v.toInt().coerceIn(0, 255)
+        }, w, h)
+        val o = Looks.apply(f, Look.SCREEN)
+        fun at(x: Int, y: Int) = o.px[y * w + x].let { p -> listOf(p shr 16 and 255, p shr 8 and 255, p and 255) }
+        for (x in listOf(25, 145, 265)) {
+            assertTrue("paper at $x: ${at(x, 30)}", at(x, 30).all { it > 232 })
+            assertTrue("ink at ${x + 18}: ${at(x + 18, 12)}", at(x + 18, 12).all { it < 110 })
+        }
+    }
+
+    @Test
+    fun changedWordsTakeThePlaceOfTheOldOnes() {
+        val page = row(0, 0.10f, "Total" to 0.1f, "due" to 0.22f, "450" to 0.7f) + row(1, 0.14f, "Thank" to 0.1f, "you" to 0.22f)
+        val run = Reading.run(page, 0.12f, 0.105f, 0.7f)
+        // The amount stands apart, across a wide gap.
+        assertEquals("Total due", Reading.text(run))
+        assertTrue(Reading.run(page, 0.5f, 0.6f, 0.7f).isEmpty())
+        val patch = Trace(Tip.PATCH, -1, 0f, 0.7f, listOf(0.09f, 0.095f, 0.30f, 0.12f))
+        val left = Trace.left(page, listOf(patch))
+        assertEquals(listOf("450", "Thank", "you"), left.map { it.text })
+        assertEquals("Paid already 450\nThank you", Reading.text(Reading.typed(page, left, listOf(Triple("Paid already", 0.19f, 0.107f)))).replace(Regex("\n+"), "\n"))
     }
 }

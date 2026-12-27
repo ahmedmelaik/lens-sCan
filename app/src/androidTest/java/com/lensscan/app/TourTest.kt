@@ -12,15 +12,18 @@ import androidx.test.uiautomator.Until
 import com.lensscan.app.core.PaperSize
 import com.lensscan.app.core.Vault
 import com.lensscan.app.data.Backup
+import com.lensscan.app.data.Desk
 import com.lensscan.app.data.Export
 import com.lensscan.app.data.Folders
 import com.lensscan.app.data.Marks
+import com.lensscan.app.data.PdfEdit
 import com.lensscan.app.data.PdfIn
 import com.lensscan.app.data.PhotoSource
 import com.lensscan.app.data.Quality
 import com.lensscan.app.data.Settings
 import com.lensscan.app.data.Store
 import com.lensscan.app.data.Texts
+import com.lensscan.app.data.Tool
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
@@ -213,6 +216,11 @@ class TourTest {
         part("backup by hand") { backupByHand() }
         part("names") { names() }
         part("merge") { merge() }
+        part("tools") { tools() }
+        part("tools by hand") { toolsByHand() }
+        part("edit") { edit() }
+        part("screen") { screen() }
+        part("camera modes") { cameraModes() }
         part("broken") { broken() }
         home()
         // The older documents are farther down.
@@ -355,8 +363,11 @@ class TourTest {
         phone.pressBack()
         phone.waitForIdle()
         top()
+        tap("أدوات PDF")
+        reach("توقيعاتي")
         tap("توقيعاتي")
         shot("29-marks")
+        phone.pressBack()
         phone.pressBack()
     }
 
@@ -597,6 +608,165 @@ class TourTest {
         main { undo!!() }
         assertEquals(before, main { Store.docs.map { it.id }.toSet() })
         assertEquals(2, main { Store.doc(a)!!.pages.size })
+    }
+
+    private fun <T> on(block: suspend () -> T): T = runBlocking { withContext(kotlinx.coroutines.Dispatchers.Main) { block() } }
+
+    private fun pages(f: File) = PdfRenderer(ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY)).use { it.pageCount }
+
+    /** Every tool makes a file that opens, from a file with a page in Arabic and two in English. */
+    private fun tools() {
+        val doc = fill("ملف الأدوات", listOf("arabic.jpg", "table.jpg", "letter.jpg"))
+        until("reading", 240) { Store.doc(doc)!!.pages.all { Texts.of(it) != null } }
+        val id = on { Desk.take(app, Store.doc(doc)!!) }!!
+        val src = Desk.file(app, id)!!
+        val times = StringBuilder()
+        fun run(t: Tool, o: Desk.Order, ids: List<String> = listOf(id)): List<File> {
+            val start = System.currentTimeMillis()
+            val out = on { Desk.run(app, t, ids, "out-$t", o) }
+            times.append("$t: ${System.currentTimeMillis() - start} ms, ${out.map { it.length() }}\n")
+            assertTrue("$t", out.isNotEmpty() && out.all { it.length() > 500 })
+            // Later tools clear the folder.
+            return out.map { f -> f.copyTo(File(shots, "tool-" + f.name), true) }
+        }
+        val all = Desk.Order(listOf(0, 1, 2))
+        for (t in listOf(Tool.WORD, Tool.EXCEL, Tool.SLIDES)) run(t, all)
+        assertEquals(3, run(Tool.PICTURES, all).size)
+        assertEquals(1, run(Tool.LONG, all).size)
+        assertEquals(3, pages(run(Tool.WATER, Desk.Order(all.pages, text = "نسخة للبنك فقط"))[0]))
+        assertEquals(6, pages(run(Tool.MERGE, all, listOf(id, id))[0]))
+        assertEquals(1, pages(run(Tool.EXTRACT, Desk.Order(listOf(1)))[0]))
+        assertEquals(2, pages(run(Tool.ORDER, Desk.Order(listOf(2, 0), mapOf(0 to 1)))[0]))
+        val small = run(Tool.SHRINK, Desk.Order(all.pages, quality = Quality.SMALL))[0]
+        assertEquals(3, pages(small))
+        assertTrue("${src.length()} -> ${small.length()}", small.length() < src.length())
+        val shut = run(Tool.LOCK, Desk.Order(all.pages, text = "abc 123"))[0]
+        assertTrue(on { runCatching { Desk.take(app, Uri.fromFile(shut)) } }.exceptionOrNull() is PdfIn.Locked)
+        assertTrue(on { runCatching { Desk.take(app, Uri.fromFile(shut), "wrong") } }.exceptionOrNull() is PdfIn.Locked)
+        assertEquals(3, pages(Desk.file(app, on { Desk.take(app, Uri.fromFile(shut), "abc 123") })!!))
+        val hidden = on { Texts.of(Store.doc(doc)!!.pages[0]) }!!.text
+        // What is hidden in a PDF of ours is found again by the reader for other people's files.
+        val back = PdfIn.of(src).use { p -> runBlocking { p.words(0) } }
+        File(shots, "tools.txt").writeText("$times\n$hidden\n----\n${back?.joinToString(" ") { it.text }}")
+        assertTrue("arabic in the file: ${back?.map { it.text }}", back != null && back.any { it.text == "الشركة" })
+        assertTrue(PdfEdit.isLocked(shut))
+    }
+
+    private fun toolsByHand() {
+        tap("أدوات PDF")
+        shot("80-tools")
+        tap("استخراج صفحات")
+        shot("80-source")
+        reach("ملف الأدوات")
+        tap("ملف الأدوات")
+        assertNotNull("the pages show", find("صفحة 2", 40_000))
+        tap("صفحة 2")
+        shot("81-extract")
+        tap("إخراج الملف")
+        assertNotNull("the file is out", find("حفظ في الهاتف", 40_000))
+        shot("82-out")
+        phone.pressBack()
+        phone.pressBack()
+        tap("ترتيب الصفحات")
+        reach("ملف الأدوات")
+        tap("ملف الأدوات")
+        assertNotNull(find("صفحة 2", 40_000))
+        tap("أخّرها")
+        tap("تدوير")
+        shot("83-order")
+        phone.pressBack()
+        tap("قفل بكلمة سر")
+        reach("ملف الأدوات")
+        tap("ملف الأدوات")
+        assertNotNull(find("صفحة 2", 40_000))
+        shot("84-lock")
+        phone.pressBack()
+        phone.pressBack()
+        phone.pressBack()
+    }
+
+    /** Printed words are changed on the page and in its text; new text is added. */
+    private fun edit() {
+        val id = main { Store.docs.first { it.name == "ملف الأدوات" }.id }
+        val p = main { Store.doc(id)!!.pages[0] }
+        val word = main { Texts.of(p)!! }.words.first { it.text == "الشركة" }
+        open("ملف الأدوات")
+        tap("أدوات PDF")
+        tap("تعديل الكلام")
+        assertNotNull(find("تعديل هذه الصفحة", 40_000))
+        shot("85-choose-page")
+        tap("تعديل هذه الصفحة")
+        Thread.sleep(5000)
+        fresh()
+        shot("86-edit")
+        val board = phone.wait(Until.findObject(By.desc("الصفحة")), 10_000).visibleBounds
+        val size = main { Store.doc(id)!!.pages[0] }.let { android.graphics.BitmapFactory.decodeFile(Store.out(it)!!.path) }
+        val edge = 36 * app.resources.displayMetrics.density
+        val k = minOf((board.width() - edge) / size.width, (board.height() - edge) / size.height)
+        phone.click((board.exactCenterX() + ((word.l + word.r) / 2 - 0.5f) * size.width * k).toInt(), (board.exactCenterY() + ((word.t + word.b) / 2 - 0.5f) * size.height * k).toInt())
+        assertNotNull("asks for the new words", find("تغيير الكلام", 8000))
+        shot("87-change")
+        type("المؤسسة الجديدة")
+        tap("وضع")
+        Thread.sleep(2500)
+        shot("88-changed")
+        tap("إضافة كلام")
+        type("تمت المراجعة\nReviewed")
+        shot("88-add")
+        tap("وضع")
+        Thread.sleep(2500)
+        shot("89-added")
+        tap("تم")
+        until("saving", 60) { Store.doc(id)!!.pages[0].let { it.marks.size == 2 && it.traces.size == 1 && it.ready } }
+        Store.out(main { Store.doc(id)!!.pages[0] })!!.copyTo(File(shots, "edited.jpg"), true)
+        val text = main { Texts.of(Store.doc(id)!!.pages[0])!!.text }
+        File(shots, "edited.txt").writeText(text)
+        assertTrue(text, "المؤسسة الجديدة" in text && "تمت المراجعة" in text)
+        phone.pressBack()
+        phone.pressBack()
+    }
+
+    private fun screen() {
+        val id = main { Store.create("شاشة الكمبيوتر") }
+        val f = File(app.cacheDir, "screen.jpg")
+        ins.context.assets.open("screen.jpg").use { i -> f.outputStream().use { i.copyTo(it) } }
+        on { assertNotNull(Store.add(app, id, PhotoSource.Local(f), look = com.lensscan.app.core.Look.SCREEN)) }
+        until("screen", 90) { Store.doc(id)!!.pages[0].ready }
+        Store.out(main { Store.doc(id)!!.pages[0] })!!.copyTo(File(shots, "screen.jpg"), true)
+        until("reading the screen", 120) { Texts.of(Store.doc(id)!!.pages[0]) != null }
+        File(shots, "screen.txt").writeText(main { Texts.of(Store.doc(id)!!.pages[0])!!.text })
+        open("شاشة الكمبيوتر")
+        tap("1")
+        shot("90-screen")
+    }
+
+    /** Taking a photo, opening it from the camera, and the text mode that goes straight to the words. */
+    private fun cameraModes() {
+        phone.executeShellCommand("pm grant ${app.packageName} android.permission.CAMERA")
+        main { Settings.chooseAuto(false) }
+        val n = main { Store.docs.size }
+        tap("تصوير مستند")
+        Thread.sleep(6000)
+        tap("شاشة")
+        shot("91-camera-screen")
+        tap("التقاط")
+        until("the photo", 60) { Store.docs.size == n + 1 }
+        Thread.sleep(3000)
+        tap("فتح آخر صفحة")
+        assertNotNull("the page with its filters", find("مشاركة وحفظ", 15_000))
+        shot("92-from-camera")
+        phone.pressBack()
+        assertNotNull("back in the camera", find("التقاط", 10_000))
+        phone.pressBack()
+        home()
+        tap("نص بالكاميرا")
+        Thread.sleep(6000)
+        shot("93-camera-text")
+        tap("التقاط")
+        assertNotNull("the text", find("نسخ الكل", 60_000))
+        Thread.sleep(5000)
+        shot("94-text")
+        main { Settings.chooseAuto(true) }
     }
 
     /** A page whose photo cannot be read must not wait for ever, and the user is told. */

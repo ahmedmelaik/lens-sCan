@@ -96,7 +96,6 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
         Column(Modifier.weight(1f)) {
             TopRow(doc.name, s.pages(doc.pages.size), { nav.back() }, { naming = true }) {
                 if (doc.pages.size > 1) RoundButton(Icons.Rounded.ContentCut, s.t("تقسيم المستند", "Split the document")) { part = true }
-                if (doc.pages.isNotEmpty()) RoundButton(Icons.Rounded.PictureAsPdf, s.t("أدوات PDF", "PDF tools")) { nav.open("tools:$id") }
                 RoundButton(Icons.Rounded.Edit, s.t("تغيير الاسم", "Rename")) { naming = true }
                 RoundButton(Icons.Rounded.Delete, s.t("حذف المستند", "Delete document")) {
                     nav.back()
@@ -169,7 +168,10 @@ fun DocScreen(id: String, nav: Nav, notes: Notes, pick: () -> Unit, pickPdf: () 
                 NamedKey(Icons.Rounded.PhotoLibrary, s.t("من الصور", "From photos"), Modifier.weight(1f), onClick = pick)
                 NamedKey(Icons.Rounded.UploadFile, s.t("من PDF", "From a PDF"), Modifier.weight(1f), onClick = pickPdf)
             }
-            PillButton(s.t("مشاركة وحفظ", "Share and save"), Icons.Rounded.Share, Modifier.fillMaxWidth()) { if (doc.pages.isNotEmpty()) export = true }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PillButton(s.t("مشاركة وحفظ", "Share and save"), Icons.Rounded.Share, Modifier.weight(1.2f)) { if (doc.pages.isNotEmpty()) export = true }
+                PillButton(s.t("أدوات PDF", "PDF tools"), Icons.Rounded.PictureAsPdf, Modifier.weight(1f), dark = false) { if (doc.pages.isNotEmpty()) nav.open("tools:$id") }
+            }
         }
     }
     if (naming) NameDialog(doc) { naming = false }
