@@ -12,6 +12,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -208,6 +210,7 @@ fun EditScreen(docId: String, pageId: String, nav: Nav, notes: Notes) {
 }
 
 /** Asks for the text and, unless it takes the place of print, how it looks. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TextDialog(a: Ask, onClose: () -> Unit, onDone: (String, Typed.Style) -> Unit) {
     val s = LocalStrings.current
@@ -223,10 +226,10 @@ private fun TextDialog(a: Ask, onClose: () -> Unit, onDone: (String, Typed.Style
             BasicTextField(
                 text, { text = it.take(600) },
                 Modifier.fillMaxWidth().clip(KeyShape).background(Tint.Dent.copy(alpha = 0.55f)).heightIn(min = 90.dp, max = 220.dp).padding(16.dp).focusRequester(focus).semantics { contentDescription = s.t("الكلام", "Text") },
-                singleLine = print, textStyle = MaterialTheme.typography.bodyLarge.copy(color = Tint.Ink, textDirection = TextDirection.Content), cursorBrush = SolidColor(Tint.GreenText),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = Tint.Ink, textDirection = TextDirection.Content), cursorBrush = SolidColor(Tint.GreenText),
             )
             if (print) Hint(s.t("يأخذ حجم الكلام القديم ولونه، وقد يختلف شكل الخط. اترك المساحة فارغة لمسح الكلام.", "It takes the old size and colour; the typeface may differ. Leave it empty to erase the text."))
-            else Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
+            else FlowRow(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Arrangement.spacedBy(12.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 inks.forEachIndexed { i, c ->
                     val on = color == c.toArgb()
                     Box(
@@ -237,7 +240,7 @@ private fun TextDialog(a: Ask, onClose: () -> Unit, onDone: (String, Typed.Style
                 Chip(s.t("عريض", "Bold"), bold) { bold = !bold }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PillButton(s.t("وضع", "Place"), null, Modifier.weight(1f)) { if (print || text.isNotBlank()) onDone(text.trim(), a.style.copy(color = color, bold = bold)) else onClose() }
+                PillButton(s.t("وضع", "Place"), null, Modifier.weight(1f)) { if (print || text.isNotBlank()) onDone(if (print) text.trim().replace(Regex("\\s*\n\\s*"), " ") else text.trim(), a.style.copy(color = color, bold = bold)) else onClose() }
                 PillButton(s.t("إلغاء", "Cancel"), null, Modifier.weight(1f), dark = false, onClick = onClose)
             }
         }

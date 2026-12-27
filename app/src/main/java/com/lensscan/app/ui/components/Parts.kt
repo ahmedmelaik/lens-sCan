@@ -67,7 +67,7 @@ import com.lensscan.app.ui.tr
 /** One of several choices, or a small key. */
 @Composable
 fun Chip(text: String, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
-    Key(onClick, tone = if (selected) Tone.PICKED else if (LocalOnGlass.current) Tone.ON_GLASS else Tone.KEY, chosen = selected) {
+    Key(onClick, tone = if (selected) (if (LocalOnGlass.current) Tone.GO else Tone.PICKED) else if (LocalOnGlass.current) Tone.ON_GLASS else Tone.KEY, chosen = selected) {
         Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp, vertical = 8.dp), Arrangement.spacedBy(7.dp), Alignment.CenterVertically) {
             if (icon != null) Icon(icon, null, Modifier.size(18.dp))
             Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)

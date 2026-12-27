@@ -763,8 +763,8 @@ class TourTest {
         Thread.sleep(6000)
         shot("93-camera-text")
         tap("التقاط")
-        assertNotNull("the text", find("نسخ الكل", 60_000))
-        Thread.sleep(5000)
+        // The room the emulator shows has nothing printed in it.
+        assertNotNull("the text", find("لم يظهر نص مطبوع واضح في الصفحة. خط اليد لا يُقرأ.", 60_000) ?: find("نسخ الكل", 1000))
         shot("94-text")
         main { Settings.chooseAuto(true) }
     }

@@ -28,7 +28,11 @@ class Grid(val rows: List<List<String>>, val arabic: Boolean) {
     private class Cell(val l: Float, val r: Float, val text: String)
 
     companion object {
-        fun of(words: List<Word>): Grid {
+        /** The lines of a table, taken for letters. */
+        private val lines = Regex("[|¦_\\[\\]—–]+")
+
+        fun of(all: List<Word>): Grid {
+            val words = all.filter { !lines.matches(it.text) }
             if (words.isEmpty()) return Grid(emptyList(), false)
             val arabic = Reading.mostlyArabic(words)
             // A reader may take each column of a table for itself, so rows are found again by their height on the page.

@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.LockOpen
@@ -413,7 +414,7 @@ fun ToolScreen(tool: Tool, first: String, nav: Nav, notes: Notes) {
                             fun move(by: Int) { if (at >= 0 && at + by in order.indices) order = order.toMutableList().also { it.add(at + by, it.removeAt(at)) } }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 NamedKey(Icons.Rounded.KeyboardArrowUp, s.t("قدّمها", "Earlier"), Modifier.weight(1f)) { move(-1) }
-                                NamedKey(Icons.Rounded.SwapVert, s.t("أخّرها", "Later"), Modifier.weight(1f)) { move(1) }
+                                NamedKey(Icons.Rounded.KeyboardArrowDown, s.t("أخّرها", "Later"), Modifier.weight(1f)) { move(1) }
                                 NamedKey(Icons.Rounded.RotateRight, s.t("تدوير", "Rotate"), Modifier.weight(1f)) { if (p != null) turns = turns.mapIndexed { i, t -> if (i == p) (t + 1) % 4 else t } }
                                 NamedKey(Icons.Rounded.Delete, s.t("حذف", "Delete"), Modifier.weight(1f)) {
                                     if (order.size < 2) notes.say(s.t("لا بد أن تبقى صفحة واحدة", "One page has to stay")) else if (at >= 0) {

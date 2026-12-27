@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -78,6 +79,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -318,7 +320,7 @@ private fun DocMenu(d: Doc, others: Boolean, open: MutableState<Boolean>, nav: N
     DropdownMenu(open.value, close) {
         DropdownMenuItem({ Text(s.t("تغيير الاسم", "Rename")) }, { close(); onName() }, leadingIcon = { Icon(Icons.Rounded.Edit, null) })
         DropdownMenuItem({ Text(s.t("نقل إلى مجلد", "Move to a folder")) }, { close(); onMove() }, leadingIcon = { Icon(Icons.Rounded.Folder, null) })
-        DropdownMenuItem({ Text(s.t("أدوات PDF", "PDF tools")) }, { close(); nav.open("tools:${d.id}") }, leadingIcon = { Icon(Icons.Rounded.PictureAsPdf, null) })
+        DropdownMenuItem({ Text(s.t("أدوات PDF", "PDF tools"), style = LocalTextStyle.current.copy(textDirection = TextDirection.Content)) }, { close(); nav.open("tools:${d.id}") }, leadingIcon = { Icon(Icons.Rounded.PictureAsPdf, null) })
         if (others) DropdownMenuItem({ Text(s.t("دمج مع مستندات أخرى", "Merge with others")) }, { close(); onMerge() }, leadingIcon = { Icon(Icons.AutoMirrored.Rounded.MergeType, null) })
         DropdownMenuItem({ Text(s.t("حذف", "Delete")) }, { close(); notes.say(s.t("حُذف المستند", "Document deleted"), s.t("تراجع", "Undo"), Store.delete(d.id)) }, leadingIcon = { Icon(Icons.Rounded.Delete, null) })
     }

@@ -1,5 +1,6 @@
 package com.lensscan.app.ui
 
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.rounded.EditNote
 import android.graphics.Bitmap
 import androidx.compose.animation.AnimatedVisibility
@@ -365,7 +366,9 @@ private fun smallLooks(page: Page): State<Map<Look, Bitmap>> = key(page.id) {
 @Composable
 private fun LookStrip(page: Page, small: Map<Look, Bitmap>, onPick: (Look) -> Unit) {
     val s = LocalStrings.current
-    LazyRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Tint.Dent), contentPadding = PaddingValues(5.dp)) {
+    // The chosen one can be far along the strip.
+    val at = rememberLazyListState((shownLooks.indexOf(page.look) - 2).coerceAtLeast(0))
+    LazyRow(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Tint.Dent), at, contentPadding = PaddingValues(5.dp)) {
         items(shownLooks, key = { it.name }) { l ->
             val on = page.look == l
             Column(

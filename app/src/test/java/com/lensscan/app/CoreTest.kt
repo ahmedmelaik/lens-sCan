@@ -318,7 +318,7 @@ class CoreTest {
 
     @Test
     fun tablesBecomeCells() {
-        val page = row(0, 0.10f, "Item" to 0.1f, "Count" to 0.4f, "Price" to 0.7f) + row(1, 0.14f, "Paper" to 0.1f, "12" to 0.4f, "1,250.50" to 0.7f) + row(2, 0.18f, "Ink" to 0.1f, "007" to 0.4f, "90" to 0.7f)
+        val page = row(0, 0.10f, "Item" to 0.1f, "Count" to 0.4f, "Price" to 0.7f) + row(1, 0.14f, "Paper" to 0.1f, "|" to 0.36f, "12" to 0.4f, "1,250.50" to 0.7f) + row(2, 0.18f, "Ink" to 0.1f, "007" to 0.4f, "90" to 0.7f)
         val g = Grid.of(page)
         assertEquals(listOf(listOf("Item", "Count", "Price"), listOf("Paper", "12", "1,250.50"), listOf("Ink", "007", "90")), g.rows)
         assertFalse(g.arabic)
